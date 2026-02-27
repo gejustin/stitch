@@ -5,7 +5,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import AnthropicVertex from "@anthropic-ai/vertex-sdk";
-import { aiApiError, aiRetryExhausted, aiTimeout } from "../core/errors";
+import { aiApiError, aiRetryExhausted, aiTimeout } from "../core/errors.js";
 import type {
 	GenerationRequest,
 	GenerationResult,
@@ -13,9 +13,9 @@ import type {
 	ProgressReporter,
 	StitchError,
 	TokenUsage,
-} from "../types";
-import { buildSystemBlocks, buildUserMessage } from "./prompts";
-import { extractCode, validateGeneratedCode } from "./validate";
+} from "../types.js";
+import { buildSystemBlocks, buildUserMessage } from "./prompts.js";
+import { extractCode, validateGeneratedCode } from "./validate.js";
 
 // ─── Config ────────────────────────────────────────────────────
 

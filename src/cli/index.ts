@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * index.ts — CLI entry point.
  *
@@ -7,10 +7,10 @@
  */
 
 import { Command } from "commander";
-import { registerCompileCommand } from "./commands/compile";
-import { registerLockCommand, registerUnlockCommand } from "./commands/lock";
-import { registerStatusCommand } from "./commands/status";
-import { registerValidateCommand } from "./commands/validate";
+import { registerCompileCommand } from "./commands/compile.js";
+import { registerLockCommand, registerUnlockCommand } from "./commands/lock.js";
+import { registerStatusCommand } from "./commands/status.js";
+import { registerValidateCommand } from "./commands/validate.js";
 
 const program = new Command()
 	.name("stitch")

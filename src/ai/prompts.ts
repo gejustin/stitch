@@ -3,14 +3,15 @@
  * Reads YAML-frontmatter prompt templates, builds structured messages for the AI API.
  */
 
-import { hash } from "../core/hasher";
+import { readFile } from "node:fs/promises";
+import { hash } from "../core/hasher.js";
 import type {
 	DependencyInterface,
 	ParsedComponent,
 	PromptTemplate,
 	ResolvedTokens,
 	TargetConfig,
-} from "../types";
+} from "../types.js";
 
 // ─── Types ────────────────────────────────────────────────────
 
@@ -24,7 +25,7 @@ export interface SystemBlock {
 
 /** Read a prompt file, parse YAML frontmatter, extract markdown body + content hash. */
 export async function loadPromptTemplate(templatePath: string): Promise<PromptTemplate> {
-	const raw = await Bun.file(templatePath).text();
+	const raw = await readFile(templatePath, "utf-8");
 	const { frontmatter, content } = parseFrontmatter(raw);
 
 	return {

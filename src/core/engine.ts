@@ -9,9 +9,10 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { loadPromptTemplate } from "../ai/prompts";
-import { AIService } from "../ai/service";
-import { extractPropsInterface } from "../ai/validate";
+import { fileURLToPath } from "node:url";
+import { loadPromptTemplate } from "../ai/prompts.js";
+import { AIService } from "../ai/service.js";
+import { extractPropsInterface } from "../ai/validate.js";
 import {
 	generateBarrelExport,
 	generateMasterBarrel,
@@ -20,7 +21,7 @@ import {
 	generateRootBarrel,
 	generateUtilsFile,
 	toKebabCase,
-} from "../targets/react";
+} from "../targets/react.js";
 import type {
 	AIGenerationService,
 	CompileRequest,
@@ -36,13 +37,17 @@ import type {
 	StitchConfig,
 	TargetConfig,
 	ValidationSummary,
-} from "../types";
-import { CacheStore, computeCacheKey } from "./cache";
-import { buildDependencyGraph } from "./deps";
-import { hash, hashObject } from "./hasher";
-import { parseSpecs } from "./parser";
-import { StateManager } from "./state";
-import { generateCSS, generateTailwindTheme, resolveTokens } from "./tokens";
+} from "../types.js";
+import { CacheStore, computeCacheKey } from "./cache.js";
+import { buildDependencyGraph } from "./deps.js";
+import { hash, hashObject } from "./hasher.js";
+import { parseSpecs } from "./parser.js";
+import { StateManager } from "./state.js";
+import { generateCSS, generateTailwindTheme, resolveTokens } from "./tokens.js";
+
+// Works in both Bun and Node.js ESM
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 // ─── Types ─────────────────────────────────────────────────────
 
@@ -93,7 +98,7 @@ export class StitchEngine {
 		this.cacheStore = new CacheStore(cacheDir);
 
 		// Resolve prompt from stitch package (this file's location), not user's project
-		const packageRoot = join(import.meta.dir, "..", "..");
+		const packageRoot = join(__dirname, "..", "..");
 		this.promptPath = options?.promptPath ?? join(packageRoot, "prompts", "react.md");
 
 		if (options?.aiService) {
@@ -101,10 +106,13 @@ export class StitchEngine {
 		} else {
 			const apiKey = options?.aiApiKey ?? process.env.ANTHROPIC_API_KEY ?? "";
 			// Detect Vertex AI from env or options
-			const vertexProject = process.env.ANTHROPIC_VERTEX_PROJECT_ID ?? process.env.GOOGLE_CLOUD_PROJECT;
+			const vertexProject =
+				process.env.ANTHROPIC_VERTEX_PROJECT_ID ?? process.env.GOOGLE_CLOUD_PROJECT;
 			const vertexRegion = process.env.CLOUD_ML_REGION;
 			const vertex =
-				vertexProject && vertexRegion ? { projectId: vertexProject, region: vertexRegion } : undefined;
+				vertexProject && vertexRegion
+					? { projectId: vertexProject, region: vertexRegion }
+					: undefined;
 
 			this.aiService = new AIService({
 				apiKey,

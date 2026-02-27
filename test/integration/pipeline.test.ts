@@ -10,7 +10,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type {
 	AIGenerationService,
-	CompileRequest,
 	GenerationRequest,
 	GenerationResult,
 	ProgressReporter,
@@ -273,8 +272,13 @@ describe("pipeline: full compilation", () => {
 
 		expect(summary.totals.succeeded).toBeGreaterThanOrEqual(1);
 		expect(summary.duration).toBeGreaterThan(0);
-		expect(summary.totals.succeeded + summary.totals.failed + summary.totals.cached + summary.totals.locked + summary.totals.skipped)
-			.toBe(summary.results.length);
+		expect(
+			summary.totals.succeeded +
+				summary.totals.failed +
+				summary.totals.cached +
+				summary.totals.locked +
+				summary.totals.skipped,
+		).toBe(summary.results.length);
 	});
 });
 
@@ -325,7 +329,11 @@ describe("pipeline: locking", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH, stateDir });
+		const engine = new StitchEngine(config, {
+			aiService: mockAI,
+			promptPath: PROMPT_PATH,
+			stateDir,
+		});
 
 		// First compile
 		await engine.compile({});
@@ -348,7 +356,11 @@ describe("pipeline: dry run", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { dryRun: true, aiService: mockAI, promptPath: PROMPT_PATH });
+		const engine = new StitchEngine(config, {
+			dryRun: true,
+			aiService: mockAI,
+			promptPath: PROMPT_PATH,
+		});
 		const summary = await engine.compile({});
 
 		// Should report what would change
@@ -425,7 +437,6 @@ describe("pipeline: validate", () => {
 
 		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const result = await engine.validate();
-
 
 		expect(result.valid).toBe(true);
 		expect(result.specs.tokens).toBeGreaterThan(0);

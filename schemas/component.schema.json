@@ -1,122 +1,122 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://stitch-ds.dev/schemas/component.json",
-  "title": "Stitch Component Spec",
-  "description": "Component specification for AI-powered code generation",
-  "type": "object",
-  "required": ["name", "description"],
-  "properties": {
-    "name": {
-      "type": "string",
-      "pattern": "^[A-Z][a-zA-Z0-9]+$",
-      "description": "PascalCase component name"
-    },
-    "description": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Design intent — prose, not implementation"
-    },
-    "tokens": {
-      "type": "object",
-      "properties": {
-        "uses": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*$"
-          },
-          "description": "Token references: category.name (elided tier)"
-        }
-      },
-      "required": ["uses"],
-      "additionalProperties": false
-    },
-    "variants": {
-      "type": "object",
-      "additionalProperties": { "type": "string" },
-      "description": "Variant name → prose description"
-    },
-    "sizes": {
-      "type": "object",
-      "additionalProperties": { "type": "string" },
-      "description": "Size name → prose description"
-    },
-    "behavior": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Behavioral requirements as prose"
-    },
-    "slots": {
-      "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/slotDef" }
-    },
-    "composition": { "$ref": "#/$defs/compositionDef" },
-    "accessibility": { "$ref": "#/$defs/accessibilityDef" }
-  },
-  "additionalProperties": false,
-  "$defs": {
-    "slotDef": {
-      "type": "object",
-      "required": ["description"],
-      "properties": {
-        "position": {
-          "type": "string",
-          "enum": ["leading", "trailing", "overlay"]
-        },
-        "required": { "type": "boolean" },
-        "description": { "type": "string" }
-      },
-      "additionalProperties": false
-    },
-    "compositionDef": {
-      "type": "object",
-      "required": ["structure", "components"],
-      "properties": {
-        "structure": {
-          "type": "string",
-          "description": "Prose — component tree description"
-        },
-        "components": {
-          "type": "object",
-          "required": ["uses"],
-          "properties": {
-            "uses": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^[A-Z][a-zA-Z0-9]+$"
-              },
-              "description": "Sub-component dependencies (PascalCase)"
-            }
-          },
-          "additionalProperties": false
-        },
-        "state": {
-          "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/stateDef" }
-        }
-      },
-      "additionalProperties": false
-    },
-    "stateDef": {
-      "type": "object",
-      "required": ["type", "description"],
-      "properties": {
-        "type": { "type": "string" },
-        "initial": {},
-        "description": { "type": "string" }
-      },
-      "additionalProperties": false
-    },
-    "accessibilityDef": {
-      "type": "object",
-      "properties": {
-        "touch-target": { "type": "string" },
-        "contrast": { "type": "string" },
-        "keyboard": { "type": "string" },
-        "aria": { "type": "string" }
-      },
-      "additionalProperties": false
-    }
-  }
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://stitch-ds.dev/schemas/component.json",
+	"title": "Stitch Component Spec",
+	"description": "Component specification for AI-powered code generation",
+	"type": "object",
+	"required": ["name", "description"],
+	"properties": {
+		"name": {
+			"type": "string",
+			"pattern": "^[A-Z][a-zA-Z0-9]+$",
+			"description": "PascalCase component name"
+		},
+		"description": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Design intent — prose, not implementation"
+		},
+		"tokens": {
+			"type": "object",
+			"properties": {
+				"uses": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9-]*$"
+					},
+					"description": "Token references: category.name (elided tier)"
+				}
+			},
+			"required": ["uses"],
+			"additionalProperties": false
+		},
+		"variants": {
+			"type": "object",
+			"additionalProperties": { "type": "string" },
+			"description": "Variant name → prose description"
+		},
+		"sizes": {
+			"type": "object",
+			"additionalProperties": { "type": "string" },
+			"description": "Size name → prose description"
+		},
+		"behavior": {
+			"type": "array",
+			"items": { "type": "string" },
+			"description": "Behavioral requirements as prose"
+		},
+		"slots": {
+			"type": "object",
+			"additionalProperties": { "$ref": "#/$defs/slotDef" }
+		},
+		"composition": { "$ref": "#/$defs/compositionDef" },
+		"accessibility": { "$ref": "#/$defs/accessibilityDef" }
+	},
+	"additionalProperties": false,
+	"$defs": {
+		"slotDef": {
+			"type": "object",
+			"required": ["description"],
+			"properties": {
+				"position": {
+					"type": "string",
+					"enum": ["leading", "trailing", "overlay"]
+				},
+				"required": { "type": "boolean" },
+				"description": { "type": "string" }
+			},
+			"additionalProperties": false
+		},
+		"compositionDef": {
+			"type": "object",
+			"required": ["structure", "components"],
+			"properties": {
+				"structure": {
+					"type": "string",
+					"description": "Prose — component tree description"
+				},
+				"components": {
+					"type": "object",
+					"required": ["uses"],
+					"properties": {
+						"uses": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"pattern": "^[A-Z][a-zA-Z0-9]+$"
+							},
+							"description": "Sub-component dependencies (PascalCase)"
+						}
+					},
+					"additionalProperties": false
+				},
+				"state": {
+					"type": "object",
+					"additionalProperties": { "$ref": "#/$defs/stateDef" }
+				}
+			},
+			"additionalProperties": false
+		},
+		"stateDef": {
+			"type": "object",
+			"required": ["type", "description"],
+			"properties": {
+				"type": { "type": "string" },
+				"initial": {},
+				"description": { "type": "string" }
+			},
+			"additionalProperties": false
+		},
+		"accessibilityDef": {
+			"type": "object",
+			"properties": {
+				"touch-target": { "type": "string" },
+				"contrast": { "type": "string" },
+				"keyboard": { "type": "string" },
+				"aria": { "type": "string" }
+			},
+			"additionalProperties": false
+		}
+	}
 }

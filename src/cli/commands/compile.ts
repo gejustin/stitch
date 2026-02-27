@@ -5,10 +5,10 @@
  */
 
 import type { Command } from "commander";
-import type { CompileRequest } from "../../types";
-import { loadConfig } from "../../core/config";
-import { StitchEngine } from "../../core/engine";
-import { formatCompileResult, formatEvent, formatSummary, isCI } from "../format";
+import { loadConfig } from "../../core/config.js";
+import { StitchEngine } from "../../core/engine.js";
+import type { CompileRequest } from "../../types.js";
+import { formatCompileResult, formatEvent, formatSummary, isCI } from "../format.js";
 
 const EXIT = { OK: 0, COMPILE: 1, SPEC: 2, CONFIG: 3, INTERRUPTED: 130 } as const;
 
@@ -79,7 +79,10 @@ export function registerCompileCommand(program: Command): void {
 			} catch (err: unknown) {
 				const message = err instanceof Error ? err.message : String(err);
 				const isSpecError =
-					err instanceof Error && "code" in err && typeof err.code === "string" && err.code.startsWith("S");
+					err instanceof Error &&
+					"code" in err &&
+					typeof err.code === "string" &&
+					err.code.startsWith("S");
 
 				if (opts.json) {
 					console.log(JSON.stringify({ type: "error", message }));

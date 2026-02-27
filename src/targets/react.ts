@@ -14,7 +14,7 @@ import type {
 	PromptTemplate,
 	ResolvedTokens,
 	TargetConfig,
-} from "../types";
+} from "../types.js";
 
 // ─── AI-Delegated Generation ───────────────────────────────────
 

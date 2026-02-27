@@ -1,37 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import type {
-	AccessibilityDef,
 	BuildState,
-	CacheEntry,
 	CacheKeyInputs,
-	CompileRequest,
-	CompileResult,
-	CompileSummary,
-	ComponentState,
 	ComponentStatus,
 	CompositeToken,
-	CompositionDef,
-	DependencyInterface,
 	EngineEvent,
 	ErrorSeverity,
-	FileOutput,
-	GenerationRequest,
-	GenerationResult,
 	ParsedComponent,
-	ProgressReporter,
-	PromptTemplate,
-	ResolvedTokens,
-	SlotDef,
-	StateDef,
 	StitchConfig,
-	StitchError,
 	StitchErrorCode,
-	TargetConfig,
-	TargetState,
 	TokenFile,
-	TokenUsage,
 	TokenValue,
-	ValidationSummary,
 } from "../src/types";
 
 describe("types", () => {
@@ -114,10 +93,20 @@ describe("types", () => {
 
 	test("StitchErrorCode covers all categories", () => {
 		const codes: StitchErrorCode[] = [
-			"S001", "S002", "S003", "S004",
-			"V001", "V002", "V003",
-			"A001", "A002", "A003", "A004",
-			"X001", "X002", "X003",
+			"S001",
+			"S002",
+			"S003",
+			"S004",
+			"V001",
+			"V002",
+			"V003",
+			"A001",
+			"A002",
+			"A003",
+			"A004",
+			"X001",
+			"X002",
+			"X003",
 		];
 		expect(codes).toHaveLength(14);
 	});

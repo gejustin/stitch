@@ -8,7 +8,7 @@
  */
 
 import ts from "typescript";
-import type { ParsedComponent } from "../types";
+import type { ParsedComponent } from "../types.js";
 
 // ─── Types ─────────────────────────────────────────────────────
 

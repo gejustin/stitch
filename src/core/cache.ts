@@ -1,13 +1,14 @@
 /**
  * cache.ts — Cache store for compiled component outputs.
  * Persists CacheEntry as JSON at <cacheDir>/<cacheKey>.json.
- * Uses hasher.ts for all hashing. Bun fs APIs throughout.
+ * Uses hasher.ts for all hashing. Node-compatible fs APIs.
  */
 
-import { exists, mkdir, readdir, unlink } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { CacheEntry, CacheKeyInputs, FileOutput } from "../types";
-import { hash } from "./hasher";
+import type { CacheEntry, CacheKeyInputs, FileOutput } from "../types.js";
+import { hash } from "./hasher.js";
 
 export class CacheStore {
 	constructor(private readonly cacheDir: string) {}
@@ -19,9 +20,8 @@ export class CacheStore {
 	async get(cacheKey: string): Promise<CacheEntry | null> {
 		const filePath = this.path(cacheKey);
 		try {
-			const file = Bun.file(filePath);
-			if (!(await file.exists())) return null;
-			const text = await file.text();
+			if (!existsSync(filePath)) return null;
+			const text = await readFile(filePath, "utf-8");
 			return JSON.parse(text) as CacheEntry;
 		} catch {
 			console.warn(`[stitch] corrupt cache entry: ${cacheKey}`);
@@ -30,7 +30,7 @@ export class CacheStore {
 	}
 
 	async set(cacheKey: string, files: FileOutput[]): Promise<void> {
-		if (!(await exists(this.cacheDir))) {
+		if (!existsSync(this.cacheDir)) {
 			await mkdir(this.cacheDir, { recursive: true });
 		}
 
@@ -40,16 +40,15 @@ export class CacheStore {
 			createdAt: new Date().toISOString(),
 		};
 
-		await Bun.write(this.path(cacheKey), JSON.stringify(entry, null, "\t"));
+		await writeFile(this.path(cacheKey), JSON.stringify(entry, null, "\t"), "utf-8");
 	}
 
 	async has(cacheKey: string): Promise<boolean> {
-		const file = Bun.file(this.path(cacheKey));
-		return file.exists();
+		return existsSync(this.path(cacheKey));
 	}
 
 	async clear(): Promise<void> {
-		if (!(await exists(this.cacheDir))) return;
+		if (!existsSync(this.cacheDir)) return;
 
 		const entries = await readdir(this.cacheDir);
 		const removals = entries

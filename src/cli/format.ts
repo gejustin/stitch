@@ -14,7 +14,7 @@ import type {
 	StatusResult,
 	StitchError,
 	ValidationSummary,
-} from "../types";
+} from "../types.js";
 
 // ─── Status Icons ──────────────────────────────────────────────
 

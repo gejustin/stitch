@@ -5,9 +5,9 @@
  */
 
 import type { Command } from "commander";
-import { loadConfig } from "../../core/config";
-import { StitchEngine } from "../../core/engine";
-import { formatValidation } from "../format";
+import { loadConfig } from "../../core/config.js";
+import { StitchEngine } from "../../core/engine.js";
+import { formatValidation } from "../format.js";
 
 export function registerValidateCommand(program: Command): void {
 	program

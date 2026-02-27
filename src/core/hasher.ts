@@ -3,17 +3,17 @@
  * All hashing in Stitch flows through here. SHA-256, hex output.
  */
 
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
 /** SHA-256 of concatenated inputs. Returns 64-char hex string. */
 export function hash(...inputs: string[]): string {
-	const hasher = new Bun.CryptoHasher("sha256");
-	hasher.update(inputs.join(""));
-	return hasher.digest("hex");
+	return createHash("sha256").update(inputs.join("")).digest("hex");
 }
 
 /** SHA-256 of file content. Returns 64-char hex string. */
 export async function hashFile(path: string): Promise<string> {
-	const file = Bun.file(path);
-	const content = await file.text();
+	const content = await readFile(path, "utf-8");
 	return hash(content);
 }
 

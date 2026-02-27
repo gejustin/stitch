@@ -8,8 +8,8 @@
 import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { BuildState, ComponentState } from "../types";
-import { stateCorrupted, stateLockConflict } from "./errors";
+import type { BuildState, ComponentState } from "../types.js";
+import { stateCorrupted, stateLockConflict } from "./errors.js";
 
 const STATE_FILE = "state.json";
 const STATE_TMP = "state.json.tmp";
