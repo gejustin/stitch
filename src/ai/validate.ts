@@ -7,6 +7,7 @@
  * Also: code extraction from AI responses, props interface extraction.
  */
 
+import path from "node:path";
 import ts from "typescript";
 import type { ParsedComponent } from "../types.js";
 
@@ -24,137 +25,12 @@ export interface ValidationError {
 }
 
 // ─── Ambient Declarations ──────────────────────────────────────
-
-const AMBIENT_REACT = `
-declare namespace React {
-  type ReactNode = string | number | boolean | null | undefined | ReactElement | ReactNode[];
-  type ReactElement = { type: any; props: any; key: any };
-  type ComponentType<P = {}> = (props: P) => ReactNode;
-  type ComponentProps<T extends keyof JSX.IntrinsicElements | ComponentType<any>> =
-    T extends keyof JSX.IntrinsicElements ? JSX.IntrinsicElements[T] :
-    T extends ComponentType<infer P> ? P : never;
-  type Ref<T> = { current: T } | ((instance: T | null) => void) | null;
-  type RefObject<T> = { current: T };
-  type SyntheticEvent<T = Element> = { target: T; currentTarget: T; preventDefault(): void; stopPropagation(): void; nativeEvent: Event; [key: string]: any };
-  type MouseEvent<T = Element> = SyntheticEvent<T> & { clientX: number; clientY: number; button: number; [key: string]: any };
-  type KeyboardEvent<T = Element> = SyntheticEvent<T> & { key: string; code: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; [key: string]: any };
-  type ChangeEvent<T = Element> = SyntheticEvent<T> & { target: T & { value: string } };
-  type FocusEvent<T = Element> = SyntheticEvent<T>;
-  type FormEvent<T = Element> = SyntheticEvent<T>;
-  type HTMLAttributes<T> = {
-    className?: string;
-    id?: string;
-    style?: Record<string, string | number>;
-    children?: ReactNode;
-    role?: string;
-    tabIndex?: number;
-    "aria-label"?: string;
-    "aria-labelledby"?: string;
-    "aria-describedby"?: string;
-    "aria-disabled"?: boolean;
-    "aria-busy"?: boolean;
-    "aria-hidden"?: boolean;
-    "aria-expanded"?: boolean;
-    "aria-controls"?: string;
-    "aria-activedescendant"?: string;
-    "aria-live"?: "polite" | "assertive" | "off";
-    onClick?: (e: MouseEvent<T>) => void;
-    onChange?: (e: ChangeEvent<T>) => void;
-    onSubmit?: (e: FormEvent<T>) => void;
-    onKeyDown?: (e: KeyboardEvent<T>) => void;
-    onKeyUp?: (e: KeyboardEvent<T>) => void;
-    onFocus?: (e: FocusEvent<T>) => void;
-    onBlur?: (e: FocusEvent<T>) => void;
-    onMouseDown?: (e: MouseEvent<T>) => void;
-    onMouseUp?: (e: MouseEvent<T>) => void;
-    onMouseEnter?: (e: MouseEvent<T>) => void;
-    onMouseLeave?: (e: MouseEvent<T>) => void;
-    ref?: Ref<T>;
-    [key: string]: any;
-  };
-  type ButtonHTMLAttributes<T> = HTMLAttributes<T> & {
-    type?: "button" | "submit" | "reset";
-    disabled?: boolean;
-  };
-  type InputHTMLAttributes<T> = HTMLAttributes<T> & {
-    type?: string;
-    value?: string | number;
-    placeholder?: string;
-    disabled?: boolean;
-    readOnly?: boolean;
-    autoComplete?: string;
-    autoFocus?: boolean;
-  };
-  type TextareaHTMLAttributes<T> = HTMLAttributes<T> & {
-    value?: string;
-    placeholder?: string;
-    disabled?: boolean;
-    rows?: number;
-  };
-  type SelectHTMLAttributes<T> = HTMLAttributes<T> & {
-    value?: string;
-    disabled?: boolean;
-    multiple?: boolean;
-  };
-  type CSSProperties = Record<string, string | number>;
-  type EventHandler<E = SyntheticEvent> = (event: E) => void;
-  type MouseEventHandler<T = Element> = EventHandler<MouseEvent<T>>;
-  type KeyboardEventHandler<T = Element> = EventHandler<KeyboardEvent<T>>;
-  type ChangeEventHandler<T = Element> = EventHandler<ChangeEvent<T>>;
-  type FocusEventHandler<T = Element> = EventHandler<FocusEvent<T>>;
-  type FormEventHandler<T = Element> = EventHandler<FormEvent<T>>;
-  type ClipboardEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type DragEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type TouchEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type PointerEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type TransitionEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type AnimationEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
-  type FC<P = {}> = (props: P) => ReactNode;
-  type Context<T> = { Provider: ComponentType<{ value: T }>; Consumer: ComponentType<any> };
-  function createElement(type: any, props?: any, ...children: any[]): ReactElement;
-  function createContext<T>(defaultValue: T): Context<T>;
-  function use<T>(context: Context<T>): T;
-  function useState<T>(initial: T | (() => T)): [T, (v: T | ((prev: T) => T)) => void];
-  function useRef<T>(initial: T): RefObject<T>;
-  function useCallback<T extends (...args: any[]) => any>(fn: T, deps: any[]): T;
-  function useEffect(fn: () => void | (() => void), deps?: any[]): void;
-  function useMemo<T>(fn: () => T, deps: any[]): T;
-  function useId(): string;
-  function forwardRef<T, P = {}>(
-    render: (props: P, ref: Ref<T>) => ReactNode
-  ): (props: P & { ref?: Ref<T> }) => ReactNode;
-}
-
-declare namespace JSX {
-  interface Element extends React.ReactElement {}
-  interface IntrinsicElements {
-    [elemName: string]: any;
-  }
-}
-`;
+// CVA + CN are Stitch-specific stubs — not worth installing full types
 
 const AMBIENT_CVA = `
 declare module "class-variance-authority" {
   export function cva(base: string | string[], config?: any): (...args: any[]) => string;
   export type VariantProps<T extends (...args: any[]) => any> = any;
-}
-`;
-
-const AMBIENT_REACT_MODULE = `
-declare module "react" {
-  export = React;
-  export as namespace React;
-}
-
-declare module "react/jsx-runtime" {
-  export function jsx(type: any, props: any, key?: any): React.ReactElement;
-  export function jsxs(type: any, props: any, key?: any): React.ReactElement;
-  export const Fragment: symbol;
-}
-
-declare module "react/jsx-dev-runtime" {
-  export function jsxDEV(type: any, props: any, key?: any): React.ReactElement;
-  export const Fragment: symbol;
 }
 `;
 
@@ -165,6 +41,14 @@ declare module "../../lib/utils" {
   export function cn(...inputs: any[]): string;
 }
 `;
+
+// ─── Resolve @types/react from tool's own node_modules ────────
+
+function resolveToolNodeModules(): string {
+	const reactPkgPath = require.resolve("@types/react/package.json");
+	// @types/react/package.json → go up 3 levels to node_modules
+	return path.resolve(path.dirname(reactPkgPath), "..", "..");
+}
 
 // ─── validateGeneratedCode ─────────────────────────────────────
 
@@ -204,8 +88,8 @@ export async function validateGeneratedCode(
 	}
 
 	// Phase 2: Typecheck via in-memory program
-	const ambientCode = [AMBIENT_REACT, AMBIENT_CVA, AMBIENT_REACT_MODULE, AMBIENT_CN].join("\n");
-
+	const nodeModulesPath = resolveToolNodeModules();
+	const ambientCode = [AMBIENT_CVA, AMBIENT_CN].join("\n");
 	const utilsModule = `export function cn(...inputs: any[]): string { return ""; }`;
 
 	// Place generated file at a depth where ../../lib/utils resolves correctly
@@ -225,6 +109,8 @@ export async function validateGeneratedCode(
 		moduleResolution: ts.ModuleResolutionKind.Bundler,
 		esModuleInterop: true,
 		skipLibCheck: true,
+		typeRoots: [path.join(nodeModulesPath, "@types")],
+		types: ["react"],
 	};
 
 	const host = ts.createCompilerHost(compilerOptions);
@@ -255,7 +141,7 @@ export async function validateGeneratedCode(
 		return originalReadFile(fileName);
 	};
 
-	// Override module resolution so relative imports to lib/utils resolve
+	// Module resolution: real @types/react for react imports, in-memory for stubs
 	host.resolveModuleNames = (moduleNames, containingFile) => {
 		return moduleNames.map((name) => {
 			// Handle ../../lib/utils, ../lib/utils, ./lib/utils etc.
@@ -265,12 +151,33 @@ export async function validateGeneratedCode(
 					isExternalLibraryImport: false,
 				} as ts.ResolvedModule;
 			}
-			// Handle class-variance-authority and other declared modules
+			// Handle class-variance-authority via ambient stub
 			if (name === "class-variance-authority") {
 				return {
 					resolvedFileName: "/ambient.d.ts",
 					isExternalLibraryImport: true,
 				} as ts.ResolvedModule;
+			}
+			// Resolve react and react/* from real @types/react
+			if (name === "react" || name.startsWith("react/")) {
+				const resolved = ts.resolveModuleName(name, containingFile, compilerOptions, {
+					fileExists: originalFileExists,
+					readFile: originalReadFile,
+				});
+				if (resolved.resolvedModule) {
+					return resolved.resolvedModule;
+				}
+			}
+			// Fallback: let real TS resolution handle imports from node_modules files
+			// (e.g. @types/react/jsx-runtime.d.ts imports "./" → index.d.ts, csstype, etc.)
+			if (containingFile.includes("node_modules")) {
+				const resolved = ts.resolveModuleName(name, containingFile, compilerOptions, {
+					fileExists: originalFileExists,
+					readFile: originalReadFile,
+				});
+				if (resolved.resolvedModule) {
+					return resolved.resolvedModule;
+				}
 			}
 			return undefined as unknown as ts.ResolvedModule;
 		});
