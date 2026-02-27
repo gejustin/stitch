@@ -7,9 +7,12 @@
  * Also: code extraction from AI responses, props interface extraction.
  */
 
+import { createRequire } from "node:module";
 import path from "node:path";
 import ts from "typescript";
 import type { ParsedComponent } from "../types.js";
+
+const require = createRequire(import.meta.url);
 
 // ─── Types ─────────────────────────────────────────────────────
 
