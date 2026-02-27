@@ -35,17 +35,41 @@ declare namespace React {
     T extends ComponentType<infer P> ? P : never;
   type Ref<T> = { current: T } | ((instance: T | null) => void) | null;
   type RefObject<T> = { current: T };
+  type SyntheticEvent<T = Element> = { target: T; currentTarget: T; preventDefault(): void; stopPropagation(): void; nativeEvent: Event; [key: string]: any };
+  type MouseEvent<T = Element> = SyntheticEvent<T> & { clientX: number; clientY: number; button: number; [key: string]: any };
+  type KeyboardEvent<T = Element> = SyntheticEvent<T> & { key: string; code: string; altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; [key: string]: any };
+  type ChangeEvent<T = Element> = SyntheticEvent<T> & { target: T & { value: string } };
+  type FocusEvent<T = Element> = SyntheticEvent<T>;
+  type FormEvent<T = Element> = SyntheticEvent<T>;
   type HTMLAttributes<T> = {
     className?: string;
     id?: string;
     style?: Record<string, string | number>;
     children?: ReactNode;
-    onClick?: (e: any) => void;
-    onChange?: (e: any) => void;
-    onSubmit?: (e: any) => void;
-    onKeyDown?: (e: any) => void;
-    onFocus?: (e: any) => void;
-    onBlur?: (e: any) => void;
+    role?: string;
+    tabIndex?: number;
+    "aria-label"?: string;
+    "aria-labelledby"?: string;
+    "aria-describedby"?: string;
+    "aria-disabled"?: boolean;
+    "aria-busy"?: boolean;
+    "aria-hidden"?: boolean;
+    "aria-expanded"?: boolean;
+    "aria-controls"?: string;
+    "aria-activedescendant"?: string;
+    "aria-live"?: "polite" | "assertive" | "off";
+    onClick?: (e: MouseEvent<T>) => void;
+    onChange?: (e: ChangeEvent<T>) => void;
+    onSubmit?: (e: FormEvent<T>) => void;
+    onKeyDown?: (e: KeyboardEvent<T>) => void;
+    onKeyUp?: (e: KeyboardEvent<T>) => void;
+    onFocus?: (e: FocusEvent<T>) => void;
+    onBlur?: (e: FocusEvent<T>) => void;
+    onMouseDown?: (e: MouseEvent<T>) => void;
+    onMouseUp?: (e: MouseEvent<T>) => void;
+    onMouseEnter?: (e: MouseEvent<T>) => void;
+    onMouseLeave?: (e: MouseEvent<T>) => void;
+    ref?: Ref<T>;
     [key: string]: any;
   };
   type ButtonHTMLAttributes<T> = HTMLAttributes<T> & {
@@ -57,11 +81,39 @@ declare namespace React {
     value?: string | number;
     placeholder?: string;
     disabled?: boolean;
+    readOnly?: boolean;
+    autoComplete?: string;
+    autoFocus?: boolean;
   };
+  type TextareaHTMLAttributes<T> = HTMLAttributes<T> & {
+    value?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    rows?: number;
+  };
+  type SelectHTMLAttributes<T> = HTMLAttributes<T> & {
+    value?: string;
+    disabled?: boolean;
+    multiple?: boolean;
+  };
+  type CSSProperties = Record<string, string | number>;
+  type EventHandler<E = SyntheticEvent> = (event: E) => void;
+  type MouseEventHandler<T = Element> = EventHandler<MouseEvent<T>>;
+  type KeyboardEventHandler<T = Element> = EventHandler<KeyboardEvent<T>>;
+  type ChangeEventHandler<T = Element> = EventHandler<ChangeEvent<T>>;
+  type FocusEventHandler<T = Element> = EventHandler<FocusEvent<T>>;
+  type FormEventHandler<T = Element> = EventHandler<FormEvent<T>>;
+  type ClipboardEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
+  type DragEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
+  type TouchEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
+  type PointerEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
+  type TransitionEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
+  type AnimationEventHandler<T = Element> = EventHandler<SyntheticEvent<T>>;
   type FC<P = {}> = (props: P) => ReactNode;
+  type Context<T> = { Provider: ComponentType<{ value: T }>; Consumer: ComponentType<any> };
   function createElement(type: any, props?: any, ...children: any[]): ReactElement;
-  function createContext<T>(defaultValue: T): { Provider: ComponentType<{ value: T }>; Consumer: ComponentType<any> };
-  function use<T>(context: any): T;
+  function createContext<T>(defaultValue: T): Context<T>;
+  function use<T>(context: Context<T>): T;
   function useState<T>(initial: T | (() => T)): [T, (v: T | ((prev: T) => T)) => void];
   function useRef<T>(initial: T): RefObject<T>;
   function useCallback<T extends (...args: any[]) => any>(fn: T, deps: any[]): T;
@@ -83,7 +135,7 @@ declare namespace JSX {
 
 const AMBIENT_CVA = `
 declare module "class-variance-authority" {
-  export function cva(base: string, config?: any): (...args: any[]) => string;
+  export function cva(base: string | string[], config?: any): (...args: any[]) => string;
   export type VariantProps<T extends (...args: any[]) => any> = any;
 }
 `;
@@ -108,6 +160,10 @@ declare module "react/jsx-dev-runtime" {
 
 const AMBIENT_CN = `
 declare function cn(...inputs: any[]): string;
+
+declare module "../../lib/utils" {
+  export function cn(...inputs: any[]): string;
+}
 `;
 
 // ─── validateGeneratedCode ─────────────────────────────────────
@@ -150,9 +206,13 @@ export async function validateGeneratedCode(
 	// Phase 2: Typecheck via in-memory program
 	const ambientCode = [AMBIENT_REACT, AMBIENT_CVA, AMBIENT_REACT_MODULE, AMBIENT_CN].join("\n");
 
+	const utilsModule = `export function cn(...inputs: any[]): string { return ""; }`;
+
+	// Place generated file at a depth where ../../lib/utils resolves correctly
 	const files: Record<string, string> = {
 		"/ambient.d.ts": ambientCode,
-		"/generated.tsx": code,
+		"/src/components/generated/generated.tsx": code,
+		"/src/lib/utils.ts": utilsModule,
 	};
 
 	const compilerOptions: ts.CompilerOptions = {
@@ -195,9 +255,34 @@ export async function validateGeneratedCode(
 		return originalReadFile(fileName);
 	};
 
-	const program = ts.createProgram(["/ambient.d.ts", "/generated.tsx"], compilerOptions, host);
+	// Override module resolution so relative imports to lib/utils resolve
+	host.resolveModuleNames = (moduleNames, containingFile) => {
+		return moduleNames.map((name) => {
+			// Handle ../../lib/utils, ../lib/utils, ./lib/utils etc.
+			if (name.includes("lib/utils")) {
+				return {
+					resolvedFileName: "/src/lib/utils.ts",
+					isExternalLibraryImport: false,
+				} as ts.ResolvedModule;
+			}
+			// Handle class-variance-authority and other declared modules
+			if (name === "class-variance-authority") {
+				return {
+					resolvedFileName: "/ambient.d.ts",
+					isExternalLibraryImport: true,
+				} as ts.ResolvedModule;
+			}
+			return undefined as unknown as ts.ResolvedModule;
+		});
+	};
 
-	const generatedFile = program.getSourceFile("/generated.tsx");
+	const program = ts.createProgram(
+		["/ambient.d.ts", "/src/components/generated/generated.tsx"],
+		compilerOptions,
+		host,
+	);
+
+	const generatedFile = program.getSourceFile("/src/components/generated/generated.tsx");
 	if (!generatedFile) {
 		errors.push({ message: "Failed to create source file for typechecking" });
 		return { status: "fail", errors };
