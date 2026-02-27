@@ -401,12 +401,12 @@ Component specs describe **what** a component is, not how it's implemented. The 
 |-------|-------------|
 | `name` | PascalCase component name |
 | `description` | Design intent in prose. This flows into the generation prompt. |
-| `tokens.uses` | List of token references this component needs |
 
 **Optional fields:**
 
 | Field | Description |
 |-------|-------------|
+| `tokens.uses` | List of token categories this component needs |
 | `variants` | Named variants with prose descriptions |
 | `sizes` | Size scale with descriptions |
 | `slots` | Named content slots (position, required, description) |
