@@ -1,0 +1,16 @@
+colors:
+  primitive:
+    blue-500: "#3b82f6"
+    blue-600: "#2563eb"
+    red-500: "#ef4444"
+    gray-50: "#fafafa"
+    gray-900: "#18181b"
+    white: "#ffffff"
+
+  semantic:
+    primary: "{colors.primitive.blue-500}"
+    primary-hover: "{colors.primitive.blue-600}"
+    destructive: "{colors.primitive.red-500}"
+    background: "{colors.primitive.white}"
+    foreground: "{colors.primitive.gray-900}"
+    surface: "{colors.primitive.gray-50}"

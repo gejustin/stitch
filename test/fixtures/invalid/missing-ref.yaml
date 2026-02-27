@@ -1,0 +1,6 @@
+colors:
+  primitive:
+    blue-500: "#3b82f6"
+
+  semantic:
+    primary: "{colors.primitive.nonexistent}"

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stitch-ds.dev/schemas/token.json",
+  "title": "Stitch Token Spec",
+  "description": "Design token specification. Top-level key is the category namespace.",
+  "type": "object",
+  "minProperties": 1,
+  "maxProperties": 1,
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "primitive": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/tokenValue" },
+        "description": "Raw values — colors, sizes, raw numbers"
+      },
+      "semantic": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/tokenValue" },
+        "description": "References to primitives — named by intent"
+      }
+    },
+    "anyOf": [
+      { "required": ["primitive"] },
+      { "required": ["semantic"] }
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "tokenValue": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        {
+          "type": "object",
+          "description": "Composite token (e.g., typography)",
+          "properties": {
+            "family": { "type": "string" },
+            "size": { "type": "string" },
+            "weight": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+            "line-height": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+            "letter-spacing": { "type": "string" }
+          },
+          "additionalProperties": {
+            "oneOf": [{ "type": "string" }, { "type": "number" }]
+          }
+        }
+      ]
+    }
+  }
+}

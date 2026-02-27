@@ -1,0 +1,52 @@
+name: Card
+
+description: |
+  A contained surface for grouping related content.
+  Subtle elevation, clear boundaries. Not flashy.
+
+tokens:
+  uses:
+    - colors.background
+    - colors.surface
+    - colors.foreground
+    - shadows.card
+    - borders.radius-card
+    - spacing.md
+    - spacing.lg
+
+variants:
+  default: |
+    Standard card with subtle shadow and border radius.
+  outlined: |
+    No shadow, thin border instead. Flatter feel.
+  elevated: |
+    Stronger shadow. Pulls content forward.
+
+sizes:
+  sm: Compact info cards, dashboard widgets.
+  md: Default. Content sections.
+  lg: Feature cards, hero content areas.
+
+behavior:
+  - No interactive states by default
+  - Optional onClick makes it a clickable card with hover lift
+  - Focus ring when clickable and keyboard-focused
+
+slots:
+  header:
+    position: leading
+    description: Optional header area — title, subtitle, actions.
+  children:
+    required: true
+    description: Card body content.
+  footer:
+    position: trailing
+    description: Optional footer — actions, links, metadata.
+
+accessibility:
+  contrast: "4.5:1"
+  keyboard: |
+    When clickable, Tab focuses and Enter activates.
+  aria: |
+    Semantic <article> or <div> depending on content.
+    Clickable cards get role="button".

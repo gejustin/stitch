@@ -1,0 +1,17 @@
+name: "acme-design-system"
+version: "0.1.0"
+
+description: |
+  Professional but not sterile. Generous whitespace,
+  confident typography, restrained color. Components
+  should feel solid and intentional.
+
+tokens: specs/tokens/
+components: specs/components/
+
+targets:
+  react:
+    output: dist/react/
+    options:
+      styling: cva+tailwind
+      typescript: strict

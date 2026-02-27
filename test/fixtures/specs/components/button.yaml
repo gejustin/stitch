@@ -1,0 +1,52 @@
+name: Button
+
+description: |
+  The primary action trigger. Confident and immediate —
+  not cautious. Clear visual hierarchy between variants.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.destructive
+    - spacing.md
+    - typography.label
+
+variants:
+  primary: |
+    Bold, high-contrast. The "do this now" button.
+    Solid fill with primary color, white text.
+  secondary: |
+    Softer, lower commitment. Outlined or muted fill.
+  destructive: |
+    Warning energy. Uses destructive color.
+  ghost: |
+    Nearly invisible until hovered.
+
+sizes:
+  sm: Inline actions, tight spaces.
+  md: Default. Forms, cards.
+  lg: Hero moments. Primary CTA.
+
+behavior:
+  - Subtle scale-down on press (0.97-0.98)
+  - Focus ring on keyboard navigation, not mouse
+  - Loading state replaces label with spinner, maintains width
+  - Disabled reduces opacity, not a different color
+
+slots:
+  icon:
+    position: leading
+    description: Optional icon. Sized to match label.
+  children:
+    required: true
+    description: Label text.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab focuses. Enter and Space activate.
+    Focus ring clearly visible.
+  aria: |
+    Native <button>. Loading → aria-busy.
+    Disabled → aria-disabled (stays focusable).

@@ -1,0 +1,5 @@
+# Missing required 'name' field
+description: A component without a name
+
+variants:
+  primary: The main variant

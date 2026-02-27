@@ -1,0 +1,14 @@
+motion:
+  primitive:
+    fast: "150ms"
+    normal: "250ms"
+    slow: "400ms"
+    ease-out: "cubic-bezier(0.16, 1, 0.3, 1)"
+    ease-in-out: "cubic-bezier(0.45, 0, 0.55, 1)"
+
+  semantic:
+    hover: "{motion.primitive.fast}"
+    expand: "{motion.primitive.normal}"
+    page: "{motion.primitive.slow}"
+    easing: "{motion.primitive.ease-out}"
+    easing-bounce: "{motion.primitive.ease-in-out}"

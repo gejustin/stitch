@@ -1,0 +1,8 @@
+colors:
+  primitive:
+    a: "{colors.primitive.b}"
+    b: "{colors.primitive.c}"
+    c: "{colors.primitive.a}"
+
+  semantic:
+    loop: "{colors.primitive.a}"

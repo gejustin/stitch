@@ -1,0 +1,90 @@
+name: Combobox
+
+description: |
+  A filterable selection control. Type to filter, arrows
+  to navigate, Enter to select. Compound component —
+  orchestrates Input, Popover, and a listbox.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.background
+    - shadows.dropdown
+    - spacing.sm
+    - spacing.md
+    - motion.expand
+
+variants:
+  default: |
+    Standard combobox. Input with chevron trigger.
+    Dropdown below, aligned to input width.
+  inline: |
+    No dropdown border. Options seamlessly continue input.
+    For command palettes, autocomplete.
+  multi: |
+    Multiple selection. Selected items as removable tags.
+    Input grows vertically for tags. Backspace removes last.
+
+sizes:
+  sm: Compact. Table editors, toolbar filters.
+  md: Default. Standard form fields.
+  lg: Prominent. Primary search, hero filter.
+
+composition:
+  structure: |
+    Root wraps everything, manages focus context.
+    Input area: text input + optional chevron trigger.
+    In multi variant, selected items render as tags.
+    Popover below input, scrollable listbox inside.
+    Options with optional icon + description. Check on selected.
+    Empty state message replaces listbox when no matches.
+
+  components:
+    uses:
+      - Input
+      - Tag
+
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: Whether the dropdown is visible
+    query:
+      type: string
+      initial: ""
+      description: Current filter text for real-time filtering
+    value:
+      type: "string | string[] | null"
+      initial: null
+      description: Selected value(s). String for single, array for multi.
+    highlighted:
+      type: number
+      initial: -1
+      description: Index of keyboard-highlighted option. -1 = focus in input.
+
+behavior:
+  - Typing filters options in real-time, case-insensitive
+  - Arrow Down opens dropdown if closed, moves highlight within
+  - Arrow Up moves highlight up, stops at first item
+  - Enter selects highlighted option
+  - Escape closes dropdown. Second Escape clears input.
+  - Click outside closes without changing selection
+  - Tab exits component entirely
+  - In multi, Backspace in empty input removes last tag
+  - No matches shows "No results" — never empty dropdown
+  - Highlighted item scrolls into view
+  - Dropdown animates with motion.expand timing
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Full keyboard operation. Arrow Down/Up navigates.
+    Enter selects. Escape dismisses. Tab exits.
+    Home/End jump to first/last option.
+  aria: |
+    Input has role="combobox", aria-expanded, aria-controls.
+    Listbox with role="listbox". Options with role="option".
+    aria-activedescendant pattern — input keeps focus.
+    Announce result count changes via aria-live="polite".

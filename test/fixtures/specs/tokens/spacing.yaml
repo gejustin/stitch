@@ -1,0 +1,18 @@
+spacing:
+  primitive:
+    unit: "0.25rem"
+    2: "0.5rem"
+    4: "1rem"
+    6: "1.5rem"
+    8: "2rem"
+    12: "3rem"
+    16: "4rem"
+
+  semantic:
+    xs: "{spacing.primitive.unit}"
+    sm: "{spacing.primitive.2}"
+    md: "{spacing.primitive.4}"
+    lg: "{spacing.primitive.6}"
+    xl: "{spacing.primitive.8}"
+    2xl: "{spacing.primitive.12}"
+    3xl: "{spacing.primitive.16}"

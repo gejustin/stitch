@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stitch-ds.dev/schemas/config.json",
+  "title": "Stitch Configuration",
+  "description": "Project-level configuration for a Stitch design system",
+  "type": "object",
+  "required": ["name", "version", "tokens", "components", "targets"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Design system name (e.g., 'acme-design-system')"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version"
+    },
+    "description": {
+      "type": "string",
+      "description": "Design system personality — prose that guides AI generation"
+    },
+    "tokens": {
+      "type": "string",
+      "description": "Path to token specs directory (relative to config file)"
+    },
+    "components": {
+      "type": "string",
+      "description": "Path to component specs directory (relative to config file)"
+    },
+    "targets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/targetConfig"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "targetConfig": {
+      "type": "object",
+      "required": ["output"],
+      "properties": {
+        "output": {
+          "type": "string",
+          "description": "Output directory (relative to project root)"
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "styling": {
+              "type": "string",
+              "enum": ["cva+tailwind"]
+            },
+            "typescript": {
+              "type": "string",
+              "enum": ["strict"]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
