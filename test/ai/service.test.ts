@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { AIService, type AIServiceConfig } from "../../src/ai/service";
+import { type AIClient, AIService, type AIServiceConfig } from "../../src/ai/service";
 import type {
 	GenerationRequest,
 	ParsedComponent,
@@ -119,7 +119,7 @@ function createMockClient(
 		output_tokens: 500,
 	},
 ): {
-	client: unknown;
+	client: AIClient;
 	getCalls: () => Array<{ system: unknown; messages: unknown; model: string }>;
 } {
 	let callIndex = 0;
@@ -134,7 +134,7 @@ function createMockClient(
 				return stream;
 			},
 		},
-	};
+	} as unknown as AIClient;
 
 	return { client, getCalls: () => calls };
 }
@@ -182,7 +182,7 @@ function createMockStream(
 /**
  * Mock client that throws on the Nth call. Used for abort/error tests.
  */
-function createErrorClient(error: Error) {
+function createErrorClient(error: Error): AIClient {
 	return {
 		messages: {
 			stream: () => {
@@ -197,7 +197,7 @@ function createErrorClient(error: Error) {
 				return stream;
 			},
 		},
-	};
+	} as unknown as AIClient;
 }
 
 // ─── generate() ────────────────────────────────────────────────
@@ -463,7 +463,10 @@ describe("ConcurrencyController", () => {
 			},
 		};
 
-		const service = new AIService({ ...defaultConfig, concurrency: maxConcurrent }, mockClient);
+		const service = new AIService(
+			{ ...defaultConfig, concurrency: maxConcurrent },
+			mockClient as unknown as AIClient,
+		);
 		const reporter = makeReporter();
 
 		const requests = Array.from({ length: totalTasks }, (_, i) =>
@@ -512,7 +515,10 @@ describe("ConcurrencyController", () => {
 			},
 		};
 
-		const service = new AIService({ ...defaultConfig, concurrency: maxConcurrent }, mockClient);
+		const service = new AIService(
+			{ ...defaultConfig, concurrency: maxConcurrent },
+			mockClient as unknown as AIClient,
+		);
 		const reporter = makeReporter();
 
 		const requests = Array.from({ length: totalTasks }, (_, i) =>

@@ -11,11 +11,37 @@ import type {
 	GenerationResult,
 	AIGenerationService as IAIGenerationService,
 	ProgressReporter,
-	StitchError,
 	TokenUsage,
 } from "../types.js";
 import { buildSystemBlocks, buildUserMessage } from "./prompts.js";
 import { extractCode, validateGeneratedCode } from "./validate.js";
+
+// ─── Minimal client interface ───────────────────────────────────
+// Both Anthropic and AnthropicVertex satisfy this structurally.
+// Avoids coupling to MessageStream (differs between SDK versions).
+
+interface StreamHandle {
+	on(event: "text", handler: (textDelta: string, snapshot: string) => void): StreamHandle;
+	on(event: string, handler: (...args: unknown[]) => void): StreamHandle;
+	finalMessage(): Promise<{
+		content: Array<{ type: string; text?: string }>;
+		usage: {
+			input_tokens: number;
+			output_tokens: number;
+			cache_creation_input_tokens: number | null;
+			cache_read_input_tokens: number | null;
+		};
+	}>;
+}
+
+export interface AIClient {
+	messages: {
+		stream(
+			body: Anthropic.MessageStreamParams,
+			options?: { signal?: AbortSignal | null },
+		): StreamHandle;
+	};
+}
 
 // ─── Config ────────────────────────────────────────────────────
 
@@ -75,19 +101,19 @@ class ConcurrencyController {
 // ─── AIService ─────────────────────────────────────────────────
 
 export class AIService implements IAIGenerationService {
-	private readonly client: Anthropic;
+	private readonly client: AIClient;
 	private readonly config: AIServiceConfig;
 
-	constructor(config: AIServiceConfig, injectedClient?: unknown) {
+	constructor(config: AIServiceConfig, injectedClient?: AIClient) {
 		this.config = config;
 		if (injectedClient) {
-			this.client = injectedClient as Anthropic;
+			this.client = injectedClient;
 		} else if (config.vertex) {
 			// Vertex AI: uses GCP credentials (gcloud auth)
 			this.client = new AnthropicVertex({
 				projectId: config.vertex.projectId,
 				region: config.vertex.region,
-			}) as unknown as Anthropic;
+			});
 		} else {
 			this.client = new Anthropic({ apiKey: config.apiKey });
 		}
@@ -237,7 +263,7 @@ export class AIService implements IAIGenerationService {
 			cache_control?: { type: "ephemeral" };
 		}>,
 		userMessage: string,
-		_signal: AbortSignal,
+		signal: AbortSignal,
 		reporter: ProgressReporter,
 	): Promise<{
 		text: string;
@@ -248,12 +274,15 @@ export class AIService implements IAIGenerationService {
 			cache_read_input_tokens: number | null;
 		};
 	}> {
-		const stream = this.client.messages.stream({
-			model: this.config.model,
-			max_tokens: 16384,
-			system: systemBlocks,
-			messages: [{ role: "user", content: userMessage }],
-		});
+		const stream = this.client.messages.stream(
+			{
+				model: this.config.model,
+				max_tokens: 16384,
+				system: systemBlocks,
+				messages: [{ role: "user", content: userMessage }],
+			},
+			{ signal },
+		);
 
 		// Stream text deltas to reporter
 		stream.on("text", (textDelta: string) => {
@@ -289,7 +318,7 @@ export class AIService implements IAIGenerationService {
 				code: diag.code,
 				severity: diag.severity,
 				message: diag.message,
-			} as StitchError,
+			},
 			retries: retries ?? 0,
 			usage: usage ?? { inputTokens: 0, outputTokens: 0 },
 		};
