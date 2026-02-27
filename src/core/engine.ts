@@ -100,12 +100,19 @@ export class StitchEngine {
 			this.aiService = options.aiService;
 		} else {
 			const apiKey = options?.aiApiKey ?? process.env.ANTHROPIC_API_KEY ?? "";
+			// Detect Vertex AI from env or options
+			const vertexProject = process.env.ANTHROPIC_VERTEX_PROJECT_ID ?? process.env.GOOGLE_CLOUD_PROJECT;
+			const vertexRegion = process.env.CLOUD_ML_REGION;
+			const vertex =
+				vertexProject && vertexRegion ? { projectId: vertexProject, region: vertexRegion } : undefined;
+
 			this.aiService = new AIService({
 				apiKey,
 				model: "claude-sonnet-4-6",
 				maxRetries: 3,
 				timeout: this.timeout * 1000,
 				concurrency: this.concurrency,
+				vertex,
 			});
 		}
 	}

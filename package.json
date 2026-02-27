@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/vertex-sdk": "^0.14.4",
     "@biomejs/biome": "^1.9.0",
     "ajv": "^8.17.0",
     "ansi-escapes": "^7.0.0",
@@ -34,8 +35,14 @@
     "tailwind-merge": "^3.0.0"
   },
   "peerDependenciesMeta": {
-    "class-variance-authority": { "optional": true },
-    "clsx": { "optional": true },
-    "tailwind-merge": { "optional": true }
+    "class-variance-authority": {
+      "optional": true
+    },
+    "clsx": {
+      "optional": true
+    },
+    "tailwind-merge": {
+      "optional": true
+    }
   }
 }

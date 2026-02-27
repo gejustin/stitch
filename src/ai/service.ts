@@ -4,6 +4,7 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
+import AnthropicVertex from "@anthropic-ai/vertex-sdk";
 import { aiApiError, aiRetryExhausted, aiTimeout } from "../core/errors";
 import type {
 	GenerationRequest,
@@ -27,6 +28,11 @@ export interface AIServiceConfig {
 	timeout: number;
 	/** Max parallel requests for batch. Default 8. */
 	concurrency: number;
+	/** Use Vertex AI instead of Anthropic API */
+	vertex?: {
+		projectId: string;
+		region: string;
+	};
 }
 
 // ─── ConcurrencyController ────────────────────────────────────
@@ -74,8 +80,17 @@ export class AIService implements IAIGenerationService {
 
 	constructor(config: AIServiceConfig, injectedClient?: unknown) {
 		this.config = config;
-		// Allow injecting a mock client for testing
-		this.client = (injectedClient ?? new Anthropic({ apiKey: config.apiKey })) as Anthropic;
+		if (injectedClient) {
+			this.client = injectedClient as Anthropic;
+		} else if (config.vertex) {
+			// Vertex AI: uses GCP credentials (gcloud auth)
+			this.client = new AnthropicVertex({
+				projectId: config.vertex.projectId,
+				region: config.vertex.region,
+			}) as unknown as Anthropic;
+		} else {
+			this.client = new Anthropic({ apiKey: config.apiKey });
+		}
 	}
 
 	async generate(
