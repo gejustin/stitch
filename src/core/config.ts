@@ -1,0 +1,86 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import Ajv2020 from "ajv/dist/2020";
+import { parse as parseYaml } from "yaml";
+import configSchema from "../../schemas/config.schema.json";
+import type { ErrorSeverity, StitchConfig, StitchError, StitchErrorCode } from "../types";
+
+const CONFIG_FILENAME = "stitch.config.yaml";
+
+function makeError(
+	code: StitchErrorCode,
+	severity: ErrorSeverity,
+	message: string,
+	opts?: { suggestion?: string; sourcePath?: string; line?: number },
+): StitchError {
+	return { code, severity, message, ...opts };
+}
+
+export async function loadConfig(root: string): Promise<StitchConfig> {
+	const absRoot = resolve(root);
+	const configPath = join(absRoot, CONFIG_FILENAME);
+
+	// 1. Check file exists
+	if (!existsSync(configPath)) {
+		throw makeError("S004", "fatal", `Config file not found: ${configPath}`, {
+			suggestion: "Create stitch.config.yaml in your project root",
+		});
+	}
+
+	// 2. Read + parse YAML
+	const raw = readFileSync(configPath, "utf-8");
+	let parsed: unknown;
+	try {
+		parsed = parseYaml(raw);
+	} catch (err) {
+		const yamlErr = err as { message?: string; linePos?: [{ line: number }] };
+		const line = yamlErr.linePos?.[0]?.line;
+		throw makeError(
+			"S004",
+			"fatal",
+			`Invalid YAML in ${configPath}${line ? ` at line ${line}` : ""}: ${yamlErr.message ?? "parse error"}`,
+			{ sourcePath: configPath, line },
+		);
+	}
+
+	// 3. Validate against schema
+	const ajv = new Ajv2020({ allErrors: true });
+	const validate = ajv.compile(configSchema);
+	if (!validate(parsed)) {
+		const errors = validate.errors ?? [];
+		const details = errors.map((e) => `${e.instancePath || "/"}: ${e.message}`).join("; ");
+		throw makeError("S001", "fatal", `Config schema validation failed: ${details}`, {
+			sourcePath: configPath,
+		});
+	}
+
+	const data = parsed as {
+		name: string;
+		version: string;
+		description?: string;
+		tokens: string;
+		components: string;
+		targets: Record<string, { output: string; options?: Record<string, string> }>;
+	};
+
+	// 4. Resolve paths + build typed config
+	const config: StitchConfig = {
+		name: data.name,
+		version: data.version,
+		description: data.description,
+		tokens: join(absRoot, data.tokens),
+		components: join(absRoot, data.components),
+		targets: Object.fromEntries(
+			Object.entries(data.targets).map(([name, target]) => [
+				name,
+				{
+					output: join(absRoot, target.output),
+					options: target.options as StitchConfig["targets"][string]["options"],
+				},
+			]),
+		),
+		rootDir: absRoot,
+	};
+
+	return config;
+}
