@@ -1,0 +1,77 @@
+/**
+ * cache.ts — Cache store for compiled component outputs.
+ * Persists CacheEntry as JSON at <cacheDir>/<cacheKey>.json.
+ * Uses hasher.ts for all hashing. Bun fs APIs throughout.
+ */
+
+import { exists, mkdir, readdir, unlink } from "node:fs/promises";
+import { join } from "node:path";
+import type { CacheEntry, CacheKeyInputs, FileOutput } from "../types";
+import { hash } from "./hasher";
+
+export class CacheStore {
+	constructor(private readonly cacheDir: string) {}
+
+	private path(cacheKey: string): string {
+		return join(this.cacheDir, `${cacheKey}.json`);
+	}
+
+	async get(cacheKey: string): Promise<CacheEntry | null> {
+		const filePath = this.path(cacheKey);
+		try {
+			const file = Bun.file(filePath);
+			if (!(await file.exists())) return null;
+			const text = await file.text();
+			return JSON.parse(text) as CacheEntry;
+		} catch {
+			console.warn(`[stitch] corrupt cache entry: ${cacheKey}`);
+			return null;
+		}
+	}
+
+	async set(cacheKey: string, files: FileOutput[]): Promise<void> {
+		if (!(await exists(this.cacheDir))) {
+			await mkdir(this.cacheDir, { recursive: true });
+		}
+
+		const entry: CacheEntry = {
+			cacheKey,
+			files,
+			createdAt: new Date().toISOString(),
+		};
+
+		await Bun.write(this.path(cacheKey), JSON.stringify(entry, null, "\t"));
+	}
+
+	async has(cacheKey: string): Promise<boolean> {
+		const file = Bun.file(this.path(cacheKey));
+		return file.exists();
+	}
+
+	async clear(): Promise<void> {
+		if (!(await exists(this.cacheDir))) return;
+
+		const entries = await readdir(this.cacheDir);
+		const removals = entries
+			.filter((name) => name.endsWith(".json"))
+			.map((name) => unlink(join(this.cacheDir, name)));
+
+		await Promise.all(removals);
+	}
+}
+
+/**
+ * Compute deterministic cache key from inputs.
+ * Formula: sha256(specHash + tokensHash + promptHash + modelId + configHash + sorted(depHashes).join(""))
+ */
+export function computeCacheKey(inputs: CacheKeyInputs): string {
+	const sortedDeps = [...inputs.depHashes].sort();
+	return hash(
+		inputs.specHash,
+		inputs.tokensHash,
+		inputs.promptHash,
+		inputs.modelId,
+		inputs.configHash,
+		...sortedDeps,
+	);
+}
