@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type {
 	AIGenerationService,
 	CompileRequest,
@@ -20,6 +20,7 @@ import type {
 // ─── Fixtures ──────────────────────────────────────────────────
 
 const FIXTURES_DIR = join(import.meta.dir, "../fixtures/specs");
+const PROMPT_PATH = resolve(import.meta.dir, "../../prompts/react.md");
 
 const VALID_BUTTON_TSX = `
 import { cva, type VariantProps } from "class-variance-authority";
@@ -187,7 +188,7 @@ describe("pipeline: full compilation", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX, Card: VALID_CARD_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const summary = await engine.compile({});
 
 		// Should have results for Button, Card, and Combobox
@@ -206,7 +207,7 @@ describe("pipeline: full compilation", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX, Card: VALID_CARD_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		await engine.compile({});
 
 		// Token CSS should exist
@@ -231,7 +232,7 @@ describe("pipeline: full compilation", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		await engine.compile({});
 
 		const utils = Bun.file(join(outputDir, "lib/utils.ts"));
@@ -248,7 +249,7 @@ describe("pipeline: full compilation", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		await engine.compile({});
 
 		// Component barrel
@@ -267,7 +268,7 @@ describe("pipeline: full compilation", () => {
 		// Only provide Button mock — Card and Combobox will fail
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const summary = await engine.compile({});
 
 		expect(summary.totals.succeeded).toBeGreaterThanOrEqual(1);
@@ -284,7 +285,7 @@ describe("pipeline: caching", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 
 		// First compile
 		const first = await engine.compile({});
@@ -303,7 +304,7 @@ describe("pipeline: caching", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 
 		// First compile
 		await engine.compile({});
@@ -318,23 +319,22 @@ describe("pipeline: caching", () => {
 describe("pipeline: locking", () => {
 	test("locked component is skipped", async () => {
 		const { StitchEngine } = await import("../../src/core/engine");
+		const { StateManager } = await import("../../src/core/state");
 		const outputDir = join(tmpDir, "dist/react");
+		const stateDir = join(tmpDir, ".stitch");
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH, stateDir });
 
 		// First compile
 		await engine.compile({});
 
-		// Lock Button
-		// Engine should expose lock or we use StateManager directly
-		const { StateManager } = await import("../../src/core/state");
-		const stateDir = join(outputDir, "../.stitch");
+		// Lock Button using the same stateDir the engine uses
 		const state = new StateManager(stateDir);
 		await state.lockComponent("Button", "react");
 
-		// Second compile — Button should be locked
+		// Second compile — Button should be locked (lock checked before cache)
 		const second = await engine.compile({});
 		const button = second.results.find((r) => r.component === "Button");
 		expect(button?.status).toBe("locked");
@@ -348,7 +348,7 @@ describe("pipeline: dry run", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { dryRun: true, aiService: mockAI });
+		const engine = new StitchEngine(config, { dryRun: true, aiService: mockAI, promptPath: PROMPT_PATH });
 		const summary = await engine.compile({});
 
 		// Should report what would change
@@ -367,7 +367,7 @@ describe("pipeline: single component", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX, Card: VALID_CARD_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const summary = await engine.compile({ component: "Button" });
 
 		// Only Button in results
@@ -383,7 +383,7 @@ describe("pipeline: events", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 
 		const events: string[] = [];
 		engine.on("*", (event) => events.push(event.type));
@@ -406,7 +406,7 @@ describe("pipeline: error resilience", () => {
 		// Button succeeds, Card has no mock → fails, Combobox has no mock → fails
 		const mockAI = new MockAIService({ Button: VALID_BUTTON_TSX });
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const summary = await engine.compile({});
 
 		const button = summary.results.find((r) => r.component === "Button");
@@ -423,8 +423,9 @@ describe("pipeline: validate", () => {
 		const config = makeConfig(outputDir);
 		const mockAI = new MockAIService({});
 
-		const engine = new StitchEngine(config, { aiService: mockAI });
+		const engine = new StitchEngine(config, { aiService: mockAI, promptPath: PROMPT_PATH });
 		const result = await engine.validate();
+
 
 		expect(result.valid).toBe(true);
 		expect(result.specs.tokens).toBeGreaterThan(0);
