@@ -5,30 +5,30 @@
  */
 
 import type { Command } from "commander";
+import { loadConfig } from "../../core/config";
+import { StitchEngine } from "../../core/engine";
+import { formatValidation } from "../format";
 
 export function registerValidateCommand(program: Command): void {
 	program
 		.command("validate")
 		.description("Validate specs and tokens without compiling")
 		.option("--json", "output as JSON")
-		.action(async (_opts) => {
+		.action(async (opts) => {
 			try {
-				// TODO: loadConfig(process.cwd()) + create StitchEngine
-				// const config = await loadConfig(process.cwd());
-				// const engine = new StitchEngine(config);
-				// const summary = await engine.validate();
+				const config = await loadConfig(process.cwd());
+				const engine = new StitchEngine(config);
+				const summary = await engine.validate();
 
-				// if (opts.json) {
-				// 	console.log(JSON.stringify(summary, null, 2));
-				// } else {
-				// 	console.log(formatValidation(summary));
-				// }
-				// process.exit(summary.valid ? 0 : 1);
+				if (opts.json) {
+					console.log(JSON.stringify(summary, null, 2));
+				} else {
+					console.log(formatValidation(summary));
+				}
 
-				console.error("Engine not yet implemented.");
-				process.exit(3);
+				process.exit(summary.valid ? 0 : 1);
 			} catch (err) {
-				console.error(String(err));
+				console.error(err instanceof Error ? err.message : String(err));
 				process.exit(3);
 			}
 		});

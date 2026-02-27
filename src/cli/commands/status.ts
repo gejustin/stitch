@@ -5,6 +5,9 @@
  */
 
 import type { Command } from "commander";
+import { loadConfig } from "../../core/config";
+import { StitchEngine } from "../../core/engine";
+import { formatStatusTable } from "../format";
 
 export function registerStatusCommand(program: Command): void {
 	program
@@ -12,23 +15,19 @@ export function registerStatusCommand(program: Command): void {
 		.description("Show component build status")
 		.option("--target <name>", "filter by target")
 		.option("--json", "output as JSON")
-		.action(async (_opts) => {
+		.action(async (opts) => {
 			try {
-				// TODO: loadConfig(process.cwd()) + create StitchEngine
-				// const config = await loadConfig(process.cwd());
-				// const engine = new StitchEngine(config);
-				// const result = await engine.status({ target: opts.target });
+				const config = await loadConfig(process.cwd());
+				const engine = new StitchEngine(config);
+				const result = await engine.status();
 
-				// if (opts.json) {
-				// 	console.log(JSON.stringify(result, null, 2));
-				// } else {
-				// 	console.log(formatStatusTable(result));
-				// }
-
-				console.error("Engine not yet implemented.");
-				process.exit(3);
+				if (opts.json) {
+					console.log(JSON.stringify(result, null, 2));
+				} else {
+					console.log(formatStatusTable(result));
+				}
 			} catch (err) {
-				console.error(String(err));
+				console.error(err instanceof Error ? err.message : String(err));
 				process.exit(3);
 			}
 		});

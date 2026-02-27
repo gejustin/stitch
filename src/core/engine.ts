@@ -92,7 +92,9 @@ export class StitchEngine {
 		this.stateManager = new StateManager(stateDir);
 		this.cacheStore = new CacheStore(cacheDir);
 
-		this.promptPath = options?.promptPath ?? join(config.rootDir, "..", "prompts", "react.md");
+		// Resolve prompt from stitch package (this file's location), not user's project
+		const packageRoot = join(import.meta.dir, "..", "..");
+		this.promptPath = options?.promptPath ?? join(packageRoot, "prompts", "react.md");
 
 		if (options?.aiService) {
 			this.aiService = options.aiService;

@@ -1,18 +1,15 @@
 /**
  * compile.ts — Compile command.
  *
- * Thin: parses args into CompileRequest, subscribes to engine events,
- * formats output, exits with appropriate code.
- *
- * Event handling pattern (wired once engine exists):
- *   engine.on("component:done", e => console.log(formatCompileResult(e.result)))
- *   engine.on("*", e => opts.json && console.log(formatEvent(e)))
+ * Parses args, creates engine, subscribes to events, formats output.
  */
 
 import type { Command } from "commander";
 import type { CompileRequest } from "../../types";
+import { loadConfig } from "../../core/config";
+import { StitchEngine } from "../../core/engine";
+import { formatCompileResult, formatEvent, formatSummary, isCI } from "../format";
 
-/** Exit codes: 0=ok, 1=compile fail, 2=spec error, 3=config error, 130=interrupted */
 const EXIT = { OK: 0, COMPILE: 1, SPEC: 2, CONFIG: 3, INTERRUPTED: 130 } as const;
 
 export function registerCompileCommand(program: Command): void {
@@ -40,22 +37,57 @@ export function registerCompileCommand(program: Command): void {
 			};
 
 			try {
-				// TODO: loadConfig(process.cwd()) + create StitchEngine
-				// const config = await loadConfig(process.cwd());
-				// const engine = new StitchEngine(config);
-				// const summary = await engine.compile(request);
-				// console.log(formatSummary(summary));
-				// process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
+				const config = await loadConfig(process.cwd());
+				const engine = new StitchEngine(config, {
+					concurrency: request.concurrency,
+					force: request.force,
+					dryRun: request.dryRun,
+					timeout: request.timeout,
+				});
 
-				console.error("Engine not yet implemented. CompileRequest:", JSON.stringify(request));
-				process.exit(EXIT.CONFIG);
-			} catch (err) {
+				// Subscribe to events
 				if (opts.json) {
-					console.log(JSON.stringify({ type: "error", message: String(err) }));
+					engine.on("*", (event) => console.log(formatEvent(event)));
 				} else {
-					console.error(String(err));
+					engine.on("component:done", (event) => {
+						if (event.type === "component:done") {
+							console.log(formatCompileResult(event.result));
+						}
+					});
+					engine.on("tokens:resolved", (event) => {
+						if (event.type === "tokens:resolved" && !isCI()) {
+							console.log(`  Resolved ${event.count} tokens`);
+						}
+					});
 				}
-				process.exit(EXIT.CONFIG);
+
+				// Handle Ctrl+C
+				const controller = new AbortController();
+				process.on("SIGINT", () => {
+					controller.abort();
+					process.exit(EXIT.INTERRUPTED);
+				});
+
+				const summary = await engine.compile(request);
+
+				if (!opts.json) {
+					console.log("");
+					console.log(formatSummary(summary));
+				}
+
+				process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
+			} catch (err: unknown) {
+				const message = err instanceof Error ? err.message : String(err);
+				const isSpecError =
+					err instanceof Error && "code" in err && typeof err.code === "string" && err.code.startsWith("S");
+
+				if (opts.json) {
+					console.log(JSON.stringify({ type: "error", message }));
+				} else {
+					console.error(message);
+				}
+
+				process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
 			}
 		});
 }
