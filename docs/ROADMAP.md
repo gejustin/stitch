@@ -119,6 +119,17 @@ Researched from shadcn/ui, Radix, Ark UI, Mantine, Chakra v3. Universal tier = c
 - [ ] Version history with diff view
 - [ ] Built with Hydrogen design system (dogfood)
 
+### Incremental Update (spec change → surgical edit)
+
+Default compile mode when a spec changes. AI receives the existing generated component + the spec diff → produces targeted modifications. Preserves style, polish, and manual edits. Falls back to regenerate on validation failure.
+
+- [ ] Store previous spec alongside generated output (`.stitch/specs/` or cache metadata)
+- [ ] Diff engine: detect what changed between old and new spec (added variant, changed behavior, etc.)
+- [ ] Update prompt path: system blocks + existing component code + spec diff → AI edits in-place
+- [ ] `--force` remains the escape hatch for full regeneration from scratch
+- [ ] Validation gate runs on full output regardless of mode (update vs regenerate)
+- [ ] Fallback: if update fails validation after retries, auto-escalate to regenerate
+
 ### CLI
 
 - [ ] `stitch validate` — dry-run schema check on all specs before compile (no AI calls)
@@ -182,4 +193,5 @@ Not scheduled. Tracked for architectural awareness.
 | Typography components      | Skip                               | Token-level. CSS handles Text/Heading/Link/Code.                    |
 | Layout primitives          | Skip                               | Tailwind classes. No spec for Flex/Grid/Stack.                      |
 | Dialog + Drawer            | Merged                             | Same pattern, variant-level difference.                             |
+| Compile mode               | Update (default) vs Regenerate     | Update is cheaper, preserves polish. `--force` = regenerate.        |
 | tsconfig strictness        | Full @tsconfig/strictest           | 139 violations fixed properly, not relaxed.                         |
