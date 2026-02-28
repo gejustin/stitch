@@ -1,0 +1,50 @@
+typography:
+  primitive:
+    sans: "Inter, system-ui, -apple-system, sans-serif"
+    mono: "JetBrains Mono, Fira Code, monospace"
+    size-xs: "0.75rem"
+    size-sm: "0.875rem"
+    size-base: "1rem"
+    size-lg: "1.125rem"
+    size-xl: "1.25rem"
+    size-2xl: "1.5rem"
+    size-3xl: "2rem"
+    size-4xl: "2.5rem"
+
+  semantic:
+    body:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-base}"
+      weight: 400
+      line-height: 1.6
+    label:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-sm}"
+      weight: 500
+      line-height: 1.4
+    caption:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-xs}"
+      weight: 400
+      line-height: 1.4
+    heading-sm:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-lg}"
+      weight: 600
+      line-height: 1.3
+    heading-lg:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-2xl}"
+      weight: 700
+      line-height: 1.2
+    heading-xl:
+      family: "{typography.primitive.sans}"
+      size: "{typography.primitive.size-4xl}"
+      weight: 700
+      line-height: 1.1
+      letter-spacing: "-0.02em"
+    code:
+      family: "{typography.primitive.mono}"
+      size: "{typography.primitive.size-sm}"
+      weight: 400
+      line-height: 1.6

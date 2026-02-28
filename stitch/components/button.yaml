@@ -1,0 +1,63 @@
+name: Button
+
+description: |
+  Hydrogen's primary action trigger. Cool and composed like
+  the Nord palette — never loud, always clear. Visual hierarchy
+  through color temperature, not size or weight.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-hover
+    - colors.destructive
+    - colors.surface
+    - colors.foreground
+    - colors.muted
+    - spacing.sm
+    - spacing.md
+    - typography.label
+    - borders.radius
+    - motion.hover
+    - motion.easing
+
+variants:
+  primary: |
+    Frost-blue fill, white text. The clear call to action.
+    Darkens to nord10 on hover.
+  secondary: |
+    Outlined with border color. Fills subtly on hover.
+    For supporting actions.
+  destructive: |
+    Aurora red. Only for irreversible actions.
+  ghost: |
+    No border, no fill. Text only. Appears on hover as
+    a muted surface tint.
+
+sizes:
+  sm: Inline actions, tight spaces. 32px height.
+  md: Default. Forms, cards. 40px height.
+  lg: Hero moments, primary CTA. 48px height.
+
+behavior:
+  - Subtle scale-down on press (0.97)
+  - Focus ring on keyboard navigation, not mouse
+  - Loading state replaces label with spinner, maintains width
+  - Disabled reduces opacity to 0.5, not a different color
+
+slots:
+  icon:
+    position: leading
+    description: Optional icon before label. Sized to match text.
+  children:
+    required: true
+    description: Label text.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab focuses. Enter and Space activate.
+    Focus ring uses primary color at 2px offset.
+  aria: |
+    Native <button>. Loading → aria-busy.
+    Disabled → aria-disabled (stays focusable).

@@ -1,0 +1,23 @@
+spacing:
+  primitive:
+    px: "1px"
+    0.5: "0.125rem"
+    1: "0.25rem"
+    2: "0.5rem"
+    3: "0.75rem"
+    4: "1rem"
+    5: "1.25rem"
+    6: "1.5rem"
+    8: "2rem"
+    10: "2.5rem"
+    12: "3rem"
+    16: "4rem"
+
+  semantic:
+    xs: "{spacing.primitive.1}"
+    sm: "{spacing.primitive.2}"
+    md: "{spacing.primitive.4}"
+    lg: "{spacing.primitive.6}"
+    xl: "{spacing.primitive.8}"
+    2xl: "{spacing.primitive.12}"
+    3xl: "{spacing.primitive.16}"

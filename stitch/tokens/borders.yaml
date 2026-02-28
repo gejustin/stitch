@@ -1,0 +1,17 @@
+borders:
+  primitive:
+    thin: "1px"
+    medium: "2px"
+    radius-sm: "0.25rem"
+    radius-md: "0.5rem"
+    radius-lg: "0.75rem"
+    radius-xl: "1rem"
+    radius-full: "9999px"
+
+  semantic:
+    width: "{borders.primitive.thin}"
+    width-focus: "{borders.primitive.medium}"
+    radius: "{borders.primitive.radius-md}"
+    radius-card: "{borders.primitive.radius-lg}"
+    radius-input: "{borders.primitive.radius-md}"
+    radius-pill: "{borders.primitive.radius-full}"
