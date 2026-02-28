@@ -23,7 +23,12 @@ export function registerValidateCommand(program: Command): void {
         if (opts.json) {
           console.log(JSON.stringify(summary, null, 2));
         } else {
-          console.log(formatValidation(summary));
+          const output = formatValidation(summary);
+          if (summary.valid) {
+            console.log(output);
+          } else {
+            console.error(output);
+          }
         }
 
         process.exit(summary.valid ? 0 : 1);
