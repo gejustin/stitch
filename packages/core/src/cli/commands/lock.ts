@@ -23,24 +23,48 @@ function formatLockTarget(
   return msg;
 }
 
+async function resolveComponents(
+  state: StateManager,
+  component: string | undefined,
+  all: boolean,
+): Promise<string[]> {
+  if (all) {
+    const buildState = await state.load();
+    const names = Object.keys(buildState.components);
+    if (names.length === 0) {
+      console.error("No components in state — nothing to lock/unlock.");
+      process.exit(ExitCode.ERROR);
+    }
+    return names;
+  }
+  if (!component) {
+    console.error("Specify a component name, or use --all.");
+    process.exit(ExitCode.ERROR);
+  }
+  return [component];
+}
+
 export function registerLockCommand(program: Command): void {
   program
-    .command("lock <component>")
+    .command("lock [component]")
     .description("Lock a component — skip on recompile")
     .option("-t, --target <name>", "lock for specific target only")
     .option("--artifact <kind>", "lock specific artifact: component | stories")
-    .option("-a, --all", "lock all targets")
-    .action(async (component: string, opts) => {
+    .option("-a, --all", "lock all components")
+    .action(async (component: string | undefined, opts) => {
       try {
         const config = await loadConfig(process.cwd());
         const stateDir = join(config.rootDir, ".stitch");
         const state = new StateManager(stateDir);
         const artifact = opts.artifact as ArtifactKind | undefined;
+        const names = await resolveComponents(state, component, opts.all);
 
-        await state.lockComponent(component, opts.target, artifact);
-        console.log(
-          `Locked ${formatLockTarget(component, opts.target, opts.artifact)}`,
-        );
+        for (const name of names) {
+          await state.lockComponent(name, opts.target, artifact);
+          console.log(
+            `Locked ${formatLockTarget(name, opts.target, opts.artifact)}`,
+          );
+        }
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
         process.exit(ExitCode.ERROR);
@@ -50,25 +74,28 @@ export function registerLockCommand(program: Command): void {
 
 export function registerUnlockCommand(program: Command): void {
   program
-    .command("unlock <component>")
+    .command("unlock [component]")
     .description("Unlock a component — include in next compile")
     .option("-t, --target <name>", "unlock for specific target only")
     .option(
       "--artifact <kind>",
       "unlock specific artifact: component | stories",
     )
-    .option("-a, --all", "unlock all targets")
-    .action(async (component: string, opts) => {
+    .option("-a, --all", "unlock all components")
+    .action(async (component: string | undefined, opts) => {
       try {
         const config = await loadConfig(process.cwd());
         const stateDir = join(config.rootDir, ".stitch");
         const state = new StateManager(stateDir);
         const artifact = opts.artifact as ArtifactKind | undefined;
+        const names = await resolveComponents(state, component, opts.all);
 
-        await state.unlockComponent(component, opts.target, artifact);
-        console.log(
-          `Unlocked ${formatLockTarget(component, opts.target, opts.artifact)}`,
-        );
+        for (const name of names) {
+          await state.unlockComponent(name, opts.target, artifact);
+          console.log(
+            `Unlocked ${formatLockTarget(name, opts.target, opts.artifact)}`,
+          );
+        }
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
         process.exit(ExitCode.ERROR);
