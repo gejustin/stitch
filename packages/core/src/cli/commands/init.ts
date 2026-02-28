@@ -12,6 +12,7 @@ import { basename, join, resolve } from "node:path";
 import type { Command } from "commander";
 import * as p from "@clack/prompts";
 import type { InitAIConfig } from "../../ai/init-gen.js";
+import { ExitCode } from "../exit-codes.js";
 import {
   generateColorTokens,
   generateDesignPrompt,
@@ -61,7 +62,7 @@ export function registerInitCommand(program: Command): void {
           console.error(
             `${CONFIG_FILE} already exists. Use --force to overwrite.`,
           );
-          process.exit(1);
+          process.exit(ExitCode.ERROR);
         }
 
         const isTTY = process.stdout.isTTY && process.stdin.isTTY;
@@ -75,10 +76,10 @@ export function registerInitCommand(program: Command): void {
       } catch (err) {
         if (isCancel(err)) {
           p.cancel("Setup cancelled.");
-          process.exit(0);
+          process.exit(ExitCode.SUCCESS);
         }
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
+        process.exit(ExitCode.ERROR);
       }
     });
 }

@@ -10,6 +10,7 @@ import type { Command } from "commander";
 import type { ArtifactKind } from "../../types.js";
 import { loadConfig } from "../../core/config.js";
 import { StateManager } from "../../core/state.js";
+import { ExitCode } from "../exit-codes.js";
 
 function formatLockTarget(
   component: string,
@@ -42,7 +43,7 @@ export function registerLockCommand(program: Command): void {
         );
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
+        process.exit(ExitCode.ERROR);
       }
     });
 }
@@ -70,7 +71,7 @@ export function registerUnlockCommand(program: Command): void {
         );
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
+        process.exit(ExitCode.ERROR);
       }
     });
 }

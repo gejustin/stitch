@@ -7,6 +7,7 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
+import { ExitCode } from "../exit-codes.js";
 import { formatValidation } from "../format.js";
 
 export function registerValidateCommand(program: Command): void {
@@ -31,10 +32,10 @@ export function registerValidateCommand(program: Command): void {
           }
         }
 
-        process.exit(summary.valid ? 0 : 1);
+        process.exit(summary.valid ? ExitCode.SUCCESS : ExitCode.ERROR);
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(3);
+        process.exit(ExitCode.VALIDATION);
       }
     });
 }

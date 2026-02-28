@@ -13,6 +13,7 @@ import { CacheStore } from "../../core/cache.js";
 import { loadConfig } from "../../core/config.js";
 import { rollbackNotFound } from "../../core/errors.js";
 import { StateManager } from "../../core/state.js";
+import { ExitCode } from "../exit-codes.js";
 
 export function registerRollbackCommand(program: Command): void {
   program
@@ -32,7 +33,7 @@ export function registerRollbackCommand(program: Command): void {
 
         if (!targetConfig) {
           console.error(`Unknown target: ${targetName}`);
-          process.exit(1);
+          process.exit(ExitCode.ERROR);
         }
 
         let restoredCacheKey: string | null = null;
@@ -61,7 +62,7 @@ export function registerRollbackCommand(program: Command): void {
           console.error(
             `Cache entry ${restoredCacheKey} not found. Use 'stitch state import' to restore from an export bundle.`,
           );
-          process.exit(1);
+          process.exit(ExitCode.ERROR);
         }
 
         if (opts.dryRun) {

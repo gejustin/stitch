@@ -10,6 +10,7 @@ import { CacheStore } from "../../core/cache.js";
 import { loadConfig } from "../../core/config.js";
 import { StateExporter } from "../../core/state-export.js";
 import { StateManager } from "../../core/state.js";
+import { ExitCode } from "../exit-codes.js";
 
 export function registerStateCommand(program: Command): void {
   const stateCmd = program.command("state").description("Manage build state");
@@ -40,7 +41,7 @@ export function registerStateCommand(program: Command): void {
         console.log(`Exported ${compCount} component(s) to ${opts.output}`);
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
+        process.exit(ExitCode.ERROR);
       }
     });
 
@@ -79,7 +80,7 @@ export function registerStateCommand(program: Command): void {
         }
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
+        process.exit(ExitCode.ERROR);
       }
     });
 }

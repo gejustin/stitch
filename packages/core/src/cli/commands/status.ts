@@ -7,6 +7,7 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
+import { ExitCode } from "../exit-codes.js";
 import { formatStatusTable } from "../format.js";
 
 export function registerStatusCommand(program: Command): void {
@@ -28,7 +29,7 @@ export function registerStatusCommand(program: Command): void {
         }
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(3);
+        process.exit(ExitCode.VALIDATION);
       }
     });
 }
