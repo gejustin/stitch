@@ -12,6 +12,21 @@ import { loadConfig } from "../../core/config.js";
 import { StateManager } from "../../core/state.js";
 import { ExitCode } from "../exit-codes.js";
 
+const VALID_ARTIFACT_KINDS: ReadonlySet<string> = new Set([
+  "component",
+  "stories",
+]);
+
+function validateArtifactKind(kind: string | undefined): void {
+  if (kind && !VALID_ARTIFACT_KINDS.has(kind)) {
+    const valid = [...VALID_ARTIFACT_KINDS].join(", ");
+    console.error(
+      `error: invalid artifact kind '${kind}'. Valid kinds: ${valid}`,
+    );
+    process.exit(ExitCode.ERROR);
+  }
+}
+
 function formatLockTarget(
   component: string,
   target?: string,
@@ -51,17 +66,22 @@ export async function lockAction(
   opts: any,
 ): Promise<void> {
   try {
+    validateArtifactKind(opts.artifact);
     const config = await loadConfig(process.cwd());
     const stateDir = join(config.rootDir, ".stitch");
     const state = new StateManager(stateDir);
     const artifact = opts.artifact as ArtifactKind | undefined;
     const names = await resolveComponents(state, component, opts.all);
 
+    const buildState = await state.load();
     for (const name of names) {
       await state.lockComponent(name, opts.target, artifact);
       console.log(
         `Locked ${formatLockTarget(name, opts.target, opts.artifact)}`,
       );
+      if (!buildState.components[name]) {
+        console.error(`warning: component '${name}' not found in state`);
+      }
     }
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
@@ -76,17 +96,22 @@ export async function unlockAction(
   opts: any,
 ): Promise<void> {
   try {
+    validateArtifactKind(opts.artifact);
     const config = await loadConfig(process.cwd());
     const stateDir = join(config.rootDir, ".stitch");
     const state = new StateManager(stateDir);
     const artifact = opts.artifact as ArtifactKind | undefined;
     const names = await resolveComponents(state, component, opts.all);
 
+    const buildState = await state.load();
     for (const name of names) {
       await state.unlockComponent(name, opts.target, artifact);
       console.log(
         `Unlocked ${formatLockTarget(name, opts.target, opts.artifact)}`,
       );
+      if (!buildState.components[name]) {
+        console.error(`warning: component '${name}' not found in state`);
+      }
     }
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
