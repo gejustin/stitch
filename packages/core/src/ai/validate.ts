@@ -57,9 +57,12 @@ function resolveToolNodeModules(): string {
 export async function validateGeneratedCode(
   code: string,
 ): Promise<ValidationResult> {
-  // Empty code is trivially valid — nothing to parse
+  // Empty/whitespace-only code = AI produced nothing useful → reject
   if (code.trim().length === 0) {
-    return { status: "pass", errors: [] };
+    return {
+      status: "fail",
+      errors: [{ message: "generated code is empty" }],
+    };
   }
 
   const errors: ValidationError[] = [];

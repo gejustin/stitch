@@ -514,6 +514,28 @@ export class StitchEngine {
       const barrelPath = `components/${kebab}/index.ts`;
 
       const componentContent = genResult.code ?? "";
+
+      // Guard: reject empty generated code — don't cache or write silent empties
+      if (componentContent.trim().length === 0) {
+        const result: CompileResult = {
+          component: component.name,
+          target: targetName,
+          status: "failed",
+          error: {
+            code: "A002",
+            severity: "component",
+            message: `AI returned empty code for ${component.name}`,
+          },
+          duration: Date.now() - compStart,
+        };
+        this.emit({
+          type: "component:done",
+          component: component.name,
+          target: targetName,
+          result,
+        });
+        return result;
+      }
       const barrelContent = generateBarrelExport(component.name);
 
       const files: FileOutput[] = [
