@@ -9,8 +9,18 @@
  * doesn't pay the cost of loading AI SDK, TypeScript, etc.
  */
 
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
+
+// Build guard — if running from dist/ and key modules are missing, bail early
+const __dir = dirname(fileURLToPath(import.meta.url));
+if (!existsSync(join(__dir, "commands"))) {
+  console.error("Build output not found. Run `bun run build` first.");
+  process.exit(1);
+}
 
 const require = createRequire(import.meta.url);
 const pkg = require("../../../package.json") as { version: string };
