@@ -13,8 +13,8 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--typography-body-family);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: var(--typography-body-size);
+  line-height: var(--typography-body-line-height);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -38,7 +38,7 @@ body::before {
   align-items: center;
   text-align: center;
   position: relative;
-  padding: 64px;
+  padding: var(--spacing-3xl);
   overflow: hidden;
 }
 
@@ -83,16 +83,16 @@ body::before {
 }
 
 .hero-badge {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.75rem;
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--typography-label-letter-spacing);
   color: var(--color-primary);
   background: rgba(77, 158, 255, 0.12);
   border: 1px solid rgba(77, 158, 255, 0.15);
-  padding: 8px 16px;
-  border-radius: 9999px;
-  margin-bottom: 32px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-pill);
+  margin-bottom: var(--spacing-xl);
   position: relative;
   z-index: 1;
   animation: fadeUp 1s ease both;
@@ -101,9 +101,9 @@ body::before {
 .hero h1 {
   font-family: var(--typography-display-family);
   font-size: clamp(4rem, 10vw, 6rem);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-weight: var(--typography-display-weight);
+  line-height: var(--typography-display-line-height);
+  letter-spacing: var(--typography-display-letter-spacing);
   color: var(--color-heading);
   position: relative;
   z-index: 1;
@@ -116,10 +116,10 @@ body::before {
 }
 
 .hero-sub {
-  font-size: 1.125rem;
+  font-size: var(--typography-body-size);
   color: var(--color-secondary-foreground);
   max-width: 480px;
-  margin-top: 24px;
+  margin-top: var(--spacing-lg);
   position: relative;
   z-index: 1;
   animation: fadeUp 1s ease 0.3s both;
@@ -128,44 +128,44 @@ body::before {
 
 /* ─── Sections ─── */
 .section {
-  padding: 64px 32px;
+  padding: var(--spacing-3xl) var(--spacing-xl);
   max-width: 1280px;
   margin: 0 auto;
 }
 
 .section-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.75rem;
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: var(--typography-label-letter-spacing);
   color: var(--color-muted-foreground);
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-3);
 }
 
 .section-title {
   font-family: var(--typography-heading-family);
-  font-size: 2.25rem;
-  font-weight: 400;
+  font-size: var(--typography-heading-size);
+  font-weight: var(--typography-heading-weight);
   color: var(--color-heading);
-  margin-bottom: 48px;
-  letter-spacing: -0.02em;
+  margin-bottom: var(--spacing-2xl);
+  letter-spacing: var(--typography-heading-letter-spacing);
 }
 
 /* ─── Component Grid ─── */
 .comp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 24px;
+  gap: var(--spacing-lg);
 }
 
 .comp-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
-  padding: 32px;
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--border-radius-card);
+  padding: var(--spacing-xl);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--spacing-lg);
 }
 
 .comp-card-wide {
@@ -173,8 +173,8 @@ body::before {
 }
 
 .comp-card-label {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.75rem;
+  font-family: var(--typography-label-family);
+  font-size: var(--typography-label-size);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   color: var(--color-muted-foreground);
@@ -191,20 +191,20 @@ body::before {
 /* ─── Footer ─── */
 .site-footer {
   text-align: center;
-  padding: 64px 32px;
-  border-top: 1px solid var(--color-border-subtle);
-  margin-top: 64px;
+  padding: var(--spacing-3xl) var(--spacing-xl);
+  border-top: var(--border-width) solid var(--color-border-subtle);
+  margin-top: var(--spacing-3xl);
 }
 
 .footer-logo {
   font-family: var(--typography-display-family);
-  font-size: 1.75rem;
+  font-size: var(--typography-heading-size);
   color: var(--color-heading);
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-3);
 }
 
 .footer-sub {
-  font-size: 0.8125rem;
+  font-size: var(--typography-code-size);
   color: var(--color-muted-foreground);
 }
 
@@ -214,6 +214,6 @@ body::before {
     grid-template-columns: 1fr;
   }
   .section {
-    padding: 48px 20px;
+    padding: var(--spacing-2xl) var(--spacing-5);
   }
 }
