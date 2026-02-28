@@ -1,7 +1,7 @@
 /**
  * init.ts — Scaffold a new Stitch design system.
  *
- * Creates config, token specs, and a starter Button component.
+ * Creates config, token specs, design prompt, and starter components.
  * Non-interactive — sensible defaults, customize after.
  */
 
@@ -59,11 +59,34 @@ export function registerInitCommand(program: Command): void {
           }
         }
 
-        // Write starter component
-        const buttonPath = join(cwd, "stitch/components/button.yaml");
-        if (!existsSync(buttonPath) || opts.force) {
-          await writeFile(buttonPath, BUTTON_YAML, "utf-8");
+        // Write starter components
+        const components: [string, string][] = [
+          ["stitch/components/button.yaml", BUTTON_YAML],
+          ["stitch/components/badge.yaml", BADGE_YAML],
+          ["stitch/components/card.yaml", CARD_YAML],
+          ["stitch/components/input.yaml", INPUT_YAML],
+        ];
+
+        for (const [path, content] of components) {
+          const fullPath = join(cwd, path);
+          if (!existsSync(fullPath) || opts.force) {
+            await writeFile(fullPath, content, "utf-8");
+          }
         }
+
+        // Write design prompt
+        const promptPath = join(cwd, "stitch/prompt.md");
+        if (!existsSync(promptPath) || opts.force) {
+          await writeFile(
+            promptPath,
+            designPromptTemplate(projectName),
+            "utf-8",
+          );
+        }
+
+        const componentNames = components.map(([p]) =>
+          p.split("/").pop()!.replace(".yaml", ""),
+        );
 
         console.log(`Initialized ${projectName}`);
         console.log("");
@@ -72,14 +95,20 @@ export function registerInitCommand(program: Command): void {
         console.log(
           "  stitch/tokens/    (colors, spacing, typography, borders, shadows, motion)",
         );
-        console.log("  stitch/components/ (button)");
+        console.log(`  stitch/components/ (${componentNames.join(", ")})`);
+        console.log(
+          "  stitch/prompt.md  (design prompt — edit to match your brand voice)",
+        );
         console.log("");
         console.log("Next steps:");
         console.log(
           "  1. Set ANTHROPIC_API_KEY (or configure ai.provider in config)",
         );
-        console.log("  2. Edit token values to match your brand");
+        console.log(
+          "  2. Edit stitch/prompt.md and token values to match your brand",
+        );
         console.log("  3. Run: stitch compile --target react");
+        console.log("  4. View: cd dist && bun install && bun storybook");
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
         process.exit(1);
@@ -93,6 +122,8 @@ function configTemplate(name: string): string {
   return `name: ${name}
 version: 0.1.0
 
+prompt: stitch/prompt.md
+
 targets:
   react:
     output: dist/react/
@@ -100,6 +131,37 @@ targets:
       styling: cva+tailwind
       typescript: strict
       storybook: true
+`;
+}
+
+function designPromptTemplate(name: string): string {
+  return `# ${name}
+
+## Aesthetic
+
+Clean, modern, professional. Light theme by default. Rounded corners, subtle shadows, clear hierarchy.
+
+## Token System
+
+All components use semantic design tokens via CSS custom properties and Tailwind theme values.
+Reference tokens by their semantic names, never raw values:
+
+- **Colors**: \`primary\`, \`primary-hover\`, \`destructive\`, \`surface\`, \`surface-elevated\`, \`border\`, \`foreground\`, \`muted-foreground\`
+- **Spacing**: \`xs\` through \`3xl\` (4px base scale)
+- **Typography**: \`display\`, \`heading\`, \`body\`, \`label\`, \`code\` (composite tokens with family, size, weight, line-height)
+- **Borders**: \`radius\`, \`radius-card\`, \`radius-input\`, \`radius-pill\`, \`width\`, \`width-focus\`
+- **Shadows**: \`element\`, \`dropdown\`, \`button-glow\`, \`focus\`
+- **Motion**: \`hover\`, \`toggle\`, \`lift\`, \`easing\`
+
+## Component Guidelines
+
+- Use \`cva\` (class-variance-authority) for variant management
+- Import \`cn\` from \`../../lib/utils\` for class merging
+- Export both the component function and its variants
+- Use \`React.ComponentProps<"element">\` for base HTML props
+- All interactive elements must have focus-visible styles
+- Transitions use the motion tokens for consistent feel
+- Prefer Tailwind utility classes that reference theme tokens over raw values
 `;
 }
 
@@ -257,6 +319,142 @@ const MOTION_YAML = `motion:
     toggle: "{motion.primitive.normal}"
     lift: "{motion.primitive.slow}"
     easing: "{motion.primitive.ease-out}"
+`;
+
+const BADGE_YAML = `name: Badge
+description: >
+  Small label for status, categories, or counts. Supports color variants
+  and optional dismiss action.
+
+category: Data Display
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.destructive
+    - colors.warning
+    - colors.success
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border
+    - spacing.xs
+    - spacing.sm
+    - borders.radius-pill
+
+variants:
+  default: "Subtle surface background with border."
+  primary: "Primary color background, white text."
+  destructive: "Destructive color background, white text."
+  warning: "Warning color background."
+  success: "Success color background."
+  outline: "Transparent background with border."
+
+sizes: {}
+
+behavior:
+  - "Inline-flex display, vertically centered"
+  - "Truncates text with ellipsis when content overflows"
+
+accessibility:
+  contrast: "4.5:1 text contrast on all variant backgrounds"
+`;
+
+const CARD_YAML = `name: Card
+description: >
+  Container for grouping related content. Supports header, body, and footer
+  sections via compound composition.
+
+category: Layout
+
+tokens:
+  uses:
+    - colors.background
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.border
+    - colors.surface
+    - colors.surface-elevated
+    - spacing.md
+    - spacing.lg
+    - borders.radius-card
+    - shadows.element
+
+variants:
+  default: "Surface background with subtle shadow and border."
+  outlined: "Transparent background with border only."
+  elevated: "Elevated surface with larger shadow, no border."
+
+sizes:
+  sm: "Compact padding."
+  md: "Default padding."
+  lg: "Spacious padding."
+
+composition:
+  structure: "Card > CardHeader + CardContent + CardFooter"
+  components:
+    uses: []
+  state: {}
+
+behavior:
+  - "Overflow hidden to clip child content at border radius"
+  - "CardHeader, CardContent, CardFooter are optional — use any combination"
+
+accessibility:
+  aria: "Use semantic HTML (article or section) when card represents a standalone unit"
+`;
+
+const INPUT_YAML = `name: Input
+description: >
+  Text input field with label, optional description, and error state.
+  Supports leading/trailing icon slots.
+
+category: Forms
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.border
+    - colors.border-subtle
+    - colors.primary
+    - colors.destructive
+    - colors.surface
+    - colors.surface-elevated
+    - spacing.sm
+    - spacing.md
+    - borders.radius-input
+    - borders.width
+    - borders.width-focus
+    - shadows.focus
+    - motion.hover
+
+variants: {}
+
+sizes:
+  sm: "Compact height and font."
+  md: "Default height and font."
+  lg: "Taller height and larger font."
+
+behavior:
+  - "Border color changes to primary on focus"
+  - "Error state shows destructive border color and error message below"
+  - "Disabled state at reduced opacity"
+  - "Placeholder text uses muted-foreground color"
+
+slots:
+  leading:
+    description: "Icon or prefix element inside the input, before text"
+    position: leading
+  trailing:
+    description: "Icon or suffix element inside the input, after text"
+    position: trailing
+
+accessibility:
+  keyboard: "Tab to focus, standard text input keyboard interactions"
+  aria: "Associates label via htmlFor/id. Error message linked with aria-describedby."
+  contrast: "4.5:1 for input text, 3:1 for placeholder"
 `;
 
 const BUTTON_YAML = `name: Button

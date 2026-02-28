@@ -7,7 +7,7 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine, type EngineOptions } from "../../core/engine.js";
-import type { CompileRequest } from "../../types.js";
+import type { CompileRequest, StitchConfig } from "../../types.js";
 import {
   formatCompileResult,
   formatEvent,
@@ -85,6 +85,11 @@ export function registerCompileCommand(program: Command): void {
         if (!opts.json) {
           console.log("");
           console.log(formatSummary(summary));
+
+          // Post-compile guidance on first successful compile
+          if (summary.totals.succeeded > 0 && !request.dryRun) {
+            printPostCompileHint(config, request.target ?? "react");
+          }
         }
 
         process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
@@ -105,4 +110,22 @@ export function registerCompileCommand(program: Command): void {
         process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
       }
     });
+}
+
+function printPostCompileHint(config: StitchConfig, target: string): void {
+  const tc = config.targets[target];
+  if (!tc) return;
+
+  const hasStorybook = tc.options?.storybook;
+  if (hasStorybook) {
+    // Derive dist root from output path (e.g., dist/react/ → dist/)
+    const outputParts = tc.output
+      .replace(config.rootDir + "/", "")
+      .replace(/\/+$/, "");
+    const distRoot = outputParts.split("/").slice(0, -1).join("/") || ".";
+    console.log("");
+    console.log(
+      `View in Storybook: cd ${distRoot} && bun install && bun storybook`,
+    );
+  }
 }
