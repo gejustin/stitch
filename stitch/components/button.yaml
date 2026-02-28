@@ -1,9 +1,9 @@
 name: Button
 
 description: |
-  Hydrogen's primary action trigger. Cool and composed like
-  the Nord palette — never loud, always clear. Visual hierarchy
-  through color temperature, not size or weight.
+  Hydrogen's primary action trigger. Primary buttons glow on hover —
+  the accent has physical presence, like plasma. Secondary is quiet,
+  ghost is invisible until needed, danger is translucent red.
 
 tokens:
   uses:
@@ -11,38 +11,48 @@ tokens:
     - colors.primary-hover
     - colors.destructive
     - colors.surface
+    - colors.surface-elevated
+    - colors.surface-hover
     - colors.foreground
-    - colors.muted
+    - colors.heading
+    - colors.muted-foreground
+    - colors.border
     - spacing.sm
     - spacing.md
+    - typography.body
     - typography.label
     - borders.radius
+    - shadows.button-glow
+    - shadows.focus
     - motion.hover
     - motion.easing
 
 variants:
   primary: |
-    Frost-blue fill, white text. The clear call to action.
-    Darkens to nord10 on hover.
+    Plasma blue fill (#4D9EFF), white text. On hover: lighter blue
+    (#6BB1FF) + glow shadow (0 4px 20px accent-glow) + 1px lift.
+    The glow-on-hover is signature — primary buttons emit light.
   secondary: |
-    Outlined with border color. Fills subtly on hover.
-    For supporting actions.
-  destructive: |
-    Aurora red. Only for irreversible actions.
+    Elevated surface background, primary-text color, 1px border.
+    On hover: background shifts to border color, border to muted.
   ghost: |
-    No border, no fill. Text only. Appears on hover as
-    a muted surface tint.
+    Transparent background, accent text color.
+    On hover: accent-muted (12% opacity) background.
+  danger: |
+    Translucent error red — 10% opacity background, error text,
+    1px border at 20% opacity. On hover: 18% opacity background.
 
 sizes:
-  sm: Inline actions, tight spaces. 32px height.
-  md: Default. Forms, cards. 40px height.
-  lg: Hero moments, primary CTA. 48px height.
+  sm: Compact. ~32px height.
+  md: Default. ~40px height. Padding 10px 20px.
+  lg: Large CTA. ~48px height.
 
 behavior:
-  - Subtle scale-down on press (0.97)
-  - Focus ring on keyboard navigation, not mouse
-  - Loading state replaces label with spinner, maintains width
-  - Disabled reduces opacity to 0.5, not a different color
+  - Primary glow shadow appears on hover (0 4px 20px accent-glow)
+  - Primary lifts 1px on hover (translateY -1px)
+  - All transitions 200ms ease
+  - Focus ring uses box-shadow not outline (0 0 0 3px accent-muted)
+  - Disabled reduces opacity, does not change colors
 
 slots:
   icon:
@@ -57,7 +67,7 @@ accessibility:
   contrast: "4.5:1"
   keyboard: |
     Tab focuses. Enter and Space activate.
-    Focus ring uses primary color at 2px offset.
+    Focus ring uses accent-muted (3px box-shadow).
   aria: |
     Native <button>. Loading → aria-busy.
     Disabled → aria-disabled (stays focusable).

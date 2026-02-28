@@ -1,54 +1,41 @@
 colors:
   primitive:
-    # Void — deep neutrals, inspired by the vacuum hydrogen fills
-    void-950: "#0b0f14"
-    void-900: "#121820"
-    void-800: "#1c2430"
-    void-700: "#283242"
-    void-600: "#374354"
-    void-500: "#4f5d6f"
-    void-400: "#6b7a8d"
-    void-300: "#8d9bab"
-    void-200: "#b4bfcc"
-    void-100: "#d5dce5"
-    void-50: "#edf1f5"
-    void-25: "#f6f8fa"
+    # Core — layered darkness
+    void: "#0A0A0F"
+    deep: "#111118"
+    slab: "#18181F"
+    elevated: "#1F1F28"
+    line: "#2A2A36"
+    line-dim: "#1E1E2A"
+    muted: "#6B6B80"
+    secondary-text: "#9B9BB0"
+    primary-text: "#E8E8F0"
+    white: "#F4F4FA"
 
-    # Plasma — the hydrogen flame, ultraviolet shifted
-    plasma-600: "#3d5afe"
-    plasma-500: "#536dfe"
-    plasma-400: "#7b93ff"
-    plasma-300: "#a4b8ff"
-    plasma-200: "#c5d1ff"
-    plasma-100: "#e8ecff"
+    # Accent — plasma blue
+    plasma: "#4D9EFF"
+    plasma-hover: "#6BB1FF"
 
-    # Emission — hydrogen spectral lines (real physics)
-    # H-alpha (red), H-beta (teal), H-gamma (violet)
-    halpha: "#c94c4c"
-    hbeta: "#2ea8a1"
-    hgamma: "#7c5cbf"
-
-    # Signal — functional, not decorative
-    red-500: "#d94052"
-    amber-500: "#d4930d"
-    green-500: "#3a9a5b"
-
-    # Absolute
-    white: "#ffffff"
-    black: "#000000"
+    # Signal
+    green: "#34D399"
+    amber: "#FBBF24"
+    red: "#F87171"
+    blue: "#60A5FA"
 
   semantic:
-    primary: "{colors.primitive.plasma-500}"
-    primary-hover: "{colors.primitive.plasma-600}"
-    primary-muted: "{colors.primitive.plasma-100}"
-    secondary: "{colors.primitive.hbeta}"
-    destructive: "{colors.primitive.red-500}"
-    warning: "{colors.primitive.amber-500}"
-    success: "{colors.primitive.green-500}"
-    background: "{colors.primitive.void-25}"
-    foreground: "{colors.primitive.void-900}"
-    surface: "{colors.primitive.white}"
-    muted: "{colors.primitive.void-100}"
-    muted-foreground: "{colors.primitive.void-500}"
-    border: "{colors.primitive.void-100}"
-    border-hover: "{colors.primitive.void-200}"
+    background: "{colors.primitive.void}"
+    foreground: "{colors.primitive.primary-text}"
+    heading: "{colors.primitive.white}"
+    muted-foreground: "{colors.primitive.muted}"
+    secondary-foreground: "{colors.primitive.secondary-text}"
+    primary: "{colors.primitive.plasma}"
+    primary-hover: "{colors.primitive.plasma-hover}"
+    destructive: "{colors.primitive.red}"
+    warning: "{colors.primitive.amber}"
+    success: "{colors.primitive.green}"
+    info: "{colors.primitive.blue}"
+    surface: "{colors.primitive.deep}"
+    surface-elevated: "{colors.primitive.slab}"
+    surface-hover: "{colors.primitive.elevated}"
+    border: "{colors.primitive.line}"
+    border-subtle: "{colors.primitive.line-dim}"

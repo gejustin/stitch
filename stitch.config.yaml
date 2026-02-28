@@ -17,5 +17,5 @@ targets:
 ai:
   provider: vertex
   model: claude-sonnet-4-6
-  region: us-central1
-  project: stitch-ds
+  region: us-east5
+  project: handshake-ide-tools

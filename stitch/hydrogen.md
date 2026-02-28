@@ -1,203 +1,129 @@
-# Hydrogen Design System
+# Hydrogen Design System — Prompt
 
 ## Design Philosophy
 
-### Core Principle
+**A minimal, luminous design system built for clarity, speed, and calm precision.** Hydrogen is dark-first — deep void backgrounds with plasma blue accents that glow like clean energy. The type pairing of Instrument Serif (display) and DM Sans (body) creates warmth in a technical environment. Nothing is arbitrary: every surface exists in layered darkness, every accent has a glow state, every interaction is deliberate.
 
-**Elemental clarity.** Hydrogen is the simplest element — one proton, one electron, no excess. This design system follows the same principle: every decision earns its place. No decoration. No gratuitous gradients. No personality theater. Just clean, considered surfaces built on a palette derived from hydrogen's actual physics.
+**Emotional keywords**: Luminous, Precise, Calm, Atomic, Clean energy, Quiet power, Technical warmth
 
-The color system comes from real science: the Void scale (the vacuum hydrogen fills), Plasma (hydrogen's invisible ultraviolet flame, shifted into visible spectrum), and the Emission series (hydrogen's actual spectral lines — H-alpha red, H-beta teal, H-gamma violet). This isn't themed — it's derived.
+**This is**: Linear meets a physics lab. Premium developer tools at night. Software that glows where it matters and recedes everywhere else. An interface built by someone who reads both type specimens and spectroscopy papers.
 
-### Visual Vibe
-
-**Emotional Keywords**: Elemental, Composed, Structural, Quiet confidence, Clear-eyed, Breathable, Precise, Unhurried
-
-This is the visual language of:
-
-- Developer tools that respect your attention (Linear, Raycast)
-- Scientific instruments — function is the aesthetic
-- A well-organized workspace at 6am, before the chaos
-- Software that doesn't need onboarding because the UI is obvious
-
-The design feels like looking through a spectrometer — clean separation, clear signals, no noise.
-
-### What This Design Is NOT
-
-- ❌ Dark mode (light by default, dark mode is a separate concern)
-- ❌ Warm or cozy (the Void palette is cool — lean into it)
-- ❌ Playful or whimsical (no bouncy animations, no emoji, no rounded-full everything)
-- ❌ Enterprise gray (the Plasma blues prevent corporate sterility)
-- ❌ Trendy (no glassmorphism, no bento grids, no animated gradients)
-- ❌ Minimalist to the point of absence (there IS a visual identity here — it's just quiet)
-
-### The DNA of Hydrogen
-
-#### 1. Void Neutral Scale
-
-12 shades from near-black (`#0b0f14`) to near-white (`#f6f8fa`). Slightly blue-shifted — not warm gray, not pure slate. These are the cool neutrals of deep space. The scale has enough range for proper dark mode later without re-engineering anything.
-
-#### 2. Plasma as Personality
-
-Plasma-500 (`#536dfe`) is the primary accent. It's hydrogen's flame pushed into visible light — an electric indigo-blue that reads as confident without being aggressive. Plasma-600 for hover states, Plasma-100 for tinted backgrounds. The full Plasma scale gives you everything from subtle badges to prominent CTAs.
-
-#### 3. Emission Lines for Character
-
-Three special colors from hydrogen's actual emission spectrum:
-
-- **H-alpha** (`#c94c4c`) — the red line. Warm, not alarming. Used for accents that need warmth.
-- **H-beta** (`#2ea8a1`) — the teal line. Secondary interactive color. Links, tags, supporting actions.
-- **H-gamma** (`#7c5cbf`) — the violet line. Rarely used. Visited states, special callouts, the "something different" color.
-
-These aren't random. They're the literal fingerprint of hydrogen. When someone asks "why these three colors?" the answer is physics.
-
-#### 4. Signal Colors Are Separate
-
-Red-500, amber-500, green-500 exist for status only. Destructive, warning, success. Never decoration. If you see signal red, something is actually wrong. This separation from the Emission palette is intentional — H-alpha _looks_ red but isn't the _error_ red.
-
-#### 5. Inter Does the Work
-
-One typeface family. Inter. No display font, no serif pairing, no monospace headings for "vibes." Size and weight create hierarchy, not font switching. This forces discipline — if a heading doesn't feel like a heading, the spacing is wrong, not the typeface.
-
-#### 6. Flat with Intention
-
-No shadows heavier than `sm`. No elevation system. Depth comes from border, color, and spacing — not drop shadows. When a card needs to stand out, it gets a Plasma left border stripe, not a shadow-lg. This is a conscious rejection of material design's elevation metaphor.
+**This is NOT**: Light mode. Warm or cozy. Flat or shadowless. Harsh high-contrast. Trendy glassmorphism. Generic dark theme with inverted colors. Corporate. Loud.
 
 ---
 
-## Design Token System
+## Design Tokens
 
-### Colors
-
-```
-# Void — 12-shade neutral scale (blue-shifted cool grays)
-void-950:  #0b0f14    deepest background (dark mode)
-void-900:  #121820    foreground text
-void-800:  #1c2430    emphasis text
-void-700:  #283242    strong borders
-void-600:  #374354    icons, secondary emphasis
-void-500:  #4f5d6f    muted foreground
-void-400:  #6b7a8d    placeholder text
-void-300:  #8d9bab    disabled text
-void-200:  #b4bfcc    subtle borders
-void-100:  #d5dce5    borders, muted backgrounds
-void-50:   #edf1f5    secondary surfaces
-void-25:   #f6f8fa    primary background
-
-# Plasma — electric indigo-blue, hydrogen's shifted flame
-plasma-600: #3d5afe   primary hover/pressed
-plasma-500: #536dfe   PRIMARY ACCENT
-plasma-400: #7b93ff   lighter interactive
-plasma-300: #a4b8ff   tags, badges
-plasma-200: #c5d1ff   tinted backgrounds
-plasma-100: #e8ecff   subtle highlights
-
-# Emission — hydrogen spectral lines
-H-alpha:  #c94c4c    warm accent (not error)
-H-beta:   #2ea8a1    secondary interactive, links
-H-gamma:  #7c5cbf    visited, special
-
-# Signal — status only, never decorative
-red-500:   #d94052   destructive, error
-amber-500: #d4930d   warning
-green-500: #3a9a5b   success
-```
-
-**Semantic mapping:**
+### Colors — Core Palette
 
 ```
-primary:          plasma-500
-primary-hover:    plasma-600
-primary-muted:    plasma-100
-secondary:        H-beta
-destructive:      red-500
-warning:          amber-500
-success:          green-500
-background:       void-25
-foreground:       void-900
-surface:          #ffffff
-muted:            void-100
-muted-foreground: void-500
-border:           void-100
-border-hover:     void-200
+void:          #0A0A0F    deepest background, body
+deep:          #111118    card backgrounds, secondary surfaces
+surface:       #18181F    elevated surfaces, component backgrounds
+elevated:      #1F1F28    hover states, higher elevation
+border:        #2A2A36    visible borders
+border-subtle: #1E1E2A    subtle borders, dividers
+muted:         #6B6B80    secondary text, labels, placeholders
+secondary:     #9B9BB0    body text, descriptions
+primary-text:  #E8E8F0    primary text
+white:         #F4F4FA    headings, emphasis text
 ```
+
+### Colors — Accent (Plasma Blue)
+
+```
+accent:        #4D9EFF                    primary accent
+accent-hover:  #6BB1FF                    hover state
+accent-muted:  rgba(77, 158, 255, 0.12)  tinted backgrounds, tags
+accent-glow:   rgba(77, 158, 255, 0.25)  glow effects, ambient light
+```
+
+The accent has a glow personality. Primary buttons get `box-shadow: 0 4px 20px var(--accent-glow)` on hover. This is the "luminous" in the design philosophy.
+
+### Colors — Signal (Status Only)
+
+```
+success:  #34D399    operational, confirmed
+warning:  #FBBF24    caution, pending
+error:    #F87171    destructive, failed
+info:     #60A5FA    informational
+```
+
+Signal colors appear in badges/tags with 10% opacity backgrounds and 15% opacity borders. Never as solid fills outside of critical actions.
 
 ### Typography
 
-**Font Stack**: `"Inter", system-ui, -apple-system, sans-serif`
+**Type Pairing:**
 
-No fallback serif. No display font. Inter everywhere.
+- **Display/Headings:** `"Instrument Serif", serif` — elegant, warm contrast in the dark environment. Weight 400, italic for emphasis.
+- **Body/UI:** `"DM Sans", sans-serif` — clean, geometric sans. Weights 300-600.
+- **Code/Labels:** `"JetBrains Mono", monospace` — section labels, badges, metadata. Always uppercase with 0.15-0.2em letter-spacing.
+
+This is NOT a single-font system. The serif/sans pairing is the signature — Instrument Serif brings warmth that prevents the dark palette from feeling cold.
 
 ```
 Size Scale:
-xs:   0.75rem   (12px)  — captions, badges
-sm:   0.875rem  (14px)  — secondary text, labels
-base: 1rem      (16px)  — body text
-lg:   1.125rem  (18px)  — lead paragraphs
-xl:   1.25rem   (20px)  — section intros
-2xl:  1.5rem    (24px)  — h3
-3xl:  2rem      (32px)  — h2
-4xl:  2.5rem    (40px)  — h1, hero
-
-Weight:
-400 — body text
-500 — labels, emphasized body
-600 — headings
-700 — hero headings only
-
-Line Height:
-headings:  1.1 - 1.3 (tight)
-body:      1.6 (relaxed)
-labels:    1.4
-
-Tracking:
-headings:  -0.02em (tight)
-body:      0 (default)
+xs:      0.75rem    (12px)  — labels, badges, metadata
+sm:      0.8125rem  (13px)  — secondary text, captions
+base:    0.9375rem  (15px)  — body text (slightly smaller than standard)
+lg:      1.125rem   (18px)  — lead paragraphs
+xl:      1.375rem   (22px)  — card titles
+2xl:     1.75rem    (28px)  — section headings
+3xl:     2.25rem    (36px)  — section titles
+4xl:     3rem       (48px)  — large display
+5xl:     4rem       (64px)  — hero elements
+display: 6rem       (96px)  — hero title (clamp with vw)
 ```
+
+**Section labels:** JetBrains Mono, xs size, uppercase, 0.2em tracking, muted color. Format: `"01 — Section Name"`. Numbered sections are part of the identity.
 
 ### Border Radius
 
 ```
-sm:   0.25rem  (4px)   — badges, tags
-md:   0.5rem   (8px)   — buttons, inputs, cards (DEFAULT)
-lg:   0.75rem  (12px)  — larger cards, modals
-xl:   1rem     (16px)  — hero elements
-full: 9999px           — avatars, pills
+sm:   6px     — badges, tags, code blocks
+md:   10px    — buttons, inputs, small cards (DEFAULT)
+lg:   16px    — cards, containers, modals
+xl:   24px    — hero elements, feature cards
+full: 9999px  — pills, avatars, toggle tracks
 ```
 
-### Shadows
-
-```
-sm:  0 1px 2px 0 rgb(0 0 0 / 0.05)      — subtle lift
-md:  0 4px 6px -1px rgb(0 0 0 / 0.08)    — dropdowns
-lg:  0 10px 15px -3px rgb(0 0 0 / 0.08)  — modals
-```
-
-Use sparingly. Most elevation should come from border + background color.
+10px default radius — softer than 8px, more intentional than 12px.
 
 ### Spacing
 
 ```
-Base unit: 0.25rem (4px)
+Base unit: 4px
 
-xs:  0.25rem   (4px)
-sm:  0.5rem    (8px)
-md:  1rem      (16px)
-lg:  1.5rem    (24px)
-xl:  2rem      (32px)
-2xl: 3rem      (48px)
-3xl: 4rem      (64px)
+1:  4px      3:  12px     5:  20px     8:  32px     12: 48px
+2:  8px      4:  16px     6:  24px     10: 40px     16: 64px
 ```
+
+### Shadows & Glows
+
+```
+subtle:  0 1px 4px rgba(0,0,0,0.2)           — toggle thumbs, small elements
+card:    0 12px 40px rgba(0,0,0,0.3)          — hover lift on cards
+glow:    0 4px 20px var(--accent-glow)        — primary button hover
+ring:    0 0 0 3px var(--accent-muted)        — focus states
+```
+
+Glow effects are signature. The accent color has a physical presence — it emits light.
 
 ### Motion
 
 ```
-fast:    100ms   — hover color changes
-normal:  200ms   — expand/collapse, state changes
-slow:    350ms   — page transitions (rare)
-
-easing:  cubic-bezier(0.16, 1, 0.3, 1)    — ease-out
-spring:  cubic-bezier(0.34, 1.56, 0.64, 1) — press states only
+fast:    200ms ease           — hover states, color transitions
+normal:  250ms ease           — toggles, state changes
+slow:    300ms ease           — card hover lifts, entrance animations
+breathe: 8s ease-in-out       — ambient glow animation (infinite)
+fadeUp:  1s ease              — hero entrance animations (staggered 0.15s)
 ```
+
+### Textures
+
+**Noise overlay:** SVG fractal noise at 3% opacity, fixed position, covers entire viewport. Adds tactile quality to flat dark surfaces. Applied via `body::before` pseudo-element with `pointer-events: none`.
+
+**Ambient glow:** 800px radial gradient of accent-glow centered behind hero content. Pulsing breathe animation (scale 1 → 1.15, opacity 0.3 → 0.5). Blur: 80px.
 
 ---
 
@@ -205,206 +131,141 @@ spring:  cubic-bezier(0.34, 1.56, 0.64, 1) — press states only
 
 ### Buttons
 
-**Primary:**
+**Primary:** `bg accent, text white, radius md (10px), font DM Sans 500, shadow none`
 
-```
-background:     plasma-500
-text:           white
-border:         none
-radius:         md (8px)
-padding:        sm: px-4 py-2 / md: px-5 py-2.5 / lg: px-6 py-3
-font:           500 weight
-hover:          plasma-600
-active:         scale(0.97)
-focus-visible:  ring-2 ring-plasma-500/40 ring-offset-2
-transition:     background 100ms ease-out
-```
+- Hover: `bg accent-hover, shadow 0 4px 20px accent-glow, translateY(-1px)`
+- The glow-on-hover is signature. Primary buttons emit light when activated.
 
-**Secondary (outline):**
+**Secondary:** `bg elevated, text primary-text, border 1px solid border, radius md`
 
-```
-background:     transparent
-text:           void-900
-border:         1px solid void-100
-hover:          bg void-50, border void-200
-active:         scale(0.97)
-```
+- Hover: `bg border, border-color muted`
 
-**Ghost:**
+**Ghost:** `bg transparent, text accent, radius md`
 
-```
-background:     transparent
-text:           void-500
-border:         none
-hover:          bg void-50
-```
+- Hover: `bg accent-muted`
 
-**Destructive:**
+**Danger:** `bg error/10, text error, border 1px solid error/20, radius md`
 
-```
-background:     red-500
-text:           white
-hover:          darken 10%
-```
+- Hover: `bg error/18`
+
+Padding: `10px 20px`. Font: DM Sans, sm size, weight 500.
 
 ### Cards
 
 ```
-background:     #ffffff
-border:         1px solid void-100
-radius:         lg (12px)
-padding:        p-6
-shadow:         NONE by default
-
-hover (when interactive):
-  border-color: void-200
-  transition: 100ms
-
-accent variant:
-  border-left: 3px solid plasma-500
+background:   deep (#111118)
+border:       1px solid border-subtle (#1E1E2A)
+radius:       lg (16px)
+padding:      32px
+shadow:       none
 ```
 
-No shadow on cards. Border does the work. The Plasma left border stripe is Hydrogen's signature.
+**Hover (when interactive):** `translateY(-4px), shadow: 0 12px 40px rgba(0,0,0,0.3), transition 300ms`
 
 ### Inputs
 
 ```
-background:     #ffffff
-border:         1px solid void-100
-radius:         md (8px)
-height:         sm: 36px / md: 40px / lg: 48px
-text:           void-900
-placeholder:    void-400
-
-focus:
-  border-color: plasma-500
-  ring-2 ring-plasma-500/20
-  transition: 100ms
-
-error:
-  border-color: red-500
-  ring-2 ring-red-500/20
+background:   deep (#111118)
+border:       1px solid border (#2A2A36)
+radius:       md (10px)
+padding:      10px 14px
+text:         primary-text
+placeholder:  muted
+font:         DM Sans, sm size
+focus:        border accent, ring 0 0 0 3px accent-muted, transition 200ms
 ```
 
-### Badges
+### Tags / Badges
 
 ```
-default:  bg void-50, text void-700, radius sm
-primary:  bg plasma-100, text plasma-600
-success:  bg green-500/10, text green-500
-warning:  bg amber-500/10, text amber-500
-error:    bg red-500/10, text red-500
-info:     bg H-beta/10, text H-beta
+font:         JetBrains Mono, 11px, weight 500
+padding:      4px 10px
+radius:       full (pill)
+```
+
+Each variant: 10% opacity bg, 15% opacity border, full color text. Include a 6px dot indicator.
+
+```
+accent:  accent colors
+success: success colors
+warning: warning colors
+error:   error colors
+```
+
+### Toggle
+
+```
+track:        44x24px, bg border, radius full, transition 250ms
+track-active: bg accent
+thumb:        18x18px, bg white, border-radius 50%, shadow 0 1px 4px rgba(0,0,0,0.2)
+thumb-active: translateX(20px)
 ```
 
 ---
 
-## Layout Strategy
+## Layout
 
-### Container
+**Container:** `max-width 1280px, padding 0 32px`
 
-```
-max-width: 1200px
-padding:   px-4 sm:px-6 lg:px-8
-```
+**Section spacing:** `padding 64px 32px` (section class)
 
-### Section Spacing
+**Section labels:** `JetBrains Mono, xs, uppercase, 0.2em tracking, muted, margin-bottom 12px`
 
-```
-py-16 md:py-20 lg:py-24
-```
-
-### Grid
-
-- Simple columns: 2, 3, 4. No asymmetric bento.
-- `gap-4` to `gap-6`
+**Section titles:** `Instrument Serif, 3xl (2.25rem), weight 400, white, letter-spacing -0.02em, margin-bottom 48px`
 
 ---
 
 ## Effects & Animation
 
-**Hover**: Immediate color shift (100ms). No translate. No scale. Color is the feedback.
+**Card hover:** `translateY(-4px)` lift with deep shadow. 300ms transition.
 
-**Press**: `scale(0.97)` → spring-back. 100ms.
+**Button hover:** Primary gets glow shadow + 1px lift. Secondary gets bg/border color shift. Ghost gets accent-muted bg. All 200ms.
 
-**Focus rings**: 2px ring, primary at 40% opacity, offset. Keyboard only.
+**Focus rings:** `box-shadow: 0 0 0 3px accent-muted`. Not ring utility — actual box-shadow for glow consistency.
 
-**Expandable content**: 200ms height + 150ms fade.
+**Ambient glow:** Large (800px) blurred accent orb behind hero. Breathe animation: 8s infinite, scale pulse 1→1.15, opacity pulse 0.3→0.5.
 
-**Loading**: Pulse on skeleton. Primary at 10% opacity.
+**Hero entrance:** fadeUp keyframe (opacity 0→1, translateY 24px→0). 1s duration, staggered 0.15s per element.
+
+**Noise texture:** Body-level SVG noise at 3% opacity. Always present. Adds depth to flat surfaces.
 
 ---
 
-## Responsive Strategy
+## Responsive
 
-**Mobile (< 640px):**
+**Mobile (<900px):**
 
-- Single column
-- Touch targets min 44px
-- h1 → 2xl, h2 → xl
-- py-12 sections
-- Cards full-width
-
-**Tablet (640px - 1024px):**
-
-- 2-column grids
-- py-16 sections
-
-**Desktop (1024px+):**
-
-- Full grid
-- py-20 to py-24
+- Mood grid collapses to 4-col, tiles span 2
+- Token grid to single column
+- Type showcase single column
+- Section padding reduces to 48px 20px
 
 ---
 
 ## Accessibility
 
-**Contrast:**
-
-- void-900 on void-25: ~14:1 (AAA)
-- void-500 on void-25: ~5.2:1 (AA)
-- plasma-500 on white: ~4.6:1 (AA)
-
-**Focus:** Every interactive element has focus-visible ring.
-
-**Motion:** Respect `prefers-reduced-motion`.
-
-**Touch:** Min 44x44px targets, 8px spacing between.
+- primary-text (#E8E8F0) on void (#0A0A0F): ~16:1 (AAA)
+- muted (#6B6B80) on void: ~4.6:1 (AA)
+- accent (#4D9EFF) on void: ~5.8:1 (AA)
+- Focus: 3px accent-muted ring on all interactive elements
+- Touch targets: buttons 40px height, toggles 44x24px
+- Noise overlay has `pointer-events: none`
+- All animations use CSS (respect `prefers-reduced-motion`)
 
 ---
 
-## Bold Choices (What Makes Hydrogen Hydrogen)
+## The Bold Choices
 
-1. **Colors from physics.** The palette isn't picked from a mood board. Void, Plasma, and Emission are derived from hydrogen's properties. The answer to "why these colors" is science.
-
-2. **No shadows on cards.** Border + background. The Plasma left border stripe is the elevation signal.
-
-3. **Single typeface.** Inter. Hierarchy through size/weight/spacing only.
-
-4. **Emission lines as character colors.** H-alpha, H-beta, H-gamma aren't random accents — they're hydrogen's fingerprint. Use them for moments that need character without reaching for the signal palette.
-
-5. **Signal colors are quarantined.** Red/amber/green never leak into decoration. Period.
-
-6. **100ms hover states.** The UI responds before you finish the thought.
-
-7. **Cool palette, zero warmth.** No orange CTAs, no gold highlights, no warm grays. The warmth comes from generous spacing and clear information hierarchy — not color temperature.
+1. **Dark-first.** Not "light with a dark mode." Void (#0A0A0F) is home base. The darkness is the design.
+2. **Glow as interaction language.** Primary buttons emit light on hover. The accent has physical presence — it's plasma, not paint.
+3. **Serif + Sans pairing.** Instrument Serif for display, DM Sans for UI. The warmth of serif type prevents the dark palette from feeling sterile. This is NOT a single-font system.
+4. **Noise texture everywhere.** 3% opacity SVG noise on body. Subtle but essential — it's the difference between "dark UI" and "crafted environment."
+5. **Numbered sections.** "01 — Mood", "02 — Color". JetBrains Mono, uppercase, tracked. Adds structural rhythm.
+6. **10px default radius.** Not 8 (too sharp), not 12 (too soft). Intentionally between — feels considered, not defaulted.
+7. **Signal colors are 10% opacity fills.** Never solid. Badges/tags use translucent backgrounds with matching borders. Softer in the dark environment.
 
 ---
 
-## What Success Looks Like
+## Success Criteria
 
-A Hydrogen component should feel like:
-
-- A tool built by engineers who care about design
-- Software you'd trust with important data
-- An interface that gets out of the way
-- Something that looks exactly the same in 3 years and still feels modern
-- Like the colors were _discovered_, not _chosen_
-
-It should NOT feel like:
-
-- A Bootstrap template with a color swap
-- A shadcn/ui copy with a custom theme
-- Something generated by AI (ironic, given the source)
-- Enterprise software pretending to be friendly
-- A design system that's trying too hard
+A Hydrogen interface should feel like using Linear at 2am — calm, precise, luminous where it matters. The serif headings bring warmth. The glow effects bring life. The noise texture brings craft. It should feel like the design system itself has a heartbeat — subtle, steady, always present.

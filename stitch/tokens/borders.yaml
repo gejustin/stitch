@@ -2,10 +2,10 @@ borders:
   primitive:
     thin: "1px"
     medium: "2px"
-    radius-sm: "0.25rem"
-    radius-md: "0.5rem"
-    radius-lg: "0.75rem"
-    radius-xl: "1rem"
+    radius-sm: "6px"
+    radius-md: "10px"
+    radius-lg: "16px"
+    radius-xl: "24px"
     radius-full: "9999px"
 
   semantic:

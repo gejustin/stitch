@@ -72,7 +72,7 @@ export type { ComponentProps };
 4. **Native element props.** Use `React.ComponentProps<"element">` intersection.
 5. **CVA for variants.** Every spec variant and size maps to a CVA variant.
 6. **defaultVariants required.** Always set sensible defaults in CVA config.
-7. **Tailwind classes only.** Use the @theme tokens provided. Fall back to CSS custom properties via `var()` only for motion/animation values.
+7. **Use CSS custom properties for ALL token values.** NEVER hardcode hex colors, spacing values, or font families. Use `bg-[var(--color-primary)]`, `text-[var(--color-foreground)]`, `rounded-[var(--border-radius)]`, etc. For Tailwind semantic classes that match token names (e.g., `bg-primary`), use those. For everything else, use arbitrary value syntax with `var()`. The design system MUST be themeable — hardcoded values break theming.
 8. **Accessibility first.** Follow the spec's accessibility section exactly. ARIA attributes, keyboard handling, focus management.
 9. **No inline styles.** Everything via Tailwind or CSS custom properties.
 10. **Export named.** Export the component function, the variants constant, and the props type. No default exports.
@@ -106,20 +106,27 @@ export { Component, ComponentSub };
 
 ## Token Usage
 
-The following @theme block defines available Tailwind classes:
+The resolved tokens are provided as CSS custom properties (e.g., `--color-primary`, `--spacing-md`, `--border-radius`). The @theme block maps these to Tailwind utilities.
 
-```
-{themeBlock}
-```
+**CRITICAL: Always reference tokens via CSS custom properties. Never hardcode hex values, pixel sizes, or font stacks.**
 
-Use these tokens via Tailwind utilities: `bg-primary`, `text-destructive`, `p-md`, `shadow-card`, `rounded-card`, etc.
-
-For motion tokens, use CSS custom properties directly:
+Correct patterns:
 
 ```tsx
-style={{ transitionDuration: 'var(--motion-hover)' }}
-// or Tailwind arbitrary values:
-className="duration-[var(--motion-hover)]"
+// Semantic Tailwind classes (when @theme maps them)
+className = "bg-primary text-foreground border-border";
+
+// Arbitrary values with var() for tokens without direct Tailwind mapping
+className = "bg-[var(--color-plasma-500)] text-[var(--color-void-900)]";
+className = "rounded-[var(--border-radius)] duration-[var(--motion-hover)]";
+className = "p-[var(--spacing-md)] gap-[var(--spacing-sm)]";
+```
+
+Wrong patterns:
+
+```tsx
+// NEVER DO THIS — breaks theming
+className = "bg-[#536dfe] text-[#121820] rounded-[8px]";
 ```
 
 ## Quality Checklist

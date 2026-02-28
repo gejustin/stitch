@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "../../dist/react/tokens/tokens.css" layer(base);
+
+body {
+  margin: 0;
+  font-family: var(--typography-body-family);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
