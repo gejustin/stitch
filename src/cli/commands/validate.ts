@@ -10,26 +10,26 @@ import { StitchEngine } from "../../core/engine.js";
 import { formatValidation } from "../format.js";
 
 export function registerValidateCommand(program: Command): void {
-	program
-		.command("validate")
-		.description("Validate specs and tokens without compiling")
-		.option("--json", "output as JSON")
-		.action(async (opts) => {
-			try {
-				const config = await loadConfig(process.cwd());
-				const engine = new StitchEngine(config);
-				const summary = await engine.validate();
+  program
+    .command("validate")
+    .description("Validate specs and tokens without compiling")
+    .option("--json", "output as JSON")
+    .action(async (opts) => {
+      try {
+        const config = await loadConfig(process.cwd());
+        const engine = new StitchEngine(config);
+        const summary = await engine.validate();
 
-				if (opts.json) {
-					console.log(JSON.stringify(summary, null, 2));
-				} else {
-					console.log(formatValidation(summary));
-				}
+        if (opts.json) {
+          console.log(JSON.stringify(summary, null, 2));
+        } else {
+          console.log(formatValidation(summary));
+        }
 
-				process.exit(summary.valid ? 0 : 1);
-			} catch (err) {
-				console.error(err instanceof Error ? err.message : String(err));
-				process.exit(3);
-			}
-		});
+        process.exit(summary.valid ? 0 : 1);
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err));
+        process.exit(3);
+      }
+    });
 }

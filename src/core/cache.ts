@@ -11,52 +11,56 @@ import type { CacheEntry, CacheKeyInputs, FileOutput } from "../types.js";
 import { hash } from "./hasher.js";
 
 export class CacheStore {
-	constructor(private readonly cacheDir: string) {}
+  constructor(private readonly cacheDir: string) {}
 
-	private path(cacheKey: string): string {
-		return join(this.cacheDir, `${cacheKey}.json`);
-	}
+  private path(cacheKey: string): string {
+    return join(this.cacheDir, `${cacheKey}.json`);
+  }
 
-	async get(cacheKey: string): Promise<CacheEntry | null> {
-		const filePath = this.path(cacheKey);
-		try {
-			if (!existsSync(filePath)) return null;
-			const text = await readFile(filePath, "utf-8");
-			return JSON.parse(text) as CacheEntry;
-		} catch {
-			console.warn(`[stitch] corrupt cache entry: ${cacheKey}`);
-			return null;
-		}
-	}
+  async get(cacheKey: string): Promise<CacheEntry | null> {
+    const filePath = this.path(cacheKey);
+    try {
+      if (!existsSync(filePath)) return null;
+      const text = await readFile(filePath, "utf-8");
+      return JSON.parse(text) as CacheEntry;
+    } catch {
+      console.warn(`[stitch] corrupt cache entry: ${cacheKey}`);
+      return null;
+    }
+  }
 
-	async set(cacheKey: string, files: FileOutput[]): Promise<void> {
-		if (!existsSync(this.cacheDir)) {
-			await mkdir(this.cacheDir, { recursive: true });
-		}
+  async set(cacheKey: string, files: FileOutput[]): Promise<void> {
+    if (!existsSync(this.cacheDir)) {
+      await mkdir(this.cacheDir, { recursive: true });
+    }
 
-		const entry: CacheEntry = {
-			cacheKey,
-			files,
-			createdAt: new Date().toISOString(),
-		};
+    const entry: CacheEntry = {
+      cacheKey,
+      files,
+      createdAt: new Date().toISOString(),
+    };
 
-		await writeFile(this.path(cacheKey), JSON.stringify(entry, null, "\t"), "utf-8");
-	}
+    await writeFile(
+      this.path(cacheKey),
+      JSON.stringify(entry, null, "\t"),
+      "utf-8",
+    );
+  }
 
-	async has(cacheKey: string): Promise<boolean> {
-		return existsSync(this.path(cacheKey));
-	}
+  async has(cacheKey: string): Promise<boolean> {
+    return existsSync(this.path(cacheKey));
+  }
 
-	async clear(): Promise<void> {
-		if (!existsSync(this.cacheDir)) return;
+  async clear(): Promise<void> {
+    if (!existsSync(this.cacheDir)) return;
 
-		const entries = await readdir(this.cacheDir);
-		const removals = entries
-			.filter((name) => name.endsWith(".json"))
-			.map((name) => unlink(join(this.cacheDir, name)));
+    const entries = await readdir(this.cacheDir);
+    const removals = entries
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => unlink(join(this.cacheDir, name)));
 
-		await Promise.all(removals);
-	}
+    await Promise.all(removals);
+  }
 }
 
 /**
@@ -64,13 +68,13 @@ export class CacheStore {
  * Formula: sha256(specHash + tokensHash + promptHash + modelId + configHash + sorted(depHashes).join(""))
  */
 export function computeCacheKey(inputs: CacheKeyInputs): string {
-	const sortedDeps = [...inputs.depHashes].sort();
-	return hash(
-		inputs.specHash,
-		inputs.tokensHash,
-		inputs.promptHash,
-		inputs.modelId,
-		inputs.configHash,
-		...sortedDeps,
-	);
+  const sortedDeps = [...inputs.depHashes].sort();
+  return hash(
+    inputs.specHash,
+    inputs.tokensHash,
+    inputs.promptHash,
+    inputs.modelId,
+    inputs.configHash,
+    ...sortedDeps,
+  );
 }

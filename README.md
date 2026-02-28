@@ -397,22 +397,22 @@ Component specs describe **what** a component is, not how it's implemented. The 
 
 **Required fields:**
 
-| Field | Description |
-|-------|-------------|
-| `name` | PascalCase component name |
+| Field         | Description                                                    |
+| ------------- | -------------------------------------------------------------- |
+| `name`        | PascalCase component name                                      |
 | `description` | Design intent in prose. This flows into the generation prompt. |
 
 **Optional fields:**
 
-| Field | Description |
-|-------|-------------|
-| `tokens.uses` | List of token categories this component needs |
-| `variants` | Named variants with prose descriptions |
-| `sizes` | Size scale with descriptions |
-| `slots` | Named content slots (position, required, description) |
-| `behavior` | List of interactive behaviors |
-| `composition` | Compound component structure, sub-components, internal state |
-| `accessibility` | Touch target, contrast, keyboard, ARIA requirements |
+| Field           | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `tokens.uses`   | List of token categories this component needs                |
+| `variants`      | Named variants with prose descriptions                       |
+| `sizes`         | Size scale with descriptions                                 |
+| `slots`         | Named content slots (position, required, description)        |
+| `behavior`      | List of interactive behaviors                                |
+| `composition`   | Compound component structure, sub-components, internal state |
+| `accessibility` | Touch target, contrast, keyboard, ARIA requirements          |
 
 **Standard component example** (Card):
 
@@ -544,25 +544,25 @@ Compound components declare `composition.components.uses` to list dependencies. 
 
 ```yaml
 # Required
-name: my-design-system          # Design system name
-version: 0.1.0                  # SemVer
+name: my-design-system # Design system name
+version: 0.1.0 # SemVer
 
 # Optional
-description: |                  # System personality. Flows into AI prompt.
+description: | # System personality. Flows into AI prompt.
   Professional but not sterile. Generous whitespace,
   confident typography, restrained color.
 
 # Required — paths relative to config file
-tokens: specs/tokens/           # Directory containing token YAML files
-components: specs/components/   # Directory containing component YAML files
+tokens: specs/tokens/ # Directory containing token YAML files
+components: specs/components/ # Directory containing component YAML files
 
 # Required — at least one target
 targets:
   react:
-    output: dist/react/         # Output directory for generated code
+    output: dist/react/ # Output directory for generated code
     options:
-      styling: cva+tailwind     # Styling strategy (only cva+tailwind for now)
-      typescript: strict        # TypeScript mode
+      styling: cva+tailwind # Styling strategy (only cva+tailwind for now)
+      typescript: strict # TypeScript mode
 ```
 
 ## How It Works
@@ -590,9 +590,9 @@ YAML specs --> Parser --> Token Resolver --> CSS + @theme (deterministic)
 
 ## Supported AI Providers
 
-| Provider | Environment Variables |
-|----------|----------------------|
-| Anthropic API | `ANTHROPIC_API_KEY` |
+| Provider               | Environment Variables                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| Anthropic API          | `ANTHROPIC_API_KEY`                                                                                 |
 | Google Cloud Vertex AI | `ANTHROPIC_VERTEX_PROJECT_ID` + `CLOUD_ML_REGION` (fallback: `GOOGLE_CLOUD_PROJECT` for project ID) |
 
 Token compilation (YAML to CSS) works without any API key. Component generation requires a configured provider.

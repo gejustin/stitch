@@ -8,89 +8,100 @@ import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
 import type { CompileRequest } from "../../types.js";
-import { formatCompileResult, formatEvent, formatSummary, isCI } from "../format.js";
+import {
+  formatCompileResult,
+  formatEvent,
+  formatSummary,
+  isCI,
+} from "../format.js";
 
-const EXIT = { OK: 0, COMPILE: 1, SPEC: 2, CONFIG: 3, INTERRUPTED: 130 } as const;
+const EXIT = {
+  OK: 0,
+  COMPILE: 1,
+  SPEC: 2,
+  CONFIG: 3,
+  INTERRUPTED: 130,
+} as const;
 
 export function registerCompileCommand(program: Command): void {
-	program
-		.command("compile")
-		.description("Compile specs into code")
-		.option("--target <name>", "single target")
-		.option("--component <name>", "single component (enables streaming)")
-		.option("--force", "ignore cache + locks")
-		.option("--dry-run", "show what would change")
-		.option("--concurrency <n>", "max parallel AI requests", "8")
-		.option("--verbose", "full component list even for large builds")
-		.option("--json", "NDJSON streaming events")
-		.option("--no-validate", "skip post-generation typecheck")
-		.option("--timeout <seconds>", "per-component AI timeout", "180")
-		.action(async (opts) => {
-			const request: CompileRequest = {
-				target: opts.target,
-				component: opts.component,
-				force: opts.force ?? false,
-				dryRun: opts.dryRun ?? false,
-				concurrency: Number.parseInt(opts.concurrency, 10),
-				timeout: Number.parseInt(opts.timeout, 10),
-				noValidate: !opts.validate,
-			};
+  program
+    .command("compile")
+    .description("Compile specs into code")
+    .option("--target <name>", "single target")
+    .option("--component <name>", "single component (enables streaming)")
+    .option("--force", "ignore cache + locks")
+    .option("--dry-run", "show what would change")
+    .option("--concurrency <n>", "max parallel AI requests", "8")
+    .option("--verbose", "full component list even for large builds")
+    .option("--json", "NDJSON streaming events")
+    .option("--no-validate", "skip post-generation typecheck")
+    .option("--timeout <seconds>", "per-component AI timeout", "180")
+    .action(async (opts) => {
+      const request: CompileRequest = {
+        target: opts.target,
+        component: opts.component,
+        force: opts.force ?? false,
+        dryRun: opts.dryRun ?? false,
+        concurrency: Number.parseInt(opts.concurrency, 10),
+        timeout: Number.parseInt(opts.timeout, 10),
+        noValidate: !opts.validate,
+      };
 
-			try {
-				const config = await loadConfig(process.cwd());
-				const engine = new StitchEngine(config, {
-					concurrency: request.concurrency,
-					force: request.force,
-					dryRun: request.dryRun,
-					timeout: request.timeout,
-				});
+      try {
+        const config = await loadConfig(process.cwd());
+        const engine = new StitchEngine(config, {
+          concurrency: request.concurrency,
+          force: request.force,
+          dryRun: request.dryRun,
+          timeout: request.timeout,
+        });
 
-				// Subscribe to events
-				if (opts.json) {
-					engine.on("*", (event) => console.log(formatEvent(event)));
-				} else {
-					engine.on("component:done", (event) => {
-						if (event.type === "component:done") {
-							console.log(formatCompileResult(event.result));
-						}
-					});
-					engine.on("tokens:resolved", (event) => {
-						if (event.type === "tokens:resolved" && !isCI()) {
-							console.log(`  Resolved ${event.count} tokens`);
-						}
-					});
-				}
+        // Subscribe to events
+        if (opts.json) {
+          engine.on("*", (event) => console.log(formatEvent(event)));
+        } else {
+          engine.on("component:done", (event) => {
+            if (event.type === "component:done") {
+              console.log(formatCompileResult(event.result));
+            }
+          });
+          engine.on("tokens:resolved", (event) => {
+            if (event.type === "tokens:resolved" && !isCI()) {
+              console.log(`  Resolved ${event.count} tokens`);
+            }
+          });
+        }
 
-				// Handle Ctrl+C
-				const controller = new AbortController();
-				process.on("SIGINT", () => {
-					controller.abort();
-					process.exit(EXIT.INTERRUPTED);
-				});
+        // Handle Ctrl+C
+        const controller = new AbortController();
+        process.on("SIGINT", () => {
+          controller.abort();
+          process.exit(EXIT.INTERRUPTED);
+        });
 
-				const summary = await engine.compile(request);
+        const summary = await engine.compile(request);
 
-				if (!opts.json) {
-					console.log("");
-					console.log(formatSummary(summary));
-				}
+        if (!opts.json) {
+          console.log("");
+          console.log(formatSummary(summary));
+        }
 
-				process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
-			} catch (err: unknown) {
-				const message = err instanceof Error ? err.message : String(err);
-				const isSpecError =
-					err instanceof Error &&
-					"code" in err &&
-					typeof err.code === "string" &&
-					err.code.startsWith("S");
+        process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        const isSpecError =
+          err instanceof Error &&
+          "code" in err &&
+          typeof err.code === "string" &&
+          err.code.startsWith("S");
 
-				if (opts.json) {
-					console.log(JSON.stringify({ type: "error", message }));
-				} else {
-					console.error(message);
-				}
+        if (opts.json) {
+          console.log(JSON.stringify({ type: "error", message }));
+        } else {
+          console.error(message);
+        }
 
-				process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
-			}
-		});
+        process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
+      }
+    });
 }

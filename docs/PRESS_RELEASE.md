@@ -4,7 +4,7 @@
 
 **FOR IMMEDIATE RELEASE**
 
-Today we announce Stitch, an open-source design engine that compiles YAML design specifications into production-ready React components. Stitch eliminates the translation gap between design systems and code — write what a component *is*, and Stitch generates what it *does*.
+Today we announce Stitch, an open-source design engine that compiles YAML design specifications into production-ready React components. Stitch eliminates the translation gap between design systems and code — write what a component _is_, and Stitch generates what it _does_.
 
 Design system teams spend months hand-coding components that could be described in a few dozen lines of YAML. When tokens change, components drift. When new variants are added, every target framework needs manual updates. Stitch treats component generation the way compilers treat code: specs are source, components are build artifacts.
 
@@ -167,7 +167,7 @@ colors:
 
 References use `{category.tier.name}` syntax. Cross-category references work: `"{spacing.primitive.4}"`. Circular references are detected and reported with the full cycle path.
 
-**Component specs** describe *what*, not *how*:
+**Component specs** describe _what_, not _how_:
 
 ```yaml
 name: Button
@@ -247,18 +247,18 @@ accessibility:
 `stitch.config.yaml` at project root:
 
 ```yaml
-name: my-design-system       # Required. System name.
-version: 0.1.0               # Required. SemVer.
-description: |                # Optional. Design system personality.
+name: my-design-system # Required. System name.
+version: 0.1.0 # Required. SemVer.
+description: | # Optional. Design system personality.
   Modern, accessible components for consumer products.
-tokens: specs/tokens          # Required. Path to token YAML dir.
-components: specs/components  # Required. Path to component YAML dir.
-targets:                      # Required. At least one target.
+tokens: specs/tokens # Required. Path to token YAML dir.
+components: specs/components # Required. Path to component YAML dir.
+targets: # Required. At least one target.
   react:
-    output: dist/react        # Output directory.
+    output: dist/react # Output directory.
     options:
-      styling: cva+tailwind   # Styling strategy.
-      typescript: strict      # TypeScript mode.
+      styling: cva+tailwind # Styling strategy.
+      typescript: strict # TypeScript mode.
 ```
 
 ### Architecture
@@ -281,25 +281,25 @@ The validation gate typechecks every generated component in-memory before accept
 
 Stitch uses Claude (Sonnet by default) for component generation. Typical costs:
 
-| Operation | Cost |
-|-----------|------|
-| Single component (first in batch) | ~$0.02 |
-| Subsequent components (prompt cached) | ~$0.005 |
-| 50-component full compile | ~$0.50 |
-| Recompile with no changes | $0.00 (cache hit) |
+| Operation                             | Cost              |
+| ------------------------------------- | ----------------- |
+| Single component (first in batch)     | ~$0.02            |
+| Subsequent components (prompt cached) | ~$0.005           |
+| 50-component full compile             | ~$0.50            |
+| Recompile with no changes             | $0.00 (cache hit) |
 
 Token compilation (YAML → CSS) costs nothing. It's deterministic.
 
 ### Supported Providers
 
-| Provider | Config |
-|----------|--------|
-| Anthropic API | `ANTHROPIC_API_KEY` env var |
+| Provider               | Config                                                     |
+| ---------------------- | ---------------------------------------------------------- |
+| Anthropic API          | `ANTHROPIC_API_KEY` env var                                |
 | Google Cloud Vertex AI | `ANTHROPIC_VERTEX_PROJECT_ID` + `CLOUD_ML_REGION` env vars |
 
 ### What Stitch Is Not
 
-- **Not a component library.** It generates components for *your* design system, from *your* specs.
+- **Not a component library.** It generates components for _your_ design system, from _your_ specs.
 - **Not a Figma plugin.** Specs are authored in YAML by engineers and designers collaborating on intent. Figma-to-spec tooling is a separate concern.
 - **Not magic.** AI generates code. The validation gate catches type errors. Your team reviews output before locking. The human is still in the loop.
 
@@ -348,18 +348,18 @@ A: Component specs are structured YAML validated against JSON schemas. The descr
 
 ## Gap Analysis: Current State vs. This Document
 
-| Feature | Described Above | Current State | Gap |
-|---------|----------------|---------------|-----|
-| `npm install -g` | Yes | No publish setup | Need build step + npm publish |
-| README.md | Yes | Missing | Write it (extract from this doc) |
-| `stitch init` | No (intentional) | N/A | — |
-| Spec authoring guide | Yes | Missing | Write it |
-| Config reference | Yes | Missing | Write it |
-| CLI reference | Yes | Missing (only in source) | Write it |
-| Real `@types/react` validation | Yes (FAQ acknowledges gap) | Hardcoded ambient strings | Migrate to real types |
-| Vertex AI support | Yes | Works but `as unknown as` cast | Type-safe wrapper |
-| AbortSignal in API calls | Implied | `_signal` unused in `callApi` | Wire it through |
-| Biome formatting of output | Implied | TODO in code | Implement |
-| Cost documentation | Yes | Not documented | Validate numbers, add to docs |
-| Second framework target | Mentioned as future | Not started | — (post-MVP) |
-| SPEC.md in repo | Referenced | Lives in ~/.frank only | Move or link |
+| Feature                        | Described Above            | Current State                  | Gap                              |
+| ------------------------------ | -------------------------- | ------------------------------ | -------------------------------- |
+| `npm install -g`               | Yes                        | No publish setup               | Need build step + npm publish    |
+| README.md                      | Yes                        | Missing                        | Write it (extract from this doc) |
+| `stitch init`                  | No (intentional)           | N/A                            | —                                |
+| Spec authoring guide           | Yes                        | Missing                        | Write it                         |
+| Config reference               | Yes                        | Missing                        | Write it                         |
+| CLI reference                  | Yes                        | Missing (only in source)       | Write it                         |
+| Real `@types/react` validation | Yes (FAQ acknowledges gap) | Hardcoded ambient strings      | Migrate to real types            |
+| Vertex AI support              | Yes                        | Works but `as unknown as` cast | Type-safe wrapper                |
+| AbortSignal in API calls       | Implied                    | `_signal` unused in `callApi`  | Wire it through                  |
+| Biome formatting of output     | Implied                    | TODO in code                   | Implement                        |
+| Cost documentation             | Yes                        | Not documented                 | Validate numbers, add to docs    |
+| Second framework target        | Mentioned as future        | Not started                    | — (post-MVP)                     |
+| SPEC.md in repo                | Referenced                 | Lives in ~/.frank only         | Move or link                     |

@@ -13,9 +13,9 @@ import { registerStatusCommand } from "./commands/status.js";
 import { registerValidateCommand } from "./commands/validate.js";
 
 const program = new Command()
-	.name("stitch")
-	.description("Design engine. Specs in, code out.")
-	.version("0.1.0");
+  .name("stitch")
+  .description("Design engine. Specs in, code out.")
+  .version("0.1.0");
 
 registerCompileCommand(program);
 registerStatusCommand(program);

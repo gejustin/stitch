@@ -10,25 +10,25 @@ import { StitchEngine } from "../../core/engine.js";
 import { formatStatusTable } from "../format.js";
 
 export function registerStatusCommand(program: Command): void {
-	program
-		.command("status")
-		.description("Show component build status")
-		.option("--target <name>", "filter by target")
-		.option("--json", "output as JSON")
-		.action(async (opts) => {
-			try {
-				const config = await loadConfig(process.cwd());
-				const engine = new StitchEngine(config);
-				const result = await engine.status();
+  program
+    .command("status")
+    .description("Show component build status")
+    .option("--target <name>", "filter by target")
+    .option("--json", "output as JSON")
+    .action(async (opts) => {
+      try {
+        const config = await loadConfig(process.cwd());
+        const engine = new StitchEngine(config);
+        const result = await engine.status();
 
-				if (opts.json) {
-					console.log(JSON.stringify(result, null, 2));
-				} else {
-					console.log(formatStatusTable(result));
-				}
-			} catch (err) {
-				console.error(err instanceof Error ? err.message : String(err));
-				process.exit(3);
-			}
-		});
+        if (opts.json) {
+          console.log(JSON.stringify(result, null, 2));
+        } else {
+          console.log(formatStatusTable(result));
+        }
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err));
+        process.exit(3);
+      }
+    });
 }

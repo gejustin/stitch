@@ -48,21 +48,21 @@ This is NOT a compiler. Tokens compile deterministically. Components are AI-gene
 
 Decisions from three review phases (spec review, architecture, integration). These are final.
 
-| Decision | Choice | Rationale |
-|----------|--------|-----------|
-| Runtime | TypeScript / Bun | AI API calls are 99.95% of latency. Language speed irrelevant. Best Anthropic SDK, same ecosystem as plugin authors. |
-| Plugin system | Hardcoded targets (no abstraction) | Build React + Storybook + Docs hardcoded. Extract plugin interface after 3+ targets exist. |
-| MVP targets | React only (AI). Storybook + Docs are fast follows. | Prove AI generation works before adding deterministic targets. |
-| Compilation model | Batch + content-addressable output cache | Not incremental. Full batch with hash-based skip. Cache key = hash(spec + tokens + prompt + model + deps). |
-| State | Flat JSON `.stitch/state.json` + file locking | Simple. Correct. Scale analysis shows <150KB even at 200 components. |
-| Spec format | YAML + JSON Schema validation | Human-authored with prose. Comments essential. JSON Schema gives editor autocomplete. |
-| Token tiers | Elided in consumer APIs | `colors.semantic.primary` → `colors.primary`. Two-tier is an authoring concern, not a consumption concern. |
-| Token modes | Deferred to post-MVP | Single token set. Modes/themes add complexity to every downstream system. |
-| Compound components | Single-file for MVP | Context + hook + sub-components in one file. Multi-file splitting is post-MVP. |
-| AI prompt | Includes @theme block | AI sees exactly what Tailwind classes exist. Closes token→class mapping loop. |
-| Cache key ownership | Engine computes, AI service receives | Single owner prevents divergence. |
-| Init presets | None for MVP | No `stitch init`. Reference examples in docs only. |
-| Name | "Stitch" (not "Stitch Compiler") | AI generation is non-deterministic. "Engine" or just "Stitch." |
+| Decision            | Choice                                              | Rationale                                                                                                            |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Runtime             | TypeScript / Bun                                    | AI API calls are 99.95% of latency. Language speed irrelevant. Best Anthropic SDK, same ecosystem as plugin authors. |
+| Plugin system       | Hardcoded targets (no abstraction)                  | Build React + Storybook + Docs hardcoded. Extract plugin interface after 3+ targets exist.                           |
+| MVP targets         | React only (AI). Storybook + Docs are fast follows. | Prove AI generation works before adding deterministic targets.                                                       |
+| Compilation model   | Batch + content-addressable output cache            | Not incremental. Full batch with hash-based skip. Cache key = hash(spec + tokens + prompt + model + deps).           |
+| State               | Flat JSON `.stitch/state.json` + file locking       | Simple. Correct. Scale analysis shows <150KB even at 200 components.                                                 |
+| Spec format         | YAML + JSON Schema validation                       | Human-authored with prose. Comments essential. JSON Schema gives editor autocomplete.                                |
+| Token tiers         | Elided in consumer APIs                             | `colors.semantic.primary` → `colors.primary`. Two-tier is an authoring concern, not a consumption concern.           |
+| Token modes         | Deferred to post-MVP                                | Single token set. Modes/themes add complexity to every downstream system.                                            |
+| Compound components | Single-file for MVP                                 | Context + hook + sub-components in one file. Multi-file splitting is post-MVP.                                       |
+| AI prompt           | Includes @theme block                               | AI sees exactly what Tailwind classes exist. Closes token→class mapping loop.                                        |
+| Cache key ownership | Engine computes, AI service receives                | Single owner prevents divergence.                                                                                    |
+| Init presets        | None for MVP                                        | No `stitch init`. Reference examples in docs only.                                                                   |
+| Name                | "Stitch" (not "Stitch Compiler")                    | AI generation is non-deterministic. "Engine" or just "Stitch."                                                       |
 
 ---
 
@@ -95,6 +95,7 @@ colors:
 ```
 
 **Rules:**
+
 - One category per file. Top-level key IS the category namespace.
 - References use `{category.tier.name}` syntax internally.
 - Cross-category references allowed: `{colors.primitive.blue-500}` from a border token file.
@@ -287,6 +288,7 @@ targets:
 ### 3.5 JSON Schema Validation
 
 Three schema files ship with core: `token.json`, `component.json`, `config.json`. These provide:
+
 - Editor autocomplete via `yaml-language-server` directive
 - Pre-compilation validation via `stitch validate`
 - Clear error messages with location + suggestion
@@ -330,17 +332,17 @@ stitch/
 // --- Spec Types ---
 
 interface ParsedComponent {
-  name: string;                    // PascalCase
-  description: string;             // prose — design intent
-  tokens: { uses: string[] };      // e.g., ["colors.primary", "spacing.md"]
-  variants?: Record<string, string>;  // variant name → prose
+  name: string; // PascalCase
+  description: string; // prose — design intent
+  tokens: { uses: string[] }; // e.g., ["colors.primary", "spacing.md"]
+  variants?: Record<string, string>; // variant name → prose
   sizes?: Record<string, string>;
   behavior?: string[];
   slots?: Record<string, SlotDef>;
   composition?: CompositionDef;
   accessibility?: AccessibilityDef;
-  specHash: string;                // content hash of source YAML
-  sourcePath: string;              // file path for error reporting
+  specHash: string; // content hash of source YAML
+  sourcePath: string; // file path for error reporting
 }
 
 interface SlotDef {
@@ -350,28 +352,28 @@ interface SlotDef {
 }
 
 interface CompositionDef {
-  structure: string;               // prose — component tree description
-  components: { uses: string[] };  // sub-component dependencies (PascalCase)
+  structure: string; // prose — component tree description
+  components: { uses: string[] }; // sub-component dependencies (PascalCase)
   state?: Record<string, StateDef>;
 }
 
 interface StateDef {
-  type: string;                    // "boolean", "string", "number", etc.
+  type: string; // "boolean", "string", "number", etc.
   initial?: unknown;
   description: string;
 }
 
 interface AccessibilityDef {
-  "touch-target"?: string;         // "44x44"
-  contrast?: string;               // "4.5:1"
-  keyboard?: string;               // prose
-  aria?: string;                   // prose
+  "touch-target"?: string; // "44x44"
+  contrast?: string; // "4.5:1"
+  keyboard?: string; // prose
+  aria?: string; // prose
 }
 
 // --- Token Types ---
 
 interface TokenFile {
-  category: string;                // "colors", "spacing", etc.
+  category: string; // "colors", "spacing", etc.
   primitive: Record<string, TokenValue>;
   semantic: Record<string, TokenValue>;
   sourcePath: string;
@@ -389,19 +391,14 @@ interface CompositeToken {
 }
 
 interface ResolvedTokens {
-  flat: Record<string, string | number>;     // elided paths → resolved values
-  references: Record<string, string>;         // elided paths → original reference string
-  hash: string;                               // content hash of all resolved values
+  flat: Record<string, string | number>; // elided paths → resolved values
+  references: Record<string, string>; // elided paths → original reference string
+  hash: string; // content hash of all resolved values
 }
 
 // --- Build Types ---
 
-type ComponentStatus =
-  | "succeeded"
-  | "failed"
-  | "cached"
-  | "locked"
-  | "skipped";
+type ComponentStatus = "succeeded" | "failed" | "cached" | "locked" | "skipped";
 
 interface CompileResult {
   component: string;
@@ -414,15 +411,15 @@ interface CompileResult {
 }
 
 interface FileOutput {
-  path: string;                    // relative to output dir
+  path: string; // relative to output dir
   content: string;
-  hash: string;                    // content hash (computed by engine, NOT plugin)
+  hash: string; // content hash (computed by engine, NOT plugin)
 }
 
 // --- Cache ---
 
 interface CacheEntry {
-  cacheKey: string;                // sha256 of inputs
+  cacheKey: string; // sha256 of inputs
   files: FileOutput[];
   createdAt: string;
 }
@@ -438,9 +435,25 @@ type EngineEvent =
   | { type: "tokens:resolved"; count: number; duration: number }
   | { type: "component:start"; component: string; target: string }
   | { type: "component:validating"; component: string; target: string }
-  | { type: "component:retry"; component: string; target: string; attempt: number; error: string }
-  | { type: "component:done"; component: string; target: string; result: CompileResult }
-  | { type: "component:streaming"; component: string; target: string; chunk: string }
+  | {
+      type: "component:retry";
+      component: string;
+      target: string;
+      attempt: number;
+      error: string;
+    }
+  | {
+      type: "component:done";
+      component: string;
+      target: string;
+      result: CompileResult;
+    }
+  | {
+      type: "component:streaming";
+      component: string;
+      target: string;
+      chunk: string;
+    }
   | { type: "build:done"; results: CompileResult[]; duration: number };
 
 // --- Errors ---
@@ -459,23 +472,23 @@ interface StitchError {
 
 type StitchErrorCode =
   // Schema
-  | "S001"  // schema violation
-  | "S002"  // unknown token reference
-  | "S003"  // circular reference
-  | "S004"  // config error
+  | "S001" // schema violation
+  | "S002" // unknown token reference
+  | "S003" // circular reference
+  | "S004" // config error
   // Validation
-  | "V001"  // TypeScript validation failed
-  | "V002"  // props mismatch
-  | "V003"  // missing variant in output
+  | "V001" // TypeScript validation failed
+  | "V002" // props mismatch
+  | "V003" // missing variant in output
   // AI
-  | "A001"  // AI timeout
-  | "A002"  // AI API error
-  | "A003"  // retry exhausted
-  | "A004"  // batch timeout
+  | "A001" // AI timeout
+  | "A002" // AI API error
+  | "A003" // retry exhausted
+  | "A004" // batch timeout
   // State
-  | "X001"  // state lock conflict
-  | "X002"  // state corrupted
-  | "X003"  // output write failed;
+  | "X001" // state lock conflict
+  | "X002" // state corrupted
+  | "X003"; // output write failed;
 ```
 
 ### 4.3 Compilation Pipeline
@@ -526,6 +539,7 @@ type StitchErrorCode =
 Location: `.stitch/cache/<hash>.json`
 
 Cache key computation (engine owns this — single source of truth):
+
 ```
 sha256(
   specHash                    // component YAML content hash
@@ -538,6 +552,7 @@ sha256(
 ```
 
 Invalidation triggers:
+
 - Spec content changes → specHash changes
 - Any token changes → resolvedTokens.hash changes
 - Prompt template edited → promptContentHash changes
@@ -549,12 +564,12 @@ Cache is local-only for MVP. Shared cache (S3/R2) is post-MVP for CI.
 
 ### 4.5 Error Handling
 
-| Severity | Behavior | Exit Code |
-|----------|----------|-----------|
-| Fatal | Stop everything immediately | 2 (spec) or 3 (config) |
-| Component | Skip this component, continue others | 1 |
-| Target | Skip this target for this component | 1 |
-| Warning | Report and continue | 0 |
+| Severity  | Behavior                             | Exit Code              |
+| --------- | ------------------------------------ | ---------------------- |
+| Fatal     | Stop everything immediately          | 2 (spec) or 3 (config) |
+| Component | Skip this component, continue others | 1                      |
+| Target    | Skip this target for this component  | 1                      |
+| Warning   | Report and continue                  | 0                      |
 
 One component failure = exit 1. Partial success is still failure. CI should fail.
 
@@ -611,6 +626,7 @@ Entirely deterministic. No AI. This is the foundation everything else builds on.
 **Reference chains preserved:** Semantic tokens output `var(--color-blue-500)` not `#3b82f6`. This requires the `references` field in `ResolvedTokens` — the CSS compiler uses the reference graph, not the resolved values.
 
 **Composite tokens (typography):** Individual CSS custom properties per sub-property:
+
 ```css
 --typography-heading-xl-family: var(--typography-inter);
 --typography-heading-xl-size: 2.5rem;
@@ -664,31 +680,31 @@ interface AIGenerationService {
   generate(
     request: GenerationRequest,
     signal: AbortSignal,
-    reporter: ProgressReporter
+    reporter: ProgressReporter,
   ): Promise<GenerationResult>;
 
   // Multiple components, batch (Batch API, 50% cost savings)
   generateBatch(
     requests: GenerationRequest[],
     signal: AbortSignal,
-    reporter: ProgressReporter
+    reporter: ProgressReporter,
   ): Promise<GenerationResult[]>;
 }
 
 interface GenerationRequest {
   component: ParsedComponent;
   resolvedTokens: ResolvedTokens;
-  themeBlock: string;              // generated @theme CSS for prompt
+  themeBlock: string; // generated @theme CSS for prompt
   promptTemplate: PromptTemplate;
   targetConfig: TargetConfig;
   dependencies: DependencyInterface[];
-  cacheKey: string;                // engine-computed, service receives
+  cacheKey: string; // engine-computed, service receives
 }
 
 interface GenerationResult {
   component: string;
   status: "succeeded" | "failed";
-  code?: string;                   // generated TSX (single file)
+  code?: string; // generated TSX (single file)
   error?: StitchError;
   retries: number;
   usage: TokenUsage;
@@ -696,7 +712,7 @@ interface GenerationResult {
 
 interface DependencyInterface {
   componentName: string;
-  propsInterface: string;          // TypeScript interface as string
+  propsInterface: string; // TypeScript interface as string
   exportedNames: string[];
 }
 
@@ -783,11 +799,11 @@ After 3 failures: mark as FAILED, do NOT block build, report at end.
 
 Using Sonnet with prompt caching (~1.5K input, ~3.5K output per component):
 
-| Scenario | Cost |
-|----------|------|
-| 1 component, real-time | ~$0.06 |
-| 50 components, batch + caching | ~$1.35 |
-| 5 changed components, batch | ~$0.14 |
+| Scenario                        | Cost   |
+| ------------------------------- | ------ |
+| 1 component, real-time          | ~$0.06 |
+| 50 components, batch + caching  | ~$1.35 |
+| 5 changed components, batch     | ~$0.14 |
 | 200 components, batch + caching | ~$5.40 |
 
 ### 6.7 Rate Limiting
@@ -877,14 +893,14 @@ export type { ButtonProps };
 
 ### 7.3 Props Mapping
 
-| Spec concept | TypeScript |
-|---|---|
-| `variants.*` | CVA `VariantProps<typeof xVariants>` |
-| `sizes.*` | CVA `size` variant |
-| `slots.children` | `React.ReactNode` (from ComponentProps) |
-| `slots.icon` | `icon?: React.ReactNode` |
-| behavior-driven (loading) | `loading?: boolean` |
-| HTML element props | `React.ComponentProps<"element">` intersection |
+| Spec concept              | TypeScript                                     |
+| ------------------------- | ---------------------------------------------- |
+| `variants.*`              | CVA `VariantProps<typeof xVariants>`           |
+| `sizes.*`                 | CVA `size` variant                             |
+| `slots.children`          | `React.ReactNode` (from ComponentProps)        |
+| `slots.icon`              | `icon?: React.ReactNode`                       |
+| behavior-driven (loading) | `loading?: boolean`                            |
+| HTML element props        | `React.ComponentProps<"element">` intersection |
 
 Rules: `className` always accepted (merged via `cn()`). `ref` flows through props (React 19). Event handlers from `ComponentProps`. No `asChild` by default.
 
@@ -919,13 +935,11 @@ Post-MVP: split into `combobox-context.tsx` + `combobox.tsx` when multi-file out
 ### 7.5 Validation
 
 Generated output must pass:
+
 1. **Parse** — TSX parses via `ts.createSourceFile` (no syntax errors)
 2. **Typecheck** — `tsc --noEmit` strict mode (no type errors)
 
-Post-MVP gates (deferred):
-3. Exports verification (component + variants + props type exported)
-4. Props contract (every spec variant/size exists as CVA variant)
-5. Biome format produces no diff (auto-fixable — not a retry trigger)
+Post-MVP gates (deferred): 3. Exports verification (component + variants + props type exported) 4. Props contract (every spec variant/size exists as CVA variant) 5. Biome format produces no diff (auto-fixable — not a retry trigger)
 
 ### 7.6 Token-to-Style Mapping
 
@@ -973,12 +987,14 @@ stitch validate [--json]
 **Diff is the default.** Only changed specs get sent to AI. `--force` for full rebuild.
 
 **Adaptive output:**
+
 - Interactive TTY: in-place updates, spinners, colors, keyboard shortcuts (`q` quit, `v` verbose)
 - CI (`CI` env): append-only, timestamps, no ANSI
 - Piped: minimal, no colors
 - `--json`: NDJSON streaming events
 
 **Scale-adaptive:**
+
 - ≤20 components: full per-component list with status icons
 - \>20 components: compact summary (counts + progress bar + active items)
 - `--verbose` forces full list
@@ -1000,13 +1016,13 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 
 ### 8.5 Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| 0 | Success |
-| 1 | Compile failure (any component) |
-| 2 | Spec error |
-| 3 | Config error |
-| 130 | Interrupted (Ctrl+C) |
+| Code | Meaning                         |
+| ---- | ------------------------------- |
+| 0    | Success                         |
+| 1    | Compile failure (any component) |
+| 2    | Spec error                      |
+| 3    | Config error                    |
+| 130  | Interrupted (Ctrl+C)            |
 
 ---
 
@@ -1057,6 +1073,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 ## 10. Definition of Done (MVP)
 
 ### Core
+
 - [ ] Token parser resolves references, detects cycles, outputs CSS + Tailwind
 - [ ] Spec parser validates against JSON Schema with clear errors
 - [ ] Engine orchestrates: parse → resolve → sort → cache check → generate → validate → write
@@ -1065,6 +1082,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 - [ ] File locking on state.json for concurrent access
 
 ### AI
+
 - [ ] Real-time generation via Messages API with streaming
 - [ ] Batch generation via Batch API with polling
 - [ ] Prompt caching (shared prefix across components)
@@ -1073,6 +1091,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 - [ ] Biome format → content hash → write only if different
 
 ### React Target
+
 - [ ] Leaf components: Button-style with CVA + TypeScript + cn()
 - [ ] Compound components: Combobox-style single-file with context + sub-components
 - [ ] Tokens map correctly: YAML → CSS vars → @theme → Tailwind classes → generated code
@@ -1080,6 +1099,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 - [ ] Generated components actually render (manual verification for MVP)
 
 ### CLI
+
 - [ ] `stitch compile` with batch mode, progress, error reporting
 - [ ] `stitch compile --component X` with streaming mode
 - [ ] `stitch compile --dry-run` shows what would change
@@ -1090,6 +1110,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 - [ ] Exit codes: 0/1/2/3/130
 
 ### Quality
+
 - [ ] 3 reference specs (Button, Card, Combobox) generate working React code
 - [ ] Token pipeline is fully deterministic (same input → same output)
 - [ ] All shared types in single `types.ts`
@@ -1142,13 +1163,13 @@ tailwind-merge
 
 ## Prior Art & Lessons
 
-| Source | Lesson Applied |
-|--------|---------------|
-| Style Dictionary | Reference resolution algorithm, transform composability |
-| Specify (dead) | Token-only value prop isn't enough |
+| Source                   | Lesson Applied                                                        |
+| ------------------------ | --------------------------------------------------------------------- |
+| Style Dictionary         | Reference resolution algorithm, transform composability               |
+| Specify (dead)           | Token-only value prop isn't enough                                    |
 | Mitosis (barely adopted) | Universal component IR is a trap — generate framework-native directly |
-| shadcn/ui | Ownership > dependency, registry schema as contract |
-| Rome (dead) | Don't rewrite in systems language before PMF |
-| Modulz → Radix | Devs want composable primitives, not visual builders |
-| Yarn 2 | "Plugins can only be designed once you have perfect knowledge" |
-| Tailwind v4 | @theme CSS-first, Rust for hot paths only |
+| shadcn/ui                | Ownership > dependency, registry schema as contract                   |
+| Rome (dead)              | Don't rewrite in systems language before PMF                          |
+| Modulz → Radix           | Devs want composable primitives, not visual builders                  |
+| Yarn 2                   | "Plugins can only be designed once you have perfect knowledge"        |
+| Tailwind v4              | @theme CSS-first, Rust for hot paths only                             |

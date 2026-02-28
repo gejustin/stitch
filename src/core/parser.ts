@@ -13,15 +13,15 @@ const tokenSchema = require("../../schemas/token.schema.json");
 // ─── Error Helpers ─────────────────────────────────────────────
 
 interface StitchParseError extends Error {
-	code: string;
-	sourcePath: string;
+  code: string;
+  sourcePath: string;
 }
 
 function parseError(message: string, sourcePath: string): StitchParseError {
-	const err = new Error(message) as StitchParseError;
-	err.code = "S001";
-	err.sourcePath = sourcePath;
-	return err;
+  const err = new Error(message) as StitchParseError;
+  err.code = "S001";
+  err.sourcePath = sourcePath;
+  return err;
 }
 
 // ─── Schema Validators ────────────────────────────────────────
@@ -32,108 +32,122 @@ const validateToken = ajv.compile(tokenSchema);
 
 // ─── Helpers ───────────────────────────────────────────────────
 
-async function readYamlFiles(dir: string): Promise<{ path: string; content: string }[]> {
-	let entries: string[];
-	try {
-		entries = await readdir(dir);
-	} catch {
-		return [];
-	}
+async function readYamlFiles(
+  dir: string,
+): Promise<{ path: string; content: string }[]> {
+  let entries: string[];
+  try {
+    entries = await readdir(dir);
+  } catch {
+    return [];
+  }
 
-	const yamlFiles = entries.filter((f) => f.endsWith(".yaml")).sort();
-	const results: { path: string; content: string }[] = [];
+  const yamlFiles = entries.filter((f) => f.endsWith(".yaml")).sort();
+  const results: { path: string; content: string }[] = [];
 
-	for (const file of yamlFiles) {
-		const filePath = resolve(dir, file);
-		const content = await readFile(filePath, "utf-8");
-		results.push({ path: filePath, content });
-	}
+  for (const file of yamlFiles) {
+    const filePath = resolve(dir, file);
+    const content = await readFile(filePath, "utf-8");
+    results.push({ path: filePath, content });
+  }
 
-	return results;
+  return results;
 }
 
 function parseYamlSafe(content: string, filePath: string): unknown {
-	try {
-		return parseYaml(content);
-	} catch {
-		throw parseError(`Invalid YAML in ${filePath}`, filePath);
-	}
+  try {
+    return parseYaml(content);
+  } catch {
+    throw parseError(`Invalid YAML in ${filePath}`, filePath);
+  }
 }
 
 // ─── Token Parsing ─────────────────────────────────────────────
 
 export async function parseTokenFiles(dir: string): Promise<TokenFile[]> {
-	const files = await readYamlFiles(dir);
-	const tokens: TokenFile[] = [];
+  const files = await readYamlFiles(dir);
+  const tokens: TokenFile[] = [];
 
-	for (const { path: filePath, content } of files) {
-		const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
+  for (const { path: filePath, content } of files) {
+    const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
 
-		if (!validateToken(data)) {
-			const msg = validateToken.errors?.map((e) => `${e.instancePath} ${e.message}`).join("; ");
-			throw parseError(`Token schema violation in ${filePath}: ${msg}`, filePath);
-		}
+    if (!validateToken(data)) {
+      const msg = validateToken.errors
+        ?.map((e) => `${e.instancePath} ${e.message}`)
+        .join("; ");
+      throw parseError(
+        `Token schema violation in ${filePath}: ${msg}`,
+        filePath,
+      );
+    }
 
-		const topKeys = Object.keys(data);
-		const category = topKeys[0];
-		const categoryData = data[category] as Record<string, unknown>;
+    const topKeys = Object.keys(data);
+    const category = topKeys[0];
+    const categoryData = data[category] as Record<string, unknown>;
 
-		tokens.push({
-			category,
-			primitive: (categoryData.primitive ?? {}) as TokenFile["primitive"],
-			semantic: (categoryData.semantic ?? {}) as TokenFile["semantic"],
-			sourcePath: filePath,
-		});
-	}
+    tokens.push({
+      category,
+      primitive: (categoryData.primitive ?? {}) as TokenFile["primitive"],
+      semantic: (categoryData.semantic ?? {}) as TokenFile["semantic"],
+      sourcePath: filePath,
+    });
+  }
 
-	return tokens;
+  return tokens;
 }
 
 // ─── Component Parsing ─────────────────────────────────────────
 
-export async function parseComponentSpecs(dir: string): Promise<ParsedComponent[]> {
-	const files = await readYamlFiles(dir);
-	const components: ParsedComponent[] = [];
+export async function parseComponentSpecs(
+  dir: string,
+): Promise<ParsedComponent[]> {
+  const files = await readYamlFiles(dir);
+  const components: ParsedComponent[] = [];
 
-	for (const { path: filePath, content } of files) {
-		const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
+  for (const { path: filePath, content } of files) {
+    const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
 
-		if (!validateComponent(data)) {
-			const msg = validateComponent.errors?.map((e) => `${e.instancePath} ${e.message}`).join("; ");
-			throw parseError(`Component schema violation in ${filePath}: ${msg}`, filePath);
-		}
+    if (!validateComponent(data)) {
+      const msg = validateComponent.errors
+        ?.map((e) => `${e.instancePath} ${e.message}`)
+        .join("; ");
+      throw parseError(
+        `Component schema violation in ${filePath}: ${msg}`,
+        filePath,
+      );
+    }
 
-		const specHash = createHash("sha256").update(content).digest("hex");
+    const specHash = createHash("sha256").update(content).digest("hex");
 
-		const comp = data as Record<string, unknown>;
-		components.push({
-			name: comp.name as string,
-			description: comp.description as string,
-			tokens: (comp.tokens ?? { uses: [] }) as ParsedComponent["tokens"],
-			variants: comp.variants as ParsedComponent["variants"],
-			sizes: comp.sizes as ParsedComponent["sizes"],
-			behavior: comp.behavior as ParsedComponent["behavior"],
-			slots: comp.slots as ParsedComponent["slots"],
-			composition: comp.composition as ParsedComponent["composition"],
-			accessibility: comp.accessibility as ParsedComponent["accessibility"],
-			specHash,
-			sourcePath: filePath,
-		});
-	}
+    const comp = data as Record<string, unknown>;
+    components.push({
+      name: comp.name as string,
+      description: comp.description as string,
+      tokens: (comp.tokens ?? { uses: [] }) as ParsedComponent["tokens"],
+      variants: comp.variants as ParsedComponent["variants"],
+      sizes: comp.sizes as ParsedComponent["sizes"],
+      behavior: comp.behavior as ParsedComponent["behavior"],
+      slots: comp.slots as ParsedComponent["slots"],
+      composition: comp.composition as ParsedComponent["composition"],
+      accessibility: comp.accessibility as ParsedComponent["accessibility"],
+      specHash,
+      sourcePath: filePath,
+    });
+  }
 
-	return components;
+  return components;
 }
 
 // ─── Convenience ───────────────────────────────────────────────
 
 export async function parseSpecs(config: StitchConfig): Promise<{
-	tokens: TokenFile[];
-	components: ParsedComponent[];
+  tokens: TokenFile[];
+  components: ParsedComponent[];
 }> {
-	const [tokens, components] = await Promise.all([
-		parseTokenFiles(config.tokens),
-		parseComponentSpecs(config.components),
-	]);
+  const [tokens, components] = await Promise.all([
+    parseTokenFiles(config.tokens),
+    parseComponentSpecs(config.components),
+  ]);
 
-	return { tokens, components };
+  return { tokens, components };
 }

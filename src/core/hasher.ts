@@ -8,13 +8,13 @@ import { readFile } from "node:fs/promises";
 
 /** SHA-256 of concatenated inputs. Returns 64-char hex string. */
 export function hash(...inputs: string[]): string {
-	return createHash("sha256").update(inputs.join("")).digest("hex");
+  return createHash("sha256").update(inputs.join("")).digest("hex");
 }
 
 /** SHA-256 of file content. Returns 64-char hex string. */
 export async function hashFile(path: string): Promise<string> {
-	const content = await readFile(path, "utf-8");
-	return hash(content);
+  const content = await readFile(path, "utf-8");
+  return hash(content);
 }
 
 /**
@@ -22,29 +22,29 @@ export async function hashFile(path: string): Promise<string> {
  * Recursively sorts object keys before serializing.
  */
 export function hashObject(obj: unknown): string {
-	return hash(stableStringify(obj));
+  return hash(stableStringify(obj));
 }
 
 /** Deterministic JSON serialization with sorted keys at every level. */
 function stableStringify(value: unknown): string {
-	if (value === null || value === undefined) {
-		return JSON.stringify(value);
-	}
+  if (value === null || value === undefined) {
+    return JSON.stringify(value);
+  }
 
-	if (Array.isArray(value)) {
-		const items = value.map((item) => stableStringify(item));
-		return `[${items.join(",")}]`;
-	}
+  if (Array.isArray(value)) {
+    const items = value.map((item) => stableStringify(item));
+    return `[${items.join(",")}]`;
+  }
 
-	if (typeof value === "object") {
-		const sorted = Object.keys(value as Record<string, unknown>)
-			.sort()
-			.map((key) => {
-				const v = (value as Record<string, unknown>)[key];
-				return `${JSON.stringify(key)}:${stableStringify(v)}`;
-			});
-		return `{${sorted.join(",")}}`;
-	}
+  if (typeof value === "object") {
+    const sorted = Object.keys(value as Record<string, unknown>)
+      .sort()
+      .map((key) => {
+        const v = (value as Record<string, unknown>)[key];
+        return `${JSON.stringify(key)}:${stableStringify(v)}`;
+      });
+    return `{${sorted.join(",")}}`;
+  }
 
-	return JSON.stringify(value);
+  return JSON.stringify(value);
 }

@@ -31,100 +31,100 @@ targets:
 let tmpDir: string;
 
 beforeEach(() => {
-	tmpDir = join(
-		import.meta.dir,
-		".tmp",
-		`config-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-	);
-	mkdirSync(tmpDir, { recursive: true });
+  tmpDir = join(
+    import.meta.dir,
+    ".tmp",
+    `config-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
+  mkdirSync(tmpDir, { recursive: true });
 });
 
 afterEach(() => {
-	rmSync(tmpDir, { recursive: true, force: true });
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 function writeConfig(content: string, dir?: string): void {
-	writeFileSync(join(dir ?? tmpDir, "stitch.config.yaml"), content);
+  writeFileSync(join(dir ?? tmpDir, "stitch.config.yaml"), content);
 }
 
 describe("loadConfig", () => {
-	test("loads valid config with all fields", async () => {
-		writeConfig(VALID_CONFIG);
-		const config = await loadConfig(tmpDir);
+  test("loads valid config with all fields", async () => {
+    writeConfig(VALID_CONFIG);
+    const config = await loadConfig(tmpDir);
 
-		expect(config.name).toBe("acme-design-system");
-		expect(config.version).toBe("0.1.0");
-		expect(config.description).toContain("Professional");
-		expect(config.targets.react).toBeDefined();
-		expect(config.targets.react.options?.styling).toBe("cva+tailwind");
-		expect(config.targets.react.options?.typescript).toBe("strict");
-	});
+    expect(config.name).toBe("acme-design-system");
+    expect(config.version).toBe("0.1.0");
+    expect(config.description).toContain("Professional");
+    expect(config.targets.react).toBeDefined();
+    expect(config.targets.react.options?.styling).toBe("cva+tailwind");
+    expect(config.targets.react.options?.typescript).toBe("strict");
+  });
 
-	test("resolves all paths to absolute", async () => {
-		writeConfig(VALID_CONFIG);
-		const config = await loadConfig(tmpDir);
-		const abs = resolve(tmpDir);
+  test("resolves all paths to absolute", async () => {
+    writeConfig(VALID_CONFIG);
+    const config = await loadConfig(tmpDir);
+    const abs = resolve(tmpDir);
 
-		expect(config.tokens).toBe(join(abs, "specs/tokens/"));
-		expect(config.components).toBe(join(abs, "specs/components/"));
-		expect(config.targets.react.output).toBe(join(abs, "dist/react/"));
-	});
+    expect(config.tokens).toBe(join(abs, "specs/tokens/"));
+    expect(config.components).toBe(join(abs, "specs/components/"));
+    expect(config.targets.react.output).toBe(join(abs, "dist/react/"));
+  });
 
-	test("sets rootDir to absolute path of root", async () => {
-		writeConfig(VALID_CONFIG);
-		const config = await loadConfig(tmpDir);
+  test("sets rootDir to absolute path of root", async () => {
+    writeConfig(VALID_CONFIG);
+    const config = await loadConfig(tmpDir);
 
-		expect(config.rootDir).toBe(resolve(tmpDir));
-	});
+    expect(config.rootDir).toBe(resolve(tmpDir));
+  });
 
-	test("description is optional", async () => {
-		writeConfig(MINIMAL_CONFIG);
-		const config = await loadConfig(tmpDir);
+  test("description is optional", async () => {
+    writeConfig(MINIMAL_CONFIG);
+    const config = await loadConfig(tmpDir);
 
-		expect(config.name).toBe("minimal");
-		expect(config.description).toBeUndefined();
-	});
+    expect(config.name).toBe("minimal");
+    expect(config.description).toBeUndefined();
+  });
 
-	test("throws S004 when config file missing", async () => {
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false); // should not reach
-		} catch (e) {
-			const err = e as { code: string; suggestion?: string };
-			expect(err.code).toBe("S004");
-			expect(err.suggestion).toContain("Create stitch.config.yaml");
-		}
-	});
+  test("throws S004 when config file missing", async () => {
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false); // should not reach
+    } catch (e) {
+      const err = e as { code: string; suggestion?: string };
+      expect(err.code).toBe("S004");
+      expect(err.suggestion).toContain("Create stitch.config.yaml");
+    }
+  });
 
-	test("throws S004 on invalid YAML syntax", async () => {
-		writeConfig("name: [\ninvalid yaml{{{\n  broken:");
+  test("throws S004 on invalid YAML syntax", async () => {
+    writeConfig("name: [\ninvalid yaml{{{\n  broken:");
 
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string };
-			expect(err.code).toBe("S004");
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string };
+      expect(err.code).toBe("S004");
+    }
+  });
 
-	test("throws S001 when required fields missing", async () => {
-		writeConfig(`
+  test("throws S001 when required fields missing", async () => {
+    writeConfig(`
 name: "test"
 version: "1.0.0"
 `);
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string; message: string };
-			expect(err.code).toBe("S001");
-			expect(err.message).toMatch(/tokens|components|targets/i);
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string; message: string };
+      expect(err.code).toBe("S001");
+      expect(err.message).toMatch(/tokens|components|targets/i);
+    }
+  });
 
-	test("throws S001 on invalid target config", async () => {
-		writeConfig(`
+  test("throws S001 on invalid target config", async () => {
+    writeConfig(`
 name: "test"
 version: "1.0.0"
 tokens: t/
@@ -133,34 +133,34 @@ targets:
   react:
     notAField: true
 `);
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string };
-			expect(err.code).toBe("S001");
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string };
+      expect(err.code).toBe("S001");
+    }
+  });
 
-	test("throws S001 when targets is empty object", async () => {
-		writeConfig(`
+  test("throws S001 when targets is empty object", async () => {
+    writeConfig(`
 name: "test"
 version: "1.0.0"
 tokens: t/
 components: c/
 targets: {}
 `);
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string };
-			expect(err.code).toBe("S001");
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string };
+      expect(err.code).toBe("S001");
+    }
+  });
 
-	test("parses ai config block", async () => {
-		writeConfig(`
+  test("parses ai config block", async () => {
+    writeConfig(`
 name: "test"
 version: "1.0.0"
 tokens: t/
@@ -174,24 +174,24 @@ ai:
   region: us-central1
   project: my-project
 `);
-		const config = await loadConfig(tmpDir);
+    const config = await loadConfig(tmpDir);
 
-		expect(config.ai).toBeDefined();
-		expect(config.ai?.provider).toBe("vertex");
-		expect(config.ai?.model).toBe("claude-sonnet-4-6");
-		expect(config.ai?.region).toBe("us-central1");
-		expect(config.ai?.project).toBe("my-project");
-	});
+    expect(config.ai).toBeDefined();
+    expect(config.ai?.provider).toBe("vertex");
+    expect(config.ai?.model).toBe("claude-sonnet-4-6");
+    expect(config.ai?.region).toBe("us-central1");
+    expect(config.ai?.project).toBe("my-project");
+  });
 
-	test("ai config is optional", async () => {
-		writeConfig(MINIMAL_CONFIG);
-		const config = await loadConfig(tmpDir);
+  test("ai config is optional", async () => {
+    writeConfig(MINIMAL_CONFIG);
+    const config = await loadConfig(tmpDir);
 
-		expect(config.ai).toBeUndefined();
-	});
+    expect(config.ai).toBeUndefined();
+  });
 
-	test("throws S001 on invalid ai provider", async () => {
-		writeConfig(`
+  test("throws S001 on invalid ai provider", async () => {
+    writeConfig(`
 name: "test"
 version: "1.0.0"
 tokens: t/
@@ -203,17 +203,17 @@ ai:
   provider: openai
   model: gpt-4
 `);
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string };
-			expect(err.code).toBe("S001");
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string };
+      expect(err.code).toBe("S001");
+    }
+  });
 
-	test("throws S001 when version format invalid", async () => {
-		writeConfig(`
+  test("throws S001 when version format invalid", async () => {
+    writeConfig(`
 name: "test"
 version: "not-semver"
 tokens: t/
@@ -222,12 +222,12 @@ targets:
   react:
     output: out/
 `);
-		try {
-			await loadConfig(tmpDir);
-			expect(true).toBe(false);
-		} catch (e) {
-			const err = e as { code: string };
-			expect(err.code).toBe("S001");
-		}
-	});
+    try {
+      await loadConfig(tmpDir);
+      expect(true).toBe(false);
+    } catch (e) {
+      const err = e as { code: string };
+      expect(err.code).toBe("S001");
+    }
+  });
 });

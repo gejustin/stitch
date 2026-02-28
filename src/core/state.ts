@@ -5,7 +5,14 @@
  * Exclusive file creation prevents concurrent access.
  */
 
-import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { BuildState, ComponentState } from "../types.js";
@@ -21,147 +28,147 @@ const INITIAL_BACKOFF_MS = 100;
 const DEFAULT_STATE: BuildState = { version: 1, components: {} };
 
 export class StateManager {
-	private readonly statePath: string;
-	private readonly tmpPath: string;
-	private readonly lockPath: string;
+  private readonly statePath: string;
+  private readonly tmpPath: string;
+  private readonly lockPath: string;
 
-	constructor(private readonly stateDir: string) {
-		this.statePath = join(stateDir, STATE_FILE);
-		this.tmpPath = join(stateDir, STATE_TMP);
-		this.lockPath = join(stateDir, LOCK_FILE);
-	}
+  constructor(private readonly stateDir: string) {
+    this.statePath = join(stateDir, STATE_FILE);
+    this.tmpPath = join(stateDir, STATE_TMP);
+    this.lockPath = join(stateDir, LOCK_FILE);
+  }
 
-	async load(): Promise<BuildState> {
-		if (!existsSync(this.statePath)) {
-			return structuredClone(DEFAULT_STATE);
-		}
+  async load(): Promise<BuildState> {
+    if (!existsSync(this.statePath)) {
+      return structuredClone(DEFAULT_STATE);
+    }
 
-		const raw = await readFile(this.statePath, "utf-8");
-		try {
-			return JSON.parse(raw) as BuildState;
-		} catch {
-			throw stateCorrupted(this.statePath, "invalid JSON");
-		}
-	}
+    const raw = await readFile(this.statePath, "utf-8");
+    try {
+      return JSON.parse(raw) as BuildState;
+    } catch {
+      throw stateCorrupted(this.statePath, "invalid JSON");
+    }
+  }
 
-	async save(state: BuildState): Promise<void> {
-		mkdirSync(this.stateDir, { recursive: true });
-		const data = JSON.stringify(state, null, "\t");
-		await writeFile(this.tmpPath, data, "utf-8");
-		renameSync(this.tmpPath, this.statePath);
-	}
+  async save(state: BuildState): Promise<void> {
+    mkdirSync(this.stateDir, { recursive: true });
+    const data = JSON.stringify(state, null, "\t");
+    await writeFile(this.tmpPath, data, "utf-8");
+    renameSync(this.tmpPath, this.statePath);
+  }
 
-	async withLock<T>(fn: (state: BuildState) => Promise<T>): Promise<T> {
-		await this.acquireLock();
-		try {
-			const state = await this.load();
-			const result = await fn(state);
-			await this.save(state);
-			return result;
-		} finally {
-			this.releaseLock();
-		}
-	}
+  async withLock<T>(fn: (state: BuildState) => Promise<T>): Promise<T> {
+    await this.acquireLock();
+    try {
+      const state = await this.load();
+      const result = await fn(state);
+      await this.save(state);
+      return result;
+    } finally {
+      this.releaseLock();
+    }
+  }
 
-	async lockComponent(name: string, target?: string): Promise<void> {
-		await this.withLock(async (state) => {
-			const comp = state.components[name];
-			if (!comp) return;
+  async lockComponent(name: string, target?: string): Promise<void> {
+    await this.withLock(async (state) => {
+      const comp = state.components[name];
+      if (!comp) return;
 
-			const now = new Date().toISOString();
-			const targets = target ? [target] : Object.keys(comp.targets);
+      const now = new Date().toISOString();
+      const targets = target ? [target] : Object.keys(comp.targets);
 
-			for (const t of targets) {
-				const ts = comp.targets[t];
-				if (ts) {
-					ts.locked = true;
-					ts.lockedAt = now;
-				}
-			}
-		});
-	}
+      for (const t of targets) {
+        const ts = comp.targets[t];
+        if (ts) {
+          ts.locked = true;
+          ts.lockedAt = now;
+        }
+      }
+    });
+  }
 
-	async unlockComponent(name: string, target?: string): Promise<void> {
-		await this.withLock(async (state) => {
-			const comp = state.components[name];
-			if (!comp) return;
+  async unlockComponent(name: string, target?: string): Promise<void> {
+    await this.withLock(async (state) => {
+      const comp = state.components[name];
+      if (!comp) return;
 
-			const targets = target ? [target] : Object.keys(comp.targets);
+      const targets = target ? [target] : Object.keys(comp.targets);
 
-			for (const t of targets) {
-				const ts = comp.targets[t];
-				if (ts) {
-					ts.locked = false;
-					ts.lockedAt = undefined;
-					ts.lockedBy = undefined;
-				}
-			}
-		});
-	}
+      for (const t of targets) {
+        const ts = comp.targets[t];
+        if (ts) {
+          ts.locked = false;
+          ts.lockedAt = undefined;
+          ts.lockedBy = undefined;
+        }
+      }
+    });
+  }
 
-	async isLocked(name: string, target: string): Promise<boolean> {
-		const state = await this.load();
-		const ts = state.components[name]?.targets[target];
-		return ts?.locked ?? false;
-	}
+  async isLocked(name: string, target: string): Promise<boolean> {
+    const state = await this.load();
+    const ts = state.components[name]?.targets[target];
+    return ts?.locked ?? false;
+  }
 
-	async getComponentState(name: string): Promise<ComponentState | undefined> {
-		const state = await this.load();
-		return state.components[name];
-	}
+  async getComponentState(name: string): Promise<ComponentState | undefined> {
+    const state = await this.load();
+    return state.components[name];
+  }
 
-	// ─── Private ──────────────────────────────────────────────
+  // ─── Private ──────────────────────────────────────────────
 
-	private async acquireLock(): Promise<void> {
-		mkdirSync(this.stateDir, { recursive: true });
+  private async acquireLock(): Promise<void> {
+    mkdirSync(this.stateDir, { recursive: true });
 
-		const deadline = Date.now() + MAX_LOCK_WAIT_MS;
-		let backoff = INITIAL_BACKOFF_MS;
+    const deadline = Date.now() + MAX_LOCK_WAIT_MS;
+    let backoff = INITIAL_BACKOFF_MS;
 
-		while (Date.now() < deadline) {
-			try {
-				writeFileSync(this.lockPath, String(process.pid), { flag: "wx" });
-				return; // acquired
-			} catch {
-				// lock exists — check staleness
-				if (this.isStaleLock()) {
-					try {
-						unlinkSync(this.lockPath);
-					} catch {
-						// race: another process already removed it
-					}
-					continue; // retry immediately after removing stale lock
-				}
+    while (Date.now() < deadline) {
+      try {
+        writeFileSync(this.lockPath, String(process.pid), { flag: "wx" });
+        return; // acquired
+      } catch {
+        // lock exists — check staleness
+        if (this.isStaleLock()) {
+          try {
+            unlinkSync(this.lockPath);
+          } catch {
+            // race: another process already removed it
+          }
+          continue; // retry immediately after removing stale lock
+        }
 
-				// fresh lock — backoff
-				const remaining = deadline - Date.now();
-				if (remaining <= 0) break;
-				await sleep(Math.min(backoff, remaining));
-				backoff *= 2;
-			}
-		}
+        // fresh lock — backoff
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) break;
+        await sleep(Math.min(backoff, remaining));
+        backoff *= 2;
+      }
+    }
 
-		throw stateLockConflict(this.lockPath);
-	}
+    throw stateLockConflict(this.lockPath);
+  }
 
-	private releaseLock(): void {
-		try {
-			unlinkSync(this.lockPath);
-		} catch {
-			// already removed — fine
-		}
-	}
+  private releaseLock(): void {
+    try {
+      unlinkSync(this.lockPath);
+    } catch {
+      // already removed — fine
+    }
+  }
 
-	private isStaleLock(): boolean {
-		try {
-			const stat = statSync(this.lockPath);
-			return Date.now() - stat.mtimeMs > STALE_LOCK_MS;
-		} catch {
-			return false;
-		}
-	}
+  private isStaleLock(): boolean {
+    try {
+      const stat = statSync(this.lockPath);
+      return Date.now() - stat.mtimeMs > STALE_LOCK_MS;
+    } catch {
+      return false;
+    }
+  }
 }
 
 function sleep(ms: number): Promise<void> {
-	return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

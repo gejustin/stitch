@@ -20,6 +20,7 @@ You are generating React components for a design system. Follow these rules exac
 ## No Additional Dependencies
 
 Generated code may only import from:
+
 - `react`
 - `class-variance-authority`
 - `../../lib/utils` (cn utility)
@@ -35,8 +36,12 @@ import { cn } from "../../lib/utils";
 
 const componentVariants = cva("base-classes", {
   variants: {
-    variant: { /* ... */ },
-    size: { /* ... */ },
+    variant: {
+      /* ... */
+    },
+    size: {
+      /* ... */
+    },
   },
   defaultVariants: { variant: "default", size: "md" },
 });
@@ -48,7 +53,10 @@ type ComponentProps = React.ComponentProps<"element"> &
 
 function Component({ className, variant, size, ...props }: ComponentProps) {
   return (
-    <element className={cn(componentVariants({ variant, size }), className)} {...props} />
+    <element
+      className={cn(componentVariants({ variant, size }), className)}
+      {...props}
+    />
   );
 }
 
@@ -107,6 +115,7 @@ The following @theme block defines available Tailwind classes:
 Use these tokens via Tailwind utilities: `bg-primary`, `text-destructive`, `p-md`, `shadow-card`, `rounded-card`, etc.
 
 For motion tokens, use CSS custom properties directly:
+
 ```tsx
 style={{ transitionDuration: 'var(--motion-hover)' }}
 // or Tailwind arbitrary values:
@@ -116,6 +125,7 @@ className="duration-[var(--motion-hover)]"
 ## Quality Checklist
 
 Before returning code, verify:
+
 - [ ] All spec variants exist as CVA variants
 - [ ] All spec sizes exist as CVA size variants
 - [ ] All behavior items are implemented

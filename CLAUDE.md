@@ -1,9 +1,11 @@
 # Stitch — AI Agent Instructions
 
 ## What Is This
+
 Design engine. YAML specs → React components via AI generation + deterministic token compilation.
 
 ## Architecture
+
 ```
 src/
 ├── cli/           # Command parsing + terminal output. NO business logic.
@@ -14,6 +16,7 @@ src/
 ```
 
 ## Module Boundaries (ENFORCED)
+
 - `types.ts` is the contract. All modules import from it. It imports from nothing.
 - `cli/` calls engine, formats output. If you're writing compilation logic here, wrong module.
 - `ai/` knows nothing about CLI. CLI knows nothing about AI. Engine connects them.
@@ -21,6 +24,7 @@ src/
 - Errors are domain-specific: factory functions in `core/errors.ts`, not generic throws.
 
 ## Conventions
+
 - **Runtime**: Bun
 - **Types**: TypeScript strict. No `any`. Discriminated unions for state machines.
 - **Formatting**: Biome (tab indent, 100 line width). Run `bun run lint:fix` before commit.
@@ -31,6 +35,7 @@ src/
 - **Imports**: Use relative imports within modules, `@/*` paths for cross-module.
 
 ## TDD Protocol
+
 1. Write a failing test (red)
 2. Write minimum code to pass (green)
 3. Refactor if needed
@@ -38,6 +43,7 @@ src/
 5. Commit
 
 ## Domain Language
+
 - **Spec**: A YAML file describing a token set or component
 - **Resolve**: Replace token references with concrete values
 - **Generate**: AI creates code from a spec (non-deterministic)
@@ -46,6 +52,7 @@ src/
 - **Cache hit**: Input hash matches stored output — skip generation
 
 ## What NOT To Do
+
 - Don't add plugin abstractions. React, Storybook, Docs are hardcoded. Extract after 3+ targets.
 - Don't add token modes/themes. Post-MVP.
 - Don't split compound components into multiple files. Single file for MVP.
