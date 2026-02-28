@@ -1,81 +1,57 @@
 name: Tabs
+description: >
+  Navigation between related content panels. Two visual styles: underline
+  (minimal with plasma indicator line) and pill/segmented (contained with
+  elevated active state). Controlled or uncontrolled.
 
-description: |
-  Tabbed navigation panels. A plasma-underlined row of
-  triggers, each revealing its own content panel. Active
-  tab glows against the void — underline or pill,
-  crisp type transitions on hover.
+category: Navigation
 
 tokens:
   uses:
     - colors.primary
     - colors.foreground
+    - colors.heading
     - colors.muted-foreground
+    - colors.surface
     - colors.surface-elevated
+    - colors.border
     - colors.border-subtle
-    - spacing.sm
-    - spacing.md
-    - spacing.lg
-    - typography.label
-    - typography.body
     - borders.radius
-    - borders.width
-    - motion.hover
-    - motion.easing
+    - borders.radius-pill
+    - shadows.element
+    - motion.toggle
 
 variants:
-  default: |
-    Underline indicator. Active tab: primary color text +
-    2px bottom border. Tab list has border-bottom border-subtle.
-    Clean, minimal.
-  pills: |
-    Filled active tab. Active: surface-elevated background,
-    foreground text, radius. No underline. Sits within
-    a subtle container row.
+  underline: "Bottom border line on tab list. Active tab has 2px plasma bottom border. Text goes from muted to heading color."
+  pill: "Dark pill container background. Active tab gets elevated surface background with subtle shadow. Rounded segments."
 
 sizes:
-  sm: Compact padding. Tighter spacing for dense layouts.
-  md: Default padding. Standard tab sizing.
+  sm: "Tab text 13px, padding 6px 12px."
+  md: "Tab text 14px, padding 8px 16px."
+
+behavior:
+  - "TabList: flex container with gap-0 for pill, gap-4 for underline"
+  - "Underline: TabList has 1px bottom border. Active indicator is 2px absolute bottom in plasma color."
+  - "Pill: TabList has surface background, padding 4px, border-radius-pill"
+  - "Pill active: elevated background, element shadow, radius-pill"
+  - "Tab text: DM Sans weight 500. Inactive is muted-foreground, active is heading color."
+  - "Transition on color, background, border: 200ms ease-out (motion.toggle)"
+  - "TabPanel renders below TabList with padding-top 16px"
+  - "Supports value/onValueChange (controlled) or defaultValue (uncontrolled)"
 
 composition:
-  structure: |
-    Root wraps tab list + panels.
-    TabList: horizontal row, border-bottom (default variant).
-    Tab: individual trigger button within list.
-    TabPanel: content area below tab list, shown when
-    corresponding tab is active.
-
+  structure: "Tabs > TabList > Tab* + TabPanel*"
   components:
-    uses: []
-
+    uses:
+      - TabList
+      - Tab
+      - TabPanel
   state:
     activeTab:
       type: string
-      initial: first tab value
-      description: ID of currently active tab
-
-behavior:
-  - Click tab activates it and shows corresponding panel
-  - Only one tab active at a time
-  - Active tab indicator transitions with motion.hover timing
-  - Inactive tab text is muted-foreground, hover shows foreground
-  - Panel content swaps immediately (no cross-fade)
-  - prefers-reduced-motion disables color transitions
-
-slots:
-  children:
-    required: true
-    description: Tab and TabPanel elements as children.
+      initial: ""
+      description: "Currently active tab value"
 
 accessibility:
-  touch-target: "44x44"
-  contrast: "4.5:1"
-  keyboard: |
-    Arrow Left/Right moves between tabs in tab list.
-    Tab key moves focus from tab list into active panel.
-    Home/End moves to first/last tab.
-  aria: |
-    TabList has role="tablist".
-    Each Tab has role="tab", aria-selected, aria-controls.
-    Each TabPanel has role="tabpanel", aria-labelledby
-    pointing to its corresponding tab.
+  keyboard: "Arrow keys navigate between tabs. Home/End jump to first/last. Enter/Space activate."
+  aria: "TabList has role=tablist. Tab has role=tab with aria-selected. TabPanel has role=tabpanel with aria-labelledby."

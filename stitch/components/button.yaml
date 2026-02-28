@@ -1,73 +1,60 @@
 name: Button
+description: >
+  Primary interactive element for actions and commands. Supports multiple visual variants
+  for action hierarchy, four sizes, icon slots, loading state, and icon-only mode.
+  Primary variant uses Hydrogen's signature glow-on-hover effect.
 
-description: |
-  Hydrogen's primary action trigger. Primary buttons glow on hover —
-  the accent has physical presence, like plasma. Secondary is quiet,
-  ghost is invisible until needed, danger is translucent red.
+category: Actions
 
 tokens:
   uses:
     - colors.primary
     - colors.primary-hover
     - colors.destructive
-    - colors.surface
-    - colors.surface-elevated
-    - colors.surface-hover
+    - colors.success
     - colors.foreground
     - colors.heading
     - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.surface-hover
     - colors.border
     - spacing.sm
     - spacing.md
-    - typography.body
-    - typography.label
     - borders.radius
     - shadows.button-glow
     - shadows.focus
     - motion.hover
-    - motion.easing
 
 variants:
-  primary: |
-    Plasma blue fill (#4D9EFF), white text. On hover: lighter blue
-    (#6BB1FF) + glow shadow (0 4px 20px accent-glow) + 1px lift.
-    The glow-on-hover is signature — primary buttons emit light.
-  secondary: |
-    Elevated surface background, primary-text color, 1px border.
-    On hover: background shifts to border color, border to muted.
-  ghost: |
-    Transparent background, accent text color.
-    On hover: accent-muted (12% opacity) background.
-  danger: |
-    Translucent error red — 10% opacity background, error text,
-    1px border at 20% opacity. On hover: 18% opacity background.
+  primary: "Solid plasma blue background, white text. Glow shadow on hover."
+  secondary: "Elevated surface background with border. Border lightens on hover."
+  outline: "Transparent background, plasma blue text, semi-transparent plasma border. Fills with muted plasma on hover."
+  ghost: "Transparent background, no border. Secondary text color. Background fills on hover."
+  danger: "Translucent red background with red border and red text. Background opacity increases on hover."
+  success: "Solid green background, white text."
 
 sizes:
-  sm: Compact. ~32px height.
-  md: Default. ~40px height. Padding 10px 20px.
-  lg: Large CTA. ~48px height.
+  sm: "Compact — padding 6px 14px, font 13px."
+  md: "Default — padding 10px 20px, font 14px."
+  lg: "Prominent — padding 13px 26px, font 15px."
+  xl: "Hero — padding 16px 32px, font 16px."
 
 behavior:
-  - Primary glow shadow appears on hover (0 4px 20px accent-glow)
-  - Primary lifts 1px on hover (translateY -1px)
-  - All transitions 200ms ease
-  - Focus ring uses box-shadow not outline (0 0 0 3px accent-muted)
-  - Disabled reduces opacity, does not change colors
+  - "scale(0.97) transform on active press for physical feedback"
+  - "Loading state replaces content with a 14px spinning border animation, maintains button width"
+  - "Disabled state at 0.4 opacity with pointer-events none"
+  - "Icon-only mode uses equal padding (square button) when no text children"
+  - "Inline-flex display with center alignment and 8px gap between icon and text"
+  - "White-space nowrap to prevent text wrapping"
+  - "Font family DM Sans, weight 500"
 
 slots:
   icon:
+    description: "Icon element rendered before or after text content"
     position: leading
-    description: Optional icon before label. Sized to match text.
-  children:
-    required: true
-    description: Label text.
 
 accessibility:
-  touch-target: "44x44"
-  contrast: "4.5:1"
-  keyboard: |
-    Tab focuses. Enter and Space activate.
-    Focus ring uses accent-muted (3px box-shadow).
-  aria: |
-    Native <button>. Loading → aria-busy.
-    Disabled → aria-disabled (stays focusable).
+  touch-target: "Minimum 36px touch target on smallest size"
+  contrast: "4.5:1 text contrast on all variant backgrounds"
+  keyboard: "Enter and Space trigger click. Focus-visible shows plasma focus ring."
+  aria: "Uses native button element. Disabled via disabled attribute, not aria-disabled. Loading state should add aria-busy."

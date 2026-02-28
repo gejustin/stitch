@@ -1,84 +1,57 @@
 name: Card
+description: >
+  Container for grouped content. Dark surface background with subtle border
+  and generous radius. Supports header, body, and footer sections separated
+  by border lines. Accent variant adds a plasma left border.
 
-description: |
-  Elevated container rising from the void. Deep background with
-  border-subtle edges and generous radius. Interactive variant
-  lifts on hover — shadow blooms, border brightens, the card
-  floats above layered darkness.
+category: Layout
 
 tokens:
   uses:
+    - colors.primary
+    - colors.surface
     - colors.surface-elevated
     - colors.surface-hover
-    - colors.border
-    - colors.border-subtle
     - colors.foreground
     - colors.heading
-    - spacing.md
-    - spacing.lg
+    - colors.muted-foreground
+    - colors.border
+    - colors.border-subtle
     - borders.radius-card
     - borders.width
     - shadows.element
-    - shadows.dropdown
-    - motion.lift
-    - motion.easing
+    - motion.hover
 
 variants:
-  default: |
-    Static container. Deep background (#111118), border-subtle,
-    radius-card, padding lg. No hover or interaction states.
-  interactive: |
-    Hoverable. On hover: translateY(-4px), card shadow blooms,
-    border shifts from border-subtle to border. Cursor pointer.
-    Motion: lift timing (300ms) with easing token.
+  default: "Dark surface (#111118) with 1px border and element shadow."
+  accent: "Same as default plus a 3px left border in plasma blue."
+  elevated: "Slightly lighter surface-elevated background for layered contexts."
 
 sizes: {}
 
 behavior:
-  - No fixed dimensions — content-driven sizing
-  - Deep background (#111118) distinct from page void
-  - Border-subtle default, border on interactive hover
-  - Interactive variant uses transform for lift, not margin
-  - Shadow transitions from element to dropdown on hover
-  - 300ms lift transition with easing token
-
-slots:
-  header:
-    required: false
-    description: |
-      Card header area. Typically heading text + optional action.
-      Separated from children by spacing.md gap.
-  children:
-    required: true
-    description: Primary card content.
-  footer:
-    required: false
-    description: |
-      Card footer area. Typically actions or metadata.
-      Separated from children by spacing.md gap, border-subtle top border.
+  - "Border radius 16px (radius-card token)"
+  - "Padding 0 — inner sections handle their own padding"
+  - "CardHeader: padding 20px 24px, bottom border separator"
+  - "CardBody: padding 20px 24px"
+  - "CardFooter: padding 16px 24px, top border separator, flex with gap-12 justify-end"
+  - "CardTitle: Instrument Serif, 20px, weight 400, heading color"
+  - "CardDescription: DM Sans, 14px, muted-foreground, margin-top 4px"
+  - "Interactive variant: border lightens on hover, cursor pointer"
+  - "Overflow hidden to clip child content to border radius"
 
 composition:
-  structure: |
-    <Card>
-      <Card.Header />   <!-- optional -->
-      {children}
-      <Card.Footer />   <!-- optional -->
-    </Card>
+  structure: "Card > CardHeader? > CardBody > CardFooter?"
   components:
     uses:
       - CardHeader
+      - CardBody
       - CardFooter
+      - CardTitle
+      - CardDescription
   state: {}
 
 accessibility:
-  touch-target: "N/A — container element"
-  contrast: "4.5:1 for text content within card"
-  keyboard: |
-    Default: not focusable.
-    Interactive: focusable via tabindex="0". Enter/Space activates
-    if onClick provided. Focus ring uses accent-muted glow
-    (box-shadow, not outline).
-  aria: |
-    Use <article> or role="region" with aria-label when card
-    represents a distinct content unit. Interactive cards with
-    onClick should have role="button" or wrap in anchor.
+  contrast: "4.5:1 text on dark surface background"
+  keyboard: "When interactive (onClick), focusable with Enter/Space activation"
+  aria: "Uses article element. CardTitle uses heading element. Interactive cards use role=button."

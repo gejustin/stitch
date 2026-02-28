@@ -1,62 +1,55 @@
 name: Input
+description: >
+  Text input field with label, optional hint text, and error state.
+  Void background, subtle border, plasma focus ring. Supports leading/trailing
+  icon slots for search, password toggle, etc.
 
-description: |
-  Hydrogen text input. Deep background with subtle border that
-  ignites to plasma blue on focus — the accent ring glows like
-  clean energy. Error state swaps to destructive red.
+category: Forms
 
 tokens:
   uses:
     - colors.primary
+    - colors.destructive
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
     - colors.surface
     - colors.border
-    - colors.foreground
-    - colors.muted-foreground
-    - colors.destructive
-    - spacing.sm
-    - spacing.md
-    - typography.body
+    - colors.border-subtle
     - borders.radius-input
     - borders.width
     - borders.width-focus
     - shadows.focus
     - motion.hover
-    - motion.easing
 
 variants:
-  default: |
-    Deep background, border color border. Focus: border shifts
-    to primary, focus ring appears (0 0 0 3px accent-muted).
-  error: |
-    Border shifts to destructive. Focus ring uses destructive
-    at 12% opacity instead of accent.
+  default: "Standard input with void background and border."
+  error: "Red border, red focus ring, red error message below."
 
 sizes:
-  sm: Compact. ~32px height. Smaller padding, sm font.
-  md: Default. ~40px height. Padding 10px 14px.
-  lg: Large. ~48px height. Larger padding.
+  sm: "Height 32px, text 13px, padding 6px 10px."
+  md: "Height 40px, text 15px, padding 10px 14px."
+  lg: "Height 48px, text 16px, padding 12px 16px."
 
 behavior:
-  - Focus ring uses box-shadow not outline (shadows.focus)
-  - Transition on border-color and box-shadow (motion.hover)
-  - Placeholder uses muted-foreground
-  - Disabled reduces opacity, no color change
+  - "Label above input: 13px, weight 500, DM Sans, margin-bottom 6px"
+  - "Hint text below input: 12px, muted-foreground color, margin-top 4px"
+  - "Error message replaces hint: 12px, destructive color, margin-top 4px"
+  - "Focus: border transitions to plasma blue with 3px muted plasma ring"
+  - "Disabled: 0.4 opacity, pointer-events none"
+  - "Placeholder text in muted-foreground color"
+  - "Transition on border-color and box-shadow: 200ms ease-out"
+  - "Full width by default (w-full)"
 
 slots:
   leadingIcon:
+    description: "Icon rendered inside the input on the left, 16px, muted-foreground"
     position: leading
-    description: Optional icon inside input, before text.
   trailingIcon:
+    description: "Icon or button rendered inside the input on the right"
     position: trailing
-    description: Optional icon inside input, after text. Clear button, search icon.
 
 accessibility:
-  touch-target: "44x44"
-  contrast: "4.5:1"
-  keyboard: |
-    Tab focuses. Standard text input keyboard behavior.
-    Focus ring uses accent-muted glow (3px box-shadow).
-  aria: |
-    Native <input>. aria-invalid for error state.
-    aria-describedby for helper/error text.
-    Required → aria-required.
+  contrast: "4.5:1 label and input text on void background"
+  keyboard: "Native input keyboard behavior. Focus ring visible on keyboard focus."
+  aria: "Label linked via htmlFor/id. Error state uses aria-invalid and aria-describedby pointing to error message."

@@ -1,62 +1,45 @@
 name: Badge
+description: >
+  Small status indicator or label. Pill-shaped with JetBrains Mono typography at 11px.
+  Uses translucent signal-color backgrounds with matching text. Optional status dot
+  and removable (dismissible) variant.
 
-description: |
-  Hydrogen status tag. Monospace label in a plasma pill — signal
-  colors at 10% opacity, never solid. Each variant glows softly
-  against void. The dot indicator pulses for active states.
+category: Feedback
 
 tokens:
   uses:
     - colors.primary
-    - colors.success
-    - colors.warning
     - colors.destructive
-    - colors.info
-    - colors.surface
+    - colors.warning
+    - colors.success
     - colors.foreground
     - colors.muted-foreground
-    - typography.label
+    - colors.surface-elevated
+    - colors.border
     - borders.radius-pill
-    - spacing.xs
-    - spacing.sm
+    - motion.hover
 
 variants:
-  default: |
-    Accent (primary) — 10% opacity background, 15% opacity border,
-    full plasma blue text.
-  success: |
-    Green signal. 10% opacity green bg, 15% border, full green text.
-  warning: |
-    Amber signal. 10% opacity amber bg, 15% border, full amber text.
-  error: |
-    Red signal. 10% opacity red bg, 15% border, full red text.
-  secondary: |
-    Neutral. Surface background, border-subtle, muted-foreground text.
+  default: "Dark elevated surface background with border and muted text."
+  plasma: "Translucent plasma blue background (~12% opacity), plasma text, subtle plasma border (~15% opacity)."
+  success: "Translucent green background (~10% opacity), green text, subtle green border (~15% opacity)."
+  warning: "Translucent amber background (~10% opacity), amber text, subtle amber border (~15% opacity)."
+  error: "Translucent red background (~10% opacity), red text, subtle red border (~15% opacity)."
 
-sizes:
-  sm: Compact. ~20px height. Padding 2px 8px.
-  md: Default. ~24px height. Padding 4px 10px.
+sizes: {}
 
 behavior:
-  - Signal colors are always translucent — 10% bg, 15% border
-  - Optional 6px dot indicator before label text
-  - Monospace font (JetBrains Mono), uppercase, 0.2em letter-spacing
-  - No hover states — badges are display-only
+  - "Font family JetBrains Mono, 11px, weight 500"
+  - "Pill shape using radius-full (9999px)"
+  - "Inline-flex display with center alignment and 6px gap"
+  - "Padding 3px vertical, 10px horizontal"
+  - "Optional dot prop renders a 6px circle in currentColor before text"
+  - "Optional onRemove prop renders a small X button (14px circle) after text, 0.5 opacity that goes to 1 on hover"
+  - "When removable, reduce right padding to 6px to accommodate the close button"
 
-slots:
-  dot:
-    required: false
-    description: Optional 6px status dot before label.
-  children:
-    required: true
-    description: Label text.
+slots: {}
 
 accessibility:
-  touch-target: "N/A"
-  contrast: "4.5:1"
-  keyboard: |
-    Not interactive. Not focusable.
-  aria: |
-    Inline semantic element. Use appropriate color contrast.
-    Status badges may need aria-label for screen readers
-    when dot color conveys meaning.
+  contrast: "4.5:1 text on translucent backgrounds"
+  keyboard: "Removable badge close button focusable and triggered by Enter/Space"
+  aria: "Removable badge close button has aria-label. Badge itself is presentational unless interactive."

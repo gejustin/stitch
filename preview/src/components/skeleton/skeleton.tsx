@@ -1,1 +1,0 @@
-/Users/gjustin/temp-workspace/stitch/dist/react/components/skeleton/skeleton.tsx

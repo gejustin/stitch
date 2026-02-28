@@ -1,0 +1,50 @@
+name: Alert
+description: >
+  Contextual message for system feedback. Uses translucent signal-color
+  backgrounds with matching borders and icons. Supports title, description,
+  and dismissible close button.
+
+category: Feedback
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.destructive
+    - colors.warning
+    - colors.success
+    - colors.info
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.border
+    - borders.radius
+    - motion.hover
+
+variants:
+  info: "Translucent plasma blue background (~10%), plasma border (~20%), plasma icon and title."
+  success: "Translucent green background (~10%), green border (~20%), green icon and title."
+  warning: "Translucent amber background (~10%), amber border (~20%), amber icon and title."
+  error: "Translucent red background (~10%), red border (~20%), red icon and title."
+
+sizes: {}
+
+behavior:
+  - "Rounded rectangle with 10px radius"
+  - "Padding 16px"
+  - "Flex layout: icon (20px, variant color) + content (flex-1) + optional close button"
+  - "Icon margin-right 12px, flex-shrink-0"
+  - "Title: DM Sans, 14px, weight 600, variant signal color"
+  - "Description: DM Sans, 14px, weight 400, foreground color, margin-top 4px"
+  - "Close button: 16px X icon, muted-foreground, hover to foreground, absolute top-right or flex end"
+  - "Optional onDismiss prop controls close button visibility"
+  - "Each variant provides a default icon (info circle, check circle, warning triangle, x circle)"
+
+slots:
+  icon:
+    description: "Custom icon overriding the default variant icon"
+    position: leading
+
+accessibility:
+  contrast: "4.5:1 text on translucent backgrounds"
+  keyboard: "Close button focusable, activated by Enter/Space"
+  aria: "role=alert for error/warning, role=status for info/success. Close button has aria-label."
