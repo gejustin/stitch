@@ -31,6 +31,8 @@ lint:
     - markdownlint
     - yamllint
 tools:
+  enabled:
+    - tsc@5.9.3
   auto_sync: true
   runtimes:
     - node

@@ -1,7 +1,7 @@
 {
   "name": "stitch",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "postCreateCommand": "curl https://get.trunk.io -fsSL | bash && trunk install && bun install",
+  "postCreateCommand": "curl -fsSL https://bun.sh/install | bash && curl -fsSL https://get.trunk.io | bash && trunk install && bun install",
   "customizations": {
     "vscode": {
       "extensions": ["trunk.io"]
