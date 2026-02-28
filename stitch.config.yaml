@@ -1,0 +1,16 @@
+name: "stitch-dogfood"
+version: "0.1.0"
+
+description: |
+  Stitch's own design system. Professional, restrained,
+  confident. Components feel solid and intentional.
+
+tokens: test/fixtures/specs/tokens/
+components: test/fixtures/specs/components/
+
+targets:
+  react:
+    output: dist/react/
+    options:
+      styling: cva+tailwind
+      typescript: strict
