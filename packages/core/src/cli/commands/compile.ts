@@ -12,6 +12,7 @@ import {
   formatCompileResult,
   formatEvent,
   formatSummary,
+  formatUsageSummary,
   isCI,
 } from "../format.js";
 
@@ -85,6 +86,10 @@ export function registerCompileCommand(program: Command): void {
         if (!opts.json) {
           console.log("");
           console.log(formatSummary(summary));
+
+          if (summary.usage) {
+            console.log(formatUsageSummary(summary.usage, summary.totals));
+          }
 
           // Post-compile guidance on first successful compile
           if (summary.totals.succeeded > 0 && !request.dryRun) {

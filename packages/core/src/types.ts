@@ -162,6 +162,8 @@ export interface CompileResult {
   duration?: number | undefined;
   error?: StitchError | undefined;
   retries?: number | undefined;
+  /** AI token usage for this component (only for generated components) */
+  usage?: TokenUsage | undefined;
 }
 
 export interface FileOutput {
@@ -199,6 +201,8 @@ export interface CompileSummary {
     locked: number;
     skipped: number;
   };
+  /** Aggregate AI token usage across all generated components */
+  usage?: TokenUsage | undefined;
 }
 
 // ─── Cache Types ───────────────────────────────────────────────
