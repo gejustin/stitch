@@ -19,8 +19,8 @@ export function registerRollbackCommand(program: Command): void {
   program
     .command("rollback <component>")
     .description("Restore previous generation from history")
-    .option("--target <name>", "target to rollback", "react")
-    .option("--dry-run", "show what would be restored without writing")
+    .option("-t, --target <name>", "target to rollback", "react")
+    .option("-n, --dry-run", "show what would be restored without writing")
     .action(async (component: string, opts) => {
       try {
         const config = await loadConfig(process.cwd());

@@ -14,8 +14,8 @@ export function registerStatusCommand(program: Command): void {
   program
     .command("status")
     .description("Show component build status")
-    .option("--target <name>", "filter by target")
-    .option("--json", "output as JSON")
+    .option("-t, --target <name>", "filter by target")
+    .option("-j, --json", "output as JSON")
     .action(async (opts) => {
       try {
         const config = await loadConfig(process.cwd());

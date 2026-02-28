@@ -27,9 +27,9 @@ export function registerLockCommand(program: Command): void {
   program
     .command("lock <component>")
     .description("Lock a component — skip on recompile")
-    .option("--target <name>", "lock for specific target only")
+    .option("-t, --target <name>", "lock for specific target only")
     .option("--artifact <kind>", "lock specific artifact: component | stories")
-    .option("--all", "lock all targets")
+    .option("-a, --all", "lock all targets")
     .action(async (component: string, opts) => {
       try {
         const config = await loadConfig(process.cwd());
@@ -52,12 +52,12 @@ export function registerUnlockCommand(program: Command): void {
   program
     .command("unlock <component>")
     .description("Unlock a component — include in next compile")
-    .option("--target <name>", "unlock for specific target only")
+    .option("-t, --target <name>", "unlock for specific target only")
     .option(
       "--artifact <kind>",
       "unlock specific artifact: component | stories",
     )
-    .option("--all", "unlock all targets")
+    .option("-a, --all", "unlock all targets")
     .action(async (component: string, opts) => {
       try {
         const config = await loadConfig(process.cwd());

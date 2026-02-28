@@ -52,7 +52,7 @@ export function registerInitCommand(program: Command): void {
   program
     .command("init [name]")
     .description("Scaffold a new Stitch design system")
-    .option("--force", "overwrite existing files")
+    .option("-f, --force", "overwrite existing files")
     .option("--no-interactive", "skip interactive prompts, use templates only")
     .action(async (name: string | undefined, opts) => {
       try {

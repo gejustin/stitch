@@ -18,8 +18,8 @@ export function registerStateCommand(program: Command): void {
   stateCmd
     .command("export")
     .description("Export state + artifacts to a portable bundle")
-    .option("--output <path>", "output file path", "stitch-export.json")
-    .option("--component <name>", "export specific component only")
+    .option("-o, --output <path>", "output file path", "stitch-export.json")
+    .option("-c, --component <name>", "export specific component only")
     .action(async (opts) => {
       try {
         const config = await loadConfig(process.cwd());
@@ -48,8 +48,8 @@ export function registerStateCommand(program: Command): void {
   stateCmd
     .command("import <path>")
     .description("Import state + artifacts from an export bundle")
-    .option("--component <name>", "import specific component only")
-    .option("--force", "overwrite locked components")
+    .option("-c, --component <name>", "import specific component only")
+    .option("-f, --force", "overwrite locked components")
     .action(async (path: string, opts) => {
       try {
         const config = await loadConfig(process.cwd());

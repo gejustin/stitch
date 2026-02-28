@@ -14,7 +14,7 @@ export function registerValidateCommand(program: Command): void {
   program
     .command("validate")
     .description("Validate specs and tokens without compiling")
-    .option("--json", "output as JSON")
+    .option("-j, --json", "output as JSON")
     .action(async (opts) => {
       try {
         const config = await loadConfig(process.cwd());
