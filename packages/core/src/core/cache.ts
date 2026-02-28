@@ -28,7 +28,12 @@ export class CacheStore {
       const text = await readFile(filePath, "utf-8");
       return JSON.parse(text) as CacheEntry;
     } catch {
-      console.warn(`[stitch] corrupt cache entry: ${cacheKey}`);
+      console.error(`[stitch] corrupt cache entry: ${filePath} — deleting`);
+      try {
+        await unlink(filePath);
+      } catch {
+        // already removed — fine
+      }
       return null;
     }
   }
