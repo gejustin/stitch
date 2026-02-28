@@ -5,6 +5,59 @@
  * Written to dist root so `cd dist && bun install && bun run storybook` works.
  */
 
+import type { CompositeToken, ResolvedTokens } from "../types.js";
+
+// ─── Token Extraction ──────────────────────────────────────────
+
+/** Generic neutral defaults when tokens aren't available */
+const FALLBACK: StorybookThemeTokens = {
+  background: "#1a1a1a",
+  foreground: "#e5e5e5",
+  fontFamily: "system-ui, sans-serif",
+};
+
+interface StorybookThemeTokens {
+  background: string;
+  foreground: string;
+  fontFamily: string;
+}
+
+/** Extract storybook-relevant values from resolved tokens, with neutral fallbacks. */
+export function extractStorybookTokens(
+  tokens?: ResolvedTokens,
+): StorybookThemeTokens {
+  if (!tokens) return { ...FALLBACK };
+
+  const flat = tokens.flat;
+
+  const background =
+    asString(flat["colors.surface"]) ??
+    asString(flat["colors.background"]) ??
+    FALLBACK.background;
+
+  const foreground =
+    asString(flat["colors.foreground"]) ??
+    asString(flat["colors.heading"]) ??
+    FALLBACK.foreground;
+
+  // Typography body can be a composite token or a simple string
+  const bodyToken = flat["typography.body"];
+  let fontFamily = FALLBACK.fontFamily;
+  if (typeof bodyToken === "string") {
+    fontFamily = bodyToken;
+  } else if (bodyToken && typeof bodyToken === "object") {
+    const composite = bodyToken as unknown as CompositeToken;
+    if (composite.family) fontFamily = composite.family;
+  }
+
+  return { background, foreground, fontFamily };
+}
+
+function asString(val: string | number | undefined): string | undefined {
+  if (typeof val === "string") return val;
+  return undefined;
+}
+
 // ─── .storybook/main.ts ─────────────────────────────────────────
 
 /** Generate .storybook/main.ts with Tailwind vite plugin + stories glob. */
@@ -67,25 +120,38 @@ export default preview;
 
 // ─── .storybook/storybook.css ────────────────────────────────────
 
-/** Generate storybook.css — dark background for Hydrogen stories. */
-export function generateStorybookCSS(): string {
-  return `/* Force dark background for Hydrogen stories */
+/** Generate storybook.css — themed background from resolved tokens. */
+export function generateStorybookCSS(tokens?: ResolvedTokens): string {
+  const t = extractStorybookTokens(tokens);
+  return `/* Storybook theme — extracted from design tokens */
 body,
 .sb-show-main,
 .docs-story {
-  background: #0A0A0F !important;
-  color: #E8E8F0;
-  font-family: "DM Sans", sans-serif;
+  background: ${t.background} !important;
+  color: ${t.foreground};
+  font-family: ${t.fontFamily.includes(",") ? t.fontFamily : `"${t.fontFamily}", sans-serif`};
 }
 `;
 }
 
 // ─── .storybook/preview-head.html ────────────────────────────────
 
-/** Generate preview-head.html — Google Fonts for Hydrogen typography. */
-export function generateStorybookPreviewHead(): string {
-  return `<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-`;
+/** Generate preview-head.html — Google Fonts link for token font families. */
+export function generateStorybookPreviewHead(tokens?: ResolvedTokens): string {
+  const t = extractStorybookTokens(tokens);
+  // Only generate a Google Fonts link if font isn't a system/generic font
+  const isSystemFont =
+    t.fontFamily.startsWith("system-ui") ||
+    t.fontFamily === "sans-serif" ||
+    t.fontFamily === "serif" ||
+    t.fontFamily === "monospace";
+
+  if (isSystemFont) return "";
+
+  // Extract primary font family name (first entry before comma)
+  const primary = t.fontFamily.split(",")[0]!.trim().replace(/"/g, "");
+  const encoded = encodeURIComponent(primary);
+  return `<link href="https://fonts.googleapis.com/css2?family=${encoded}:wght@300;400;500;600;700&display=swap" rel="stylesheet">\n`;
 }
 
 // ─── package.json ────────────────────────────────────────────────
