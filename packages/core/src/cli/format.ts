@@ -13,6 +13,7 @@ import type {
   EngineEvent,
   StatusResult,
   StitchError,
+  TokenUsage,
   ValidationSummary,
 } from "../types.js";
 
@@ -178,4 +179,33 @@ export function isTTY(): boolean {
 
 export function isPiped(): boolean {
   return !isTTY() && !isCI();
+}
+
+// ─── Token Usage ───────────────────────────────────────────────
+
+// Anthropic Claude Sonnet pricing (per 1M tokens)
+const PRICE_INPUT_PER_M = 3;
+const PRICE_OUTPUT_PER_M = 15;
+
+function fmtTokens(n: number): string {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
+}
+
+/** Format AI token usage + estimated cost as a single summary line. */
+export function formatUsageSummary(
+  usage: TokenUsage,
+  totals: { cached: number; succeeded: number; failed: number },
+): string {
+  const cost =
+    (usage.inputTokens * PRICE_INPUT_PER_M +
+      usage.outputTokens * PRICE_OUTPUT_PER_M) /
+    1_000_000;
+  const costStr = cost < 0.01 ? "<$0.01" : `$${cost.toFixed(2)}`;
+
+  const cacheTotal = totals.cached + totals.succeeded;
+  const cacheHits = totals.cached;
+
+  return pc.dim(
+    `Tokens: ${fmtTokens(usage.inputTokens)} in / ${fmtTokens(usage.outputTokens)} out | Cache: ${cacheHits}/${cacheTotal} hits | Est. cost: ${costStr}`,
+  );
 }
