@@ -42,6 +42,7 @@ export class StateManager {
   private readonly statePath: string;
   private readonly tmpPath: string;
   private readonly lockPath: string;
+  private cachedState: BuildState | null = null;
 
   constructor(private readonly stateDir: string) {
     this.statePath = join(stateDir, STATE_FILE);
@@ -50,6 +51,10 @@ export class StateManager {
   }
 
   async load(): Promise<BuildState> {
+    if (this.cachedState) {
+      return this.cachedState;
+    }
+
     if (!existsSync(this.statePath)) {
       return structuredClone(DEFAULT_STATE);
     }
@@ -73,7 +78,8 @@ export class StateManager {
     }
 
     if (obj.version === 2) {
-      return parsed as BuildState;
+      this.cachedState = parsed as BuildState;
+      return this.cachedState;
     }
 
     throw stateCorrupted(
@@ -87,6 +93,7 @@ export class StateManager {
     const data = JSON.stringify(state, null, "\t");
     await writeFile(this.tmpPath, data, "utf-8");
     renameSync(this.tmpPath, this.statePath);
+    this.cachedState = null;
   }
 
   async withLock<T>(fn: (state: BuildState) => Promise<T>): Promise<T> {
