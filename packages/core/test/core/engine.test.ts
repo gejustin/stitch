@@ -622,7 +622,8 @@ describe("StitchEngine", () => {
       expect(button?.targets.length).toBeGreaterThanOrEqual(1);
 
       const reactTarget = button?.targets.find((t) => t.target === "react");
-      expect(reactTarget?.locked).toBe(false);
+      expect(reactTarget?.artifacts.component.locked).toBe(false);
+      expect(reactTarget?.artifacts.stories.locked).toBe(false);
       expect(reactTarget?.cached).toBe(true);
       expect(reactTarget?.specChanged).toBe(false);
       expect(reactTarget?.compiledAt).toBeDefined();

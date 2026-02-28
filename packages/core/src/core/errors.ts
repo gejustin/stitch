@@ -156,6 +156,36 @@ export function outputWriteFailed(
   );
 }
 
+export function rollbackNotFound(
+  component: string,
+  target: string,
+): StitchDiagnostic {
+  return new StitchDiagnostic(
+    "X004",
+    "component",
+    `no rollback history for ${component} (${target})`,
+    undefined,
+    undefined,
+    undefined,
+    "compile at least twice before rolling back, or use 'stitch state import'",
+  );
+}
+
+export function exportCorrupted(
+  path: string,
+  reason: string,
+): StitchDiagnostic {
+  return new StitchDiagnostic(
+    "X005",
+    "fatal",
+    `export bundle corrupted at ${path}: ${reason}`,
+    path,
+    undefined,
+    undefined,
+    "re-export from a working state",
+  );
+}
+
 // ─── Formatting ────────────────────────────────────────────────
 
 const SEVERITY_LABEL: Record<ErrorSeverity, string> = {

@@ -13,6 +13,8 @@ export interface ParsedComponent {
   name: string;
   /** Prose — design intent, not implementation */
   description: string;
+  /** Storybook folder grouping (e.g., Forms, Layout, Feedback) */
+  category?: string | undefined;
   /** Token references used by this component */
   tokens: { uses: string[] };
   /** Variant name → prose description */
@@ -138,6 +140,7 @@ export interface TargetConfig {
     | {
         styling?: "cva+tailwind";
         typescript?: "strict";
+        storybook?: boolean;
       }
     | undefined;
 }
@@ -223,8 +226,38 @@ export interface CacheKeyInputs {
 
 // ─── State Types ───────────────────────────────────────────────
 
-export interface BuildState {
+// V1 types — kept for migration only
+export interface BuildStateV1 {
   version: 1;
+  lastCompile?: string;
+  components: Record<string, ComponentStateV1>;
+}
+
+export interface ComponentStateV1 {
+  specHash: string;
+  targets: Record<string, TargetStateV1>;
+}
+
+export interface TargetStateV1 {
+  outputHash: string;
+  cacheKey: string;
+  locked: boolean;
+  lockedAt?: string | undefined;
+  lockedBy?: string | undefined;
+  compiledAt: string;
+}
+
+// V2 types — current
+export type ArtifactKind = "component" | "stories";
+
+export interface ArtifactState {
+  hash: string;
+  locked: boolean;
+  lockedAt?: string | undefined;
+}
+
+export interface BuildState {
+  version: 2;
   lastCompile?: string;
   components: Record<string, ComponentState>;
 }
@@ -235,11 +268,9 @@ export interface ComponentState {
 }
 
 export interface TargetState {
-  outputHash: string;
+  artifacts: Record<ArtifactKind, ArtifactState>;
   cacheKey: string;
-  locked: boolean;
-  lockedAt?: string | undefined;
-  lockedBy?: string | undefined;
+  history: string[];
   compiledAt: string;
 }
 
@@ -303,7 +334,9 @@ export type StitchErrorCode =
   // State
   | "X001" // state lock conflict
   | "X002" // state corrupted
-  | "X003"; // output write failed
+  | "X003" // output write failed
+  | "X004" // rollback not found
+  | "X005"; // export corrupted
 
 // ─── AI Types ──────────────────────────────────────────────────
 
@@ -343,6 +376,8 @@ export interface GenerationResult {
   status: "succeeded" | "failed";
   /** Generated TSX (single file) */
   code?: string;
+  /** AI-generated Storybook story (CSF3) */
+  storyCode?: string;
   error?: StitchError;
   retries: number;
   usage: TokenUsage;
@@ -388,12 +423,36 @@ export interface StatusResult {
     name: string;
     targets: Array<{
       target: string;
-      locked: boolean;
+      artifacts: Record<ArtifactKind, { locked: boolean }>;
       cached: boolean;
       compiledAt?: string | undefined;
       specChanged: boolean;
     }>;
   }>;
+}
+
+// ─── Export/Import Types ──────────────────────────────────────
+
+export interface ExportBundle {
+  version: 1;
+  exportedAt: string;
+  project: string;
+  state: BuildState;
+  artifacts: Record<string, Record<string, ExportArtifact[]>>;
+}
+
+export interface ExportArtifact {
+  kind: ArtifactKind;
+  path: string;
+  content: string;
+  hash: string;
+}
+
+export interface RollbackResult {
+  component: string;
+  target: string;
+  restoredCacheKey: string;
+  files: FileOutput[];
 }
 
 export interface ValidationSummary {

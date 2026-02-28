@@ -117,8 +117,10 @@ describe("types", () => {
       "X001",
       "X002",
       "X003",
+      "X004",
+      "X005",
     ];
-    expect(codes).toHaveLength(14);
+    expect(codes).toHaveLength(16);
   });
 
   test("EngineEvent discriminated union narrows", () => {
@@ -146,28 +148,35 @@ describe("types", () => {
     }
   });
 
-  test("BuildState shape", () => {
+  test("BuildState v2 shape", () => {
     const state: BuildState = {
-      version: 1,
+      version: 2,
       lastCompile: "2026-02-27T00:00:00Z",
       components: {
         Button: {
           specHash: "abc",
           targets: {
             react: {
-              outputHash: "def",
-              cacheKey: "ghi",
-              locked: true,
-              lockedAt: "2026-02-27T00:00:00Z",
-              lockedBy: "user",
+              artifacts: {
+                component: {
+                  hash: "def",
+                  locked: true,
+                  lockedAt: "2026-02-27T00:00:00Z",
+                },
+                stories: { hash: "ghi", locked: false },
+              },
+              cacheKey: "jkl",
+              history: [],
               compiledAt: "2026-02-27T00:00:00Z",
             },
           },
         },
       },
     };
-    expect(state.version).toBe(1);
-    expect(state.components["Button"]!.targets["react"]!.locked).toBe(true);
+    expect(state.version).toBe(2);
+    expect(
+      state.components["Button"]!.targets["react"]!.artifacts.component.locked,
+    ).toBe(true);
   });
 
   test("CacheKeyInputs shape", () => {

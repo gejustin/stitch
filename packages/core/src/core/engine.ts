@@ -22,8 +22,16 @@ import {
   generateUtilsFile,
   toKebabCase,
 } from "../targets/react.js";
+import {
+  generateStorybookCSS,
+  generateStorybookMain,
+  generateStorybookPackageJson,
+  generateStorybookPreview,
+  generateStorybookPreviewHead,
+} from "../targets/storybook-config.js";
 import type {
   AIGenerationService,
+  ArtifactKind,
   CompileRequest,
   CompileResult,
   CompileSummary,
@@ -37,6 +45,7 @@ import type {
   StitchConfig,
   StitchError,
   TargetConfig,
+  TargetState,
   ValidationSummary,
 } from "../types.js";
 import { CacheStore, computeCacheKey } from "./cache.js";
@@ -309,7 +318,14 @@ export class StitchEngine {
         const targetEntry: StatusResult["components"][number]["targets"][number] =
           {
             target: targetName,
-            locked: ts?.locked ?? false,
+            artifacts: {
+              component: {
+                locked: ts?.artifacts?.component?.locked ?? false,
+              },
+              stories: {
+                locked: ts?.artifacts?.stories?.locked ?? false,
+              },
+            },
             cached,
             specChanged,
           };
@@ -398,11 +414,11 @@ export class StitchEngine {
 
     // b. Check locked (unless force)
     if (!force) {
-      const locked = await this.stateManager.isLocked(
+      const fullyLocked = await this.stateManager.isFullyLocked(
         component.name,
         targetName,
       );
-      if (locked) {
+      if (fullyLocked) {
         const result: CompileResult = {
           component: component.name,
           target: targetName,
@@ -418,6 +434,11 @@ export class StitchEngine {
         return result;
       }
     }
+
+    // Determine which artifacts are locked (for partial lock merge)
+    const lockedArtifacts = force
+      ? []
+      : await this.stateManager.getLockedArtifacts(component.name, targetName);
 
     // c. Check cache (unless force)
     if (!force) {
@@ -507,6 +528,42 @@ export class StitchEngine {
         },
       ];
 
+      // AI-generated story file (when storybook enabled and AI produced one)
+      if (targetConfig.options?.storybook && genResult.storyCode) {
+        const storyPath = `components/${kebab}/${kebab}.stories.tsx`;
+        files.push({
+          path: storyPath,
+          content: genResult.storyCode,
+          hash: hash(genResult.storyCode),
+        });
+      }
+
+      // Partial lock merge: replace newly generated locked artifacts
+      // with their previous versions from old cache
+      if (lockedArtifacts.length > 0) {
+        const compState = await this.stateManager.getComponentState(
+          component.name,
+        );
+        const oldCacheKey = compState?.targets[targetName]?.cacheKey;
+        if (oldCacheKey) {
+          const oldCache = await this.cacheStore.get(oldCacheKey);
+          if (oldCache) {
+            for (const lockedKind of lockedArtifacts) {
+              for (let i = 0; i < files.length; i++) {
+                if (classifyArtifact(files[i]!.path) === lockedKind) {
+                  const oldFile = oldCache.files.find(
+                    (f) => classifyArtifact(f.path) === lockedKind,
+                  );
+                  if (oldFile) {
+                    files[i] = oldFile;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
       const result: CompileResult = {
         component: component.name,
         target: targetName,
@@ -519,7 +576,7 @@ export class StitchEngine {
       // g. Write to cache
       await this.cacheStore.set(cacheKey, files);
 
-      // Update state
+      // Update state (v2 format with per-artifact tracking)
       await this.stateManager.withLock(async (state) => {
         if (!state.components[component.name]) {
           state.components[component.name] = {
@@ -530,12 +587,51 @@ export class StitchEngine {
         const compState = state.components[component.name];
         if (compState) {
           compState.specHash = component.specHash;
-          compState.targets[targetName] = {
-            outputHash: hash(componentContent),
+
+          // Push old cacheKey to history before replacing
+          const existingTarget = compState.targets[targetName];
+          const history = existingTarget?.history ?? [];
+          const newHistory = existingTarget?.cacheKey
+            ? [existingTarget.cacheKey, ...history].slice(0, 5)
+            : history;
+
+          // Build per-artifact state, preserving locked artifact state
+          const componentArtifact = files.find(
+            (f) => classifyArtifact(f.path) === "component",
+          );
+          const storiesArtifact = files.find(
+            (f) => classifyArtifact(f.path) === "stories",
+          );
+
+          const existingArtifacts = existingTarget?.artifacts;
+
+          const compArt: TargetState["artifacts"]["component"] = {
+            hash: componentArtifact?.hash ?? hash(componentContent),
+            locked: existingArtifacts?.component?.locked ?? false,
+          };
+          if (existingArtifacts?.component?.lockedAt) {
+            compArt.lockedAt = existingArtifacts.component.lockedAt;
+          }
+
+          const storiesArt: TargetState["artifacts"]["stories"] = {
+            hash: storiesArtifact?.hash ?? "",
+            locked: existingArtifacts?.stories?.locked ?? false,
+          };
+          if (existingArtifacts?.stories?.lockedAt) {
+            storiesArt.lockedAt = existingArtifacts.stories.lockedAt;
+          }
+
+          const newTarget: TargetState = {
+            artifacts: {
+              component: compArt,
+              stories: storiesArt,
+            },
             cacheKey,
-            locked: false,
+            history: newHistory,
             compiledAt: new Date().toISOString(),
           };
+
+          compState.targets[targetName] = newTarget;
         }
       });
 
@@ -608,7 +704,7 @@ export class StitchEngine {
   ): Promise<void> {
     const outputDir = targetConfig.output;
 
-    // Write component files
+    // Write component files (includes AI-generated stories when present)
     const succeededNames: string[] = [];
     for (const result of results) {
       if (
@@ -653,11 +749,40 @@ export class StitchEngine {
       generateRootBarrel(succeededNames),
     );
 
-    // Package.json
+    // Package.json (component-only, no storybook deps)
     await this.writeFileIfChanged(
       join(outputDir, "package.json"),
       generatePackageJson(),
     );
+
+    // Storybook config at dist root (parent of target output)
+    if (targetConfig.options?.storybook) {
+      const distRoot = dirname(outputDir);
+      // Target dir name relative to dist root (e.g. "react")
+      const targetDir =
+        outputDir.replace(/\/+$/, "").split("/").pop() || "react";
+
+      await this.writeFileIfChanged(
+        join(distRoot, ".storybook", "main.ts"),
+        generateStorybookMain([targetDir]),
+      );
+      await this.writeFileIfChanged(
+        join(distRoot, ".storybook", "preview.ts"),
+        generateStorybookPreview(targetDir),
+      );
+      await this.writeFileIfChanged(
+        join(distRoot, ".storybook", "storybook.css"),
+        generateStorybookCSS(),
+      );
+      await this.writeFileIfChanged(
+        join(distRoot, ".storybook", "preview-head.html"),
+        generateStorybookPreviewHead(),
+      );
+      await this.writeFileIfChanged(
+        join(distRoot, "package.json"),
+        generateStorybookPackageJson(),
+      );
+    }
   }
 
   private async writeFileIfChanged(
@@ -677,4 +802,15 @@ export class StitchEngine {
 
     await writeFile(filePath, content, "utf-8");
   }
+}
+
+// ─── Helpers ──────────────────────────────────────────────────
+
+/** Map a file path to its ArtifactKind */
+export function classifyArtifact(filePath: string): ArtifactKind | null {
+  if (filePath.endsWith(".stories.tsx")) return "stories";
+  if (filePath.endsWith(".tsx") && !filePath.endsWith(".stories.tsx"))
+    return "component";
+  // barrel (index.ts) and other files are not tracked artifacts
+  return null;
 }

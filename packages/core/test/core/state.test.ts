@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { StitchDiagnostic } from "../../src/core/errors";
 import { StateManager } from "../../src/core/state";
-import type { BuildState } from "../../src/types";
+import type { BuildState, BuildStateV1 } from "../../src/types";
 
 function makeTmpDir(): string {
   const dir = join(
@@ -13,6 +13,15 @@ function makeTmpDir(): string {
   );
   mkdirSync(dir, { recursive: true });
   return dir;
+}
+
+/** Helper: create a v2 BuildState for tests */
+function makeV2State(overrides?: Partial<BuildState>): BuildState {
+  return {
+    version: 2,
+    components: {},
+    ...overrides,
+  };
 }
 
 describe("StateManager", () => {
@@ -33,22 +42,25 @@ describe("StateManager", () => {
   // ─── load / save ──────────────────────────────────────────
 
   describe("load", () => {
-    test("returns default state when no file exists", async () => {
+    test("returns default v2 state when no file exists", async () => {
       const state = await mgr.load();
-      expect(state).toEqual({ version: 1, components: {} });
+      expect(state).toEqual({ version: 2, components: {} });
     });
 
     test("returns saved state after save()", async () => {
       const state: BuildState = {
-        version: 1,
+        version: 2,
         components: {
           Button: {
             specHash: "abc123",
             targets: {
               react: {
-                outputHash: "def456",
+                artifacts: {
+                  component: { hash: "def456", locked: false },
+                  stories: { hash: "ghi789", locked: false },
+                },
                 cacheKey: "key1",
-                locked: false,
+                history: [],
                 compiledAt: "2026-01-01T00:00:00Z",
               },
             },
@@ -76,15 +88,80 @@ describe("StateManager", () => {
   describe("save", () => {
     test("creates directory if missing", async () => {
       expect(existsSync(stateDir)).toBe(false);
-      await mgr.save({ version: 1, components: {} });
+      await mgr.save(makeV2State());
       expect(existsSync(stateDir)).toBe(true);
       expect(existsSync(join(stateDir, "state.json"))).toBe(true);
     });
 
     test("atomic write — no tmp file lingers", async () => {
-      await mgr.save({ version: 1, components: {} });
+      await mgr.save(makeV2State());
       expect(existsSync(join(stateDir, "state.json.tmp"))).toBe(false);
       expect(existsSync(join(stateDir, "state.json"))).toBe(true);
+    });
+  });
+
+  // ─── v1 → v2 migration ────────────────────────────────────
+
+  describe("migration", () => {
+    test("auto-migrates v1 state to v2 on load", async () => {
+      mkdirSync(stateDir, { recursive: true });
+
+      const v1: BuildStateV1 = {
+        version: 1,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                outputHash: "def",
+                cacheKey: "key1",
+                locked: true,
+                lockedAt: "2026-01-01T00:00:00Z",
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      };
+
+      writeFileSync(join(stateDir, "state.json"), JSON.stringify(v1));
+
+      const loaded = await mgr.load();
+
+      // Should be v2
+      expect(loaded.version).toBe(2);
+      const ts = loaded.components["Button"]!.targets["react"]!;
+      expect(ts.cacheKey).toBe("key1");
+      expect(ts.history).toEqual([]);
+      expect(ts.compiledAt).toBe("2026-01-01T00:00:00Z");
+
+      // Component artifact gets v1's outputHash and locked state
+      expect(ts.artifacts.component.hash).toBe("def");
+      expect(ts.artifacts.component.locked).toBe(true);
+      expect(ts.artifacts.component.lockedAt).toBe("2026-01-01T00:00:00Z");
+
+      // Stories artifact defaults to unlocked
+      expect(ts.artifacts.stories.hash).toBe("");
+      expect(ts.artifacts.stories.locked).toBe(false);
+    });
+
+    test("migration persists v2 state to disk", async () => {
+      mkdirSync(stateDir, { recursive: true });
+
+      const v1: BuildStateV1 = {
+        version: 1,
+        components: {},
+      };
+
+      writeFileSync(join(stateDir, "state.json"), JSON.stringify(v1));
+
+      await mgr.load();
+
+      // Second load should read v2 directly
+      const raw = JSON.parse(
+        await Bun.file(join(stateDir, "state.json")).text(),
+      );
+      expect(raw.version).toBe(2);
     });
   });
 
@@ -141,21 +218,23 @@ describe("StateManager", () => {
     });
   });
 
-  // ─── lockComponent / unlockComponent / isLocked ───────────
+  // ─── per-artifact lock/unlock ──────────────────────────────
 
   describe("lockComponent", () => {
-    test("lockComponent + isLocked returns true", async () => {
-      // Set up component state first
+    test("locks all artifacts by default", async () => {
       await mgr.save({
-        version: 1,
+        version: 2,
         components: {
           Button: {
             specHash: "abc",
             targets: {
               react: {
-                outputHash: "def",
+                artifacts: {
+                  component: { hash: "def", locked: false },
+                  stories: { hash: "ghi", locked: false },
+                },
                 cacheKey: "key1",
-                locked: false,
+                history: [],
                 compiledAt: "2026-01-01T00:00:00Z",
               },
             },
@@ -164,21 +243,30 @@ describe("StateManager", () => {
       });
 
       await mgr.lockComponent("Button", "react");
-      expect(await mgr.isLocked("Button", "react")).toBe(true);
+
+      expect(await mgr.isArtifactLocked("Button", "react", "component")).toBe(
+        true,
+      );
+      expect(await mgr.isArtifactLocked("Button", "react", "stories")).toBe(
+        true,
+      );
+      expect(await mgr.isFullyLocked("Button", "react")).toBe(true);
     });
 
-    test("unlockComponent + isLocked returns false", async () => {
+    test("locks specific artifact only", async () => {
       await mgr.save({
-        version: 1,
+        version: 2,
         components: {
           Button: {
             specHash: "abc",
             targets: {
               react: {
-                outputHash: "def",
+                artifacts: {
+                  component: { hash: "def", locked: false },
+                  stories: { hash: "ghi", locked: false },
+                },
                 cacheKey: "key1",
-                locked: true,
-                lockedAt: "2026-01-01T00:00:00Z",
+                history: [],
                 compiledAt: "2026-01-01T00:00:00Z",
               },
             },
@@ -186,27 +274,70 @@ describe("StateManager", () => {
         },
       });
 
-      await mgr.unlockComponent("Button", "react");
-      expect(await mgr.isLocked("Button", "react")).toBe(false);
+      await mgr.lockComponent("Button", "react", "component");
+
+      expect(await mgr.isArtifactLocked("Button", "react", "component")).toBe(
+        true,
+      );
+      expect(await mgr.isArtifactLocked("Button", "react", "stories")).toBe(
+        false,
+      );
+      expect(await mgr.isFullyLocked("Button", "react")).toBe(false);
     });
 
-    test("lockComponent without target locks all existing targets", async () => {
+    test("unlocks specific artifact only", async () => {
       await mgr.save({
-        version: 1,
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: {
+                    hash: "def",
+                    locked: true,
+                    lockedAt: "2026-01-01T00:00:00Z",
+                  },
+                  stories: {
+                    hash: "ghi",
+                    locked: true,
+                    lockedAt: "2026-01-01T00:00:00Z",
+                  },
+                },
+                cacheKey: "key1",
+                history: [],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      await mgr.unlockComponent("Button", "react", "stories");
+
+      expect(await mgr.isArtifactLocked("Button", "react", "component")).toBe(
+        true,
+      );
+      expect(await mgr.isArtifactLocked("Button", "react", "stories")).toBe(
+        false,
+      );
+    });
+
+    test("lockComponent without target locks all targets", async () => {
+      await mgr.save({
+        version: 2,
         components: {
           Card: {
             specHash: "xyz",
             targets: {
               react: {
-                outputHash: "a",
+                artifacts: {
+                  component: { hash: "a", locked: false },
+                  stories: { hash: "b", locked: false },
+                },
                 cacheKey: "k1",
-                locked: false,
-                compiledAt: "2026-01-01T00:00:00Z",
-              },
-              storybook: {
-                outputHash: "b",
-                cacheKey: "k2",
-                locked: false,
+                history: [],
                 compiledAt: "2026-01-01T00:00:00Z",
               },
             },
@@ -215,8 +346,141 @@ describe("StateManager", () => {
       });
 
       await mgr.lockComponent("Card");
-      expect(await mgr.isLocked("Card", "react")).toBe(true);
-      expect(await mgr.isLocked("Card", "storybook")).toBe(true);
+      expect(await mgr.isFullyLocked("Card", "react")).toBe(true);
+    });
+
+    test("isLocked returns true only when fully locked", async () => {
+      await mgr.save({
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: { hash: "def", locked: true },
+                  stories: { hash: "ghi", locked: false },
+                },
+                cacheKey: "key1",
+                history: [],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      // isLocked (back-compat) = isFullyLocked
+      expect(await mgr.isLocked("Button", "react")).toBe(false);
+    });
+  });
+
+  // ─── getLockedArtifacts ────────────────────────────────────
+
+  describe("getLockedArtifacts", () => {
+    test("returns locked artifact kinds", async () => {
+      await mgr.save({
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: { hash: "def", locked: true },
+                  stories: { hash: "ghi", locked: false },
+                },
+                cacheKey: "key1",
+                history: [],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      const locked = await mgr.getLockedArtifacts("Button", "react");
+      expect(locked).toEqual(["component"]);
+    });
+
+    test("returns empty for unknown component", async () => {
+      const locked = await mgr.getLockedArtifacts("Nope", "react");
+      expect(locked).toEqual([]);
+    });
+  });
+
+  // ─── rollback ─────────────────────────────────────────────
+
+  describe("rollback", () => {
+    test("swaps cacheKey with history[0] and unlocks", async () => {
+      await mgr.save({
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: {
+                    hash: "def",
+                    locked: true,
+                    lockedAt: "2026-01-01T00:00:00Z",
+                  },
+                  stories: {
+                    hash: "ghi",
+                    locked: true,
+                    lockedAt: "2026-01-01T00:00:00Z",
+                  },
+                },
+                cacheKey: "current-key",
+                history: ["prev-key", "old-key"],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      await mgr.withLock(async (state) => {
+        const ts = state.components["Button"]!.targets["react"]!;
+        const restored = mgr.rollback(ts);
+        expect(restored).toBe("prev-key");
+        expect(ts.cacheKey).toBe("prev-key");
+        // Current key pushed to history[0], old key preserved
+        expect(ts.history[0]).toBe("current-key");
+        expect(ts.history[1]).toBe("old-key");
+        // All artifacts unlocked
+        expect(ts.artifacts.component.locked).toBe(false);
+        expect(ts.artifacts.stories.locked).toBe(false);
+      });
+    });
+
+    test("returns null when no history", async () => {
+      await mgr.save({
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: { hash: "def", locked: false },
+                  stories: { hash: "", locked: false },
+                },
+                cacheKey: "current-key",
+                history: [],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      await mgr.withLock(async (state) => {
+        const ts = state.components["Button"]!.targets["react"]!;
+        const restored = mgr.rollback(ts);
+        expect(restored).toBeNull();
+      });
     });
   });
 
@@ -230,15 +494,18 @@ describe("StateManager", () => {
 
     test("returns state after lockComponent", async () => {
       await mgr.save({
-        version: 1,
+        version: 2,
         components: {
           Button: {
             specHash: "abc",
             targets: {
               react: {
-                outputHash: "def",
+                artifacts: {
+                  component: { hash: "def", locked: false },
+                  stories: { hash: "ghi", locked: false },
+                },
                 cacheKey: "key1",
-                locked: false,
+                history: [],
                 compiledAt: "2026-01-01T00:00:00Z",
               },
             },
@@ -249,8 +516,47 @@ describe("StateManager", () => {
       await mgr.lockComponent("Button", "react");
       const cs = await mgr.getComponentState("Button");
       expect(cs).toBeDefined();
-      expect(cs?.targets["react"]!.locked).toBe(true);
-      expect(cs?.targets["react"]!.lockedAt).toBeDefined();
+      expect(cs?.targets["react"]!.artifacts.component.locked).toBe(true);
+      expect(cs?.targets["react"]!.artifacts.component.lockedAt).toBeDefined();
+    });
+  });
+
+  // ─── history ──────────────────────────────────────────────
+
+  describe("pushHistory", () => {
+    test("pushes cacheKey to front, caps at 5", async () => {
+      await mgr.save({
+        version: 2,
+        components: {
+          Button: {
+            specHash: "abc",
+            targets: {
+              react: {
+                artifacts: {
+                  component: { hash: "def", locked: false },
+                  stories: { hash: "", locked: false },
+                },
+                cacheKey: "key-6",
+                history: ["key-5", "key-4", "key-3", "key-2", "key-1"],
+                compiledAt: "2026-01-01T00:00:00Z",
+              },
+            },
+          },
+        },
+      });
+
+      await mgr.withLock(async (state) => {
+        const ts = state.components["Button"]!.targets["react"]!;
+        mgr.pushHistory(ts);
+        // key-6 pushed to front, key-1 dropped (max 5)
+        expect(ts.history).toEqual([
+          "key-6",
+          "key-5",
+          "key-4",
+          "key-3",
+          "key-2",
+        ]);
+      });
     });
   });
 });

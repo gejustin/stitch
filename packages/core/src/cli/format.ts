@@ -81,22 +81,39 @@ export function formatStatusTable(status: StatusResult): string {
   }
 
   const lines: string[] = [];
-  const header = `${"Component".padEnd(20)} ${"Target".padEnd(10)} ${"Locked".padEnd(8)} ${"Cached".padEnd(8)} ${"Spec Changed".padEnd(12)}`;
+  const header = `${"Component".padEnd(20)} ${"Target".padEnd(10)} ${"Component".padEnd(12)} ${"Stories".padEnd(12)} ${"Spec Changed".padEnd(12)}`;
   lines.push(pc.bold(header));
   lines.push(pc.dim("\u2500".repeat(header.length)));
 
   for (const comp of status.components) {
     for (const t of comp.targets) {
-      const locked = t.locked ? pc.yellow("yes") : pc.dim("no");
-      const cached = t.cached ? pc.blue("yes") : pc.dim("no");
+      const compLock = t.artifacts.component.locked
+        ? pc.yellow("\uD83D\uDD12 locked")
+        : pc.dim("unlocked");
+      const storiesLock = t.artifacts.stories.locked
+        ? pc.yellow("\uD83D\uDD12 locked")
+        : pc.dim("unlocked");
       const changed = t.specChanged ? pc.red("yes") : pc.dim("no");
+
+      // Pad accounting for ANSI escape codes
+      const compLockPad =
+        compLock + " ".repeat(Math.max(0, 12 - stripAnsi(compLock).length));
+      const storiesLockPad =
+        storiesLock +
+        " ".repeat(Math.max(0, 12 - stripAnsi(storiesLock).length));
+
       lines.push(
-        `${comp.name.padEnd(20)} ${t.target.padEnd(10)} ${locked.padEnd(8 + (locked.length - (t.locked ? 3 : 2)))} ${cached.padEnd(8 + (cached.length - (t.cached ? 3 : 2)))} ${changed}`,
+        `${comp.name.padEnd(20)} ${t.target.padEnd(10)} ${compLockPad} ${storiesLockPad} ${changed}`,
       );
     }
   }
 
   return lines.join("\n");
+}
+
+/** Strip ANSI escape codes for length calculation */
+function stripAnsi(str: string): string {
+  return str.replace(/\x1b\[[0-9;]*m/g, "");
 }
 
 // ─── Validation ────────────────────────────────────────────────

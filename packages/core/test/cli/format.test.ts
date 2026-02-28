@@ -138,7 +138,15 @@ describe("formatStatusTable", () => {
         {
           name: "Button",
           targets: [
-            { target: "react", locked: true, cached: true, specChanged: false },
+            {
+              target: "react",
+              artifacts: {
+                component: { locked: true },
+                stories: { locked: true },
+              },
+              cached: true,
+              specChanged: false,
+            },
           ],
         },
         {
@@ -146,7 +154,10 @@ describe("formatStatusTable", () => {
           targets: [
             {
               target: "react",
-              locked: false,
+              artifacts: {
+                component: { locked: false },
+                stories: { locked: false },
+              },
               cached: false,
               specChanged: true,
               compiledAt: "2025-01-15T10:00:00Z",
@@ -159,6 +170,32 @@ describe("formatStatusTable", () => {
     expect(output).toContain("Button");
     expect(output).toContain("Card");
     expect(output).toContain("react");
+    expect(output).toContain("locked");
+    expect(output).toContain("unlocked");
+  });
+
+  test("per-artifact lock display", () => {
+    const status: StatusResult = {
+      components: [
+        {
+          name: "Input",
+          targets: [
+            {
+              target: "react",
+              artifacts: {
+                component: { locked: true },
+                stories: { locked: false },
+              },
+              cached: true,
+              specChanged: false,
+            },
+          ],
+        },
+      ],
+    };
+    const output = formatStatusTable(status);
+    expect(output).toContain("locked");
+    expect(output).toContain("unlocked");
   });
 
   test("empty status", () => {

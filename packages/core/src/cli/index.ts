@@ -9,6 +9,8 @@
 import { Command } from "commander";
 import { registerCompileCommand } from "./commands/compile.js";
 import { registerLockCommand, registerUnlockCommand } from "./commands/lock.js";
+import { registerRollbackCommand } from "./commands/rollback.js";
+import { registerStateCommand } from "./commands/state.js";
 import { registerStatusCommand } from "./commands/status.js";
 import { registerValidateCommand } from "./commands/validate.js";
 
@@ -21,6 +23,8 @@ registerCompileCommand(program);
 registerStatusCommand(program);
 registerLockCommand(program);
 registerUnlockCommand(program);
+registerRollbackCommand(program);
+registerStateCommand(program);
 registerValidateCommand(program);
 
 program.parse();
