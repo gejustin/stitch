@@ -179,6 +179,54 @@ Options:
   --all                 Unlock all targets
 ```
 
+### `stitch rollback <component>`
+
+Restore previous generation from history.
+
+```
+stitch rollback <component> [options]
+
+Options:
+  --target <name>       Target to rollback (default: react)
+  --dry-run             Show what would be restored without writing
+```
+
+### `stitch state export`
+
+Export state + artifacts to a portable bundle.
+
+```
+stitch state export [options]
+
+Options:
+  --output <path>       Output file path (default: stitch-export.json)
+  --component <name>    Export specific component only
+```
+
+### `stitch state import <path>`
+
+Import state + artifacts from an export bundle.
+
+```
+stitch state import <path> [options]
+
+Options:
+  --component <name>    Import specific component only
+  --force               Overwrite locked components
+```
+
+### `stitch init [name]`
+
+Scaffold a new Stitch design system. Interactive by default.
+
+```
+stitch init [name] [options]
+
+Options:
+  --force               Overwrite existing files
+  --no-interactive      Skip interactive prompts, use templates only
+```
+
 ## Config Reference
 
 `stitch.config.yaml` lives at the project root.
@@ -193,9 +241,12 @@ description: | # System personality. Flows into AI prompt.
   Professional but not sterile. Generous whitespace,
   confident typography, restrained color.
 
-# Required — paths relative to config file
+# Optional — paths relative to config file (defaults shown)
 tokens: stitch/tokens/ # Directory containing token YAML files
 components: stitch/components/ # Directory containing component YAML files
+
+# Optional — design system prompt file injected into AI context
+prompt: stitch/prompt.md
 
 # Required — at least one target
 targets:
@@ -204,6 +255,14 @@ targets:
     options:
       styling: cva+tailwind # Styling strategy (only cva+tailwind for now)
       typescript: strict # TypeScript mode
+      storybook: true # Generate CSF3 stories alongside components
+
+# Optional — AI provider config (overrides env vars)
+ai:
+  provider: anthropic # "anthropic" or "vertex"
+  model: claude-sonnet-4-6
+  region: us-east5 # Required for vertex
+  project: my-gcp-project # Required for vertex
 ```
 
 ## How It Works
