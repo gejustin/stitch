@@ -5,6 +5,17 @@ import { join } from "node:path";
 import { CacheStore, computeCacheKey } from "../../src/core/cache";
 import type { CacheKeyInputs, FileOutput } from "../../src/types";
 
+// Valid hex keys for tests (64-char sha256-like strings)
+const KEY1 = "aa" + "0".repeat(62);
+const KEY2 = "bb" + "0".repeat(62);
+const KEY3 = "cc" + "0".repeat(62);
+const KEY_A = "a".repeat(64);
+const KEY_B = "b".repeat(64);
+const KEY_C = "c".repeat(64);
+const KEY_CORRUPT = "dead" + "0".repeat(60);
+const KEY_NESTED = "face" + "0".repeat(60);
+const KEY_MULTI = "cafe" + "0".repeat(60);
+
 const makeFiles = (...names: string[]): FileOutput[] =>
   names.map((name) => ({
     path: `components/${name}.tsx`,
@@ -37,78 +48,94 @@ describe("CacheStore", () => {
 
   test("set() then get() roundtrips correctly", async () => {
     const files = makeFiles("Button", "Icon");
-    await store.set("key1", files);
+    await store.set(KEY1, files);
 
-    const entry = await store.get("key1");
+    const entry = await store.get(KEY1);
     expect(entry).not.toBeNull();
-    expect(entry?.cacheKey).toBe("key1");
+    expect(entry?.cacheKey).toBe(KEY1);
     expect(entry?.files).toEqual(files);
     expect(entry?.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   test("get() returns null for missing key", async () => {
-    const entry = await store.get("nonexistent");
+    const entry = await store.get(KEY2);
     expect(entry).toBeNull();
   });
 
   test("get() returns null for corrupted file", async () => {
-    const filePath = join(cacheDir, "corrupt.json");
+    const filePath = join(cacheDir, `${KEY_CORRUPT}.json`);
     await Bun.write(filePath, "not valid json {{{");
 
-    const entry = await store.get("corrupt");
+    const entry = await store.get(KEY_CORRUPT);
     expect(entry).toBeNull();
   });
 
   test("has() returns true after set()", async () => {
-    await store.set("exists", makeFiles("Card"));
-    expect(await store.has("exists")).toBe(true);
+    await store.set(KEY1, makeFiles("Card"));
+    expect(await store.has(KEY1)).toBe(true);
   });
 
   test("has() returns false for missing key", async () => {
-    expect(await store.has("nope")).toBe(false);
+    expect(await store.has(KEY3)).toBe(false);
   });
 
   test("set() creates cache directory if missing", async () => {
     const nestedDir = join(cacheDir, "deep", "nested", "cache");
     const nestedStore = new CacheStore(nestedDir);
 
-    await nestedStore.set("key", makeFiles("Nested"));
-    const entry = await nestedStore.get("key");
+    await nestedStore.set(KEY_NESTED, makeFiles("Nested"));
+    const entry = await nestedStore.get(KEY_NESTED);
     expect(entry).not.toBeNull();
     expect(entry?.files[0]!.path).toBe("components/Nested.tsx");
   });
 
   test("clear() removes all entries", async () => {
-    await store.set("a", makeFiles("A"));
-    await store.set("b", makeFiles("B"));
+    await store.set(KEY_A, makeFiles("A"));
+    await store.set(KEY_B, makeFiles("B"));
 
     await store.clear();
 
-    expect(await store.has("a")).toBe(false);
-    expect(await store.has("b")).toBe(false);
+    expect(await store.has(KEY_A)).toBe(false);
+    expect(await store.has(KEY_B)).toBe(false);
   });
 
   test("clear() keeps directory intact", async () => {
-    await store.set("a", makeFiles("A"));
+    await store.set(KEY_A, makeFiles("A"));
     await store.clear();
 
     // directory still exists — can write again
-    await store.set("new", makeFiles("New"));
-    expect(await store.has("new")).toBe(true);
+    await store.set(KEY1, makeFiles("New"));
+    expect(await store.has(KEY1)).toBe(true);
   });
 
   test("multiple entries coexist", async () => {
-    await store.set("x", makeFiles("X"));
-    await store.set("y", makeFiles("Y"));
-    await store.set("z", makeFiles("Z"));
+    await store.set(KEY_A, makeFiles("X"));
+    await store.set(KEY_B, makeFiles("Y"));
+    await store.set(KEY_C, makeFiles("Z"));
 
-    const x = await store.get("x");
-    const y = await store.get("y");
-    const z = await store.get("z");
+    const x = await store.get(KEY_A);
+    const y = await store.get(KEY_B);
+    const z = await store.get(KEY_C);
 
     expect(x?.files[0]!.path).toBe("components/X.tsx");
     expect(y?.files[0]!.path).toBe("components/Y.tsx");
     expect(z?.files[0]!.path).toBe("components/Z.tsx");
+  });
+
+  test("rejects cache key with path traversal", () => {
+    expect(() => store.set("../../../etc/passwd", makeFiles("X"))).toThrow(
+      "invalid cache key",
+    );
+  });
+
+  test("rejects cache key with non-hex chars", () => {
+    expect(() => store.set("abc-123", makeFiles("X"))).toThrow(
+      "invalid cache key",
+    );
+  });
+
+  test("rejects non-hex key on get", () => {
+    expect(() => store.get("not_hex_key!")).toThrow("invalid cache key");
   });
 
   test("files array preserved exactly", async () => {
@@ -118,8 +145,8 @@ describe("CacheStore", () => {
       { path: "c.test.tsx", content: "content-c", hash: "hc" },
     ];
 
-    await store.set("multi", files);
-    const entry = await store.get("multi");
+    await store.set(KEY_MULTI, files);
+    const entry = await store.get(KEY_MULTI);
 
     expect(entry?.files).toHaveLength(3);
     expect(entry?.files).toEqual(files);

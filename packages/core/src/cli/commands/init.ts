@@ -8,7 +8,7 @@
 
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import type { Command } from "commander";
 import * as p from "@clack/prompts";
 import type { InitAIConfig } from "../../ai/init-gen.js";
@@ -358,17 +358,29 @@ interface ScaffoldOptions {
   colorsYaml: string | null;
 }
 
+/** Resolve path within root and reject traversal attempts */
+function safePath(root: string, relativePath: string): string {
+  if (relativePath.includes("..") || relativePath.startsWith("/")) {
+    throw new Error(`path traversal blocked: ${relativePath}`);
+  }
+  const full = resolve(root, relativePath);
+  if (!full.startsWith(resolve(root) + "/") && full !== resolve(root)) {
+    throw new Error(`path escapes project root: ${relativePath}`);
+  }
+  return full;
+}
+
 async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
   const { cwd, projectName, force } = opts;
 
   // Create directories
   const dirs = ["stitch/tokens", "stitch/components"];
   for (const dir of dirs) {
-    await mkdir(join(cwd, dir), { recursive: true });
+    await mkdir(safePath(cwd, dir), { recursive: true });
   }
 
   // Write config
-  await writeFile(join(cwd, CONFIG_FILE), buildConfig(opts), "utf-8");
+  await writeFile(safePath(cwd, CONFIG_FILE), buildConfig(opts), "utf-8");
 
   // Write tokens
   const tokens: [string, string][] = [
@@ -381,7 +393,7 @@ async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
   ];
 
   for (const [path, content] of tokens) {
-    const fullPath = join(cwd, path);
+    const fullPath = safePath(cwd, path);
     if (!existsSync(fullPath) || force) {
       await writeFile(fullPath, content, "utf-8");
     }
@@ -390,14 +402,14 @@ async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
   // Write components
   for (const name of opts.components) {
     const path = `stitch/components/${name.toLowerCase()}.yaml`;
-    const fullPath = join(cwd, path);
+    const fullPath = safePath(cwd, path);
     if (!existsSync(fullPath) || force) {
       await writeFile(fullPath, getComponentTemplate(name), "utf-8");
     }
   }
 
   // Write design prompt
-  const promptPath = join(cwd, "stitch/prompt.md");
+  const promptPath = safePath(cwd, "stitch/prompt.md");
   if (!existsSync(promptPath) || force) {
     const promptContent =
       opts.designPrompt ?? designPromptTemplate(projectName);

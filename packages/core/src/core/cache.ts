@@ -14,6 +14,10 @@ export class CacheStore {
   constructor(private readonly cacheDir: string) {}
 
   private path(cacheKey: string): string {
+    // Prevent path traversal — cache keys must be hex-only (sha256 output)
+    if (!/^[a-f0-9]+$/.test(cacheKey)) {
+      throw new Error(`invalid cache key: ${cacheKey}`);
+    }
     return join(this.cacheDir, `${cacheKey}.json`);
   }
 
