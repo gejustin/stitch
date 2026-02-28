@@ -257,6 +257,8 @@ export function generateTailwindTheme(tokens: ResolvedTokens): string {
   lines.push('@import "tailwindcss";');
   lines.push('@import "./tokens.css";');
   lines.push("");
+  lines.push("@source '../components';");
+  lines.push("");
   lines.push("@theme {");
 
   // Only semantic tokens (those with references) go in @theme

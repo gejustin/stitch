@@ -87,6 +87,10 @@
             "typescript": {
               "type": "string",
               "enum": ["strict"]
+            },
+            "storybook": {
+              "type": "boolean",
+              "description": "Generate CSF3 Storybook stories alongside components"
             }
           },
           "additionalProperties": false

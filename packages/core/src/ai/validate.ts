@@ -236,8 +236,8 @@ export async function validateGeneratedCode(
 
 // ─── extractCode ───────────────────────────────────────────────
 
-export function extractCode(response: string): string {
-  // Match all code blocks: ```lang\n...\n``` or ```\n...\n```
+/** Extract all fenced code blocks from an AI response. */
+function extractAllBlocks(response: string): string[] {
   const fencePattern =
     /```(?:tsx|typescript|ts|jsx|javascript|js)?\s*\n([\s\S]*?)```/g;
   const blocks: string[] = [];
@@ -251,14 +251,49 @@ export function extractCode(response: string): string {
     match = fencePattern.exec(response);
   }
 
+  return blocks;
+}
+
+/** Returns true if a code block is a Storybook story file. */
+function isStoryBlock(code: string): boolean {
+  return code.includes("@storybook/react");
+}
+
+export function extractCode(response: string): string {
+  const blocks = extractAllBlocks(response);
+
   if (blocks.length === 0) {
-    // No fences — return as-is (assume raw code)
     return response;
   }
 
-  // Take the longest block
-  let longest = blocks[0] ?? "";
-  for (const block of blocks) {
+  // Filter out story blocks before taking longest
+  const componentBlocks = blocks.filter((b) => !isStoryBlock(b));
+
+  // If all blocks are stories, fall back to all blocks
+  const candidates = componentBlocks.length > 0 ? componentBlocks : blocks;
+
+  let longest = candidates[0] ?? "";
+  for (const block of candidates) {
+    if (block.length > longest.length) {
+      longest = block;
+    }
+  }
+
+  return longest;
+}
+
+// ─── extractStoryCode ──────────────────────────────────────────
+
+/** Extract the Storybook story code block from an AI response. */
+export function extractStoryCode(response: string): string | null {
+  const blocks = extractAllBlocks(response);
+  const storyBlocks = blocks.filter((b) => isStoryBlock(b));
+
+  if (storyBlocks.length === 0) return null;
+
+  // Take the longest story block
+  let longest = storyBlocks[0] ?? "";
+  for (const block of storyBlocks) {
     if (block.length > longest.length) {
       longest = block;
     }

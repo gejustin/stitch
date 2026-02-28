@@ -16,6 +16,10 @@
       "minLength": 1,
       "description": "Design intent — prose, not implementation"
     },
+    "category": {
+      "type": "string",
+      "description": "Storybook folder grouping (e.g., Forms, Layout, Feedback)"
+    },
     "tokens": {
       "type": "object",
       "properties": {

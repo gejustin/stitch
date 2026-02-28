@@ -14,7 +14,11 @@ import type {
   TokenUsage,
 } from "../types.js";
 import { buildSystemBlocks, buildUserMessage } from "./prompts.js";
-import { extractCode, validateGeneratedCode } from "./validate.js";
+import {
+  extractCode,
+  extractStoryCode,
+  validateGeneratedCode,
+} from "./validate.js";
 
 // ─── Minimal client interface ───────────────────────────────────
 // Both Anthropic and AnthropicVertex satisfy this structurally.
@@ -216,19 +220,26 @@ export class AIService implements IAIGenerationService {
       // Extract code
       const code = extractCode(responseText);
 
+      // Extract story code (if storybook enabled)
+      const storyCode = request.targetConfig.options?.storybook
+        ? extractStoryCode(responseText)
+        : null;
+
       // Validate
       reporter.update("Validating...");
       const validation = await validateGeneratedCode(code);
 
       if (validation.status === "pass") {
         // TODO: Biome format the code here (MVP: skip, validation gate sufficient)
-        return {
+        const result: GenerationResult = {
           component: request.component.name,
           status: "succeeded",
           code,
           retries: attempt - 1,
           usage,
         };
+        if (storyCode) result.storyCode = storyCode;
+        return result;
       }
 
       // Collect errors for retry context

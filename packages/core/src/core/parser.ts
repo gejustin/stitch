@@ -130,6 +130,8 @@ export async function parseComponentSpecs(
       specHash,
       sourcePath: filePath,
     };
+    if (comp["category"] !== undefined)
+      parsed.category = comp["category"] as string;
     if (comp["variants"] !== undefined)
       parsed.variants = comp["variants"] as ParsedComponent["variants"];
     if (comp["sizes"] !== undefined)

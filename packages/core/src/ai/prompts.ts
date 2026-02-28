@@ -82,6 +82,21 @@ const ROLE_BLOCK = `You are generating React components for a design system.
 React 19+, TypeScript strict, CVA + Tailwind v4, cn() utility.
 No runtime dependencies beyond React, CVA, clsx, tailwind-merge.`;
 
+const STORYBOOK_BLOCK = `## Storybook Story Generation
+
+After the component code block, generate a SECOND \`\`\`tsx code block containing a CSF3 Storybook story file.
+
+Rules:
+- Import Meta and StoryObj from "@storybook/react" (type-only import for Meta, StoryObj)
+- Import the component from the relative path (e.g. \`import { Button } from "./button"\`)
+- Title format: "{Category}/{ComponentName}" — use the component's category if provided, otherwise infer (Forms, Layout, Feedback, Overlay, Navigation, Data Display, Actions)
+- Export \`const meta = { ... } satisfies Meta<typeof Component>\` then \`export default meta\`
+- Define \`type Story = StoryObj<typeof meta>\`
+- Include: Default story, one story per variant (if any), one Sizes story showing all sizes (if any)
+- For compound components (Dialog, Popover, Tooltip, Tabs, etc.): import all sub-components, use render functions with realistic composition, use \`defaultOpen\` for overlay components so they render visibly
+- No \`@storybook/addon-*\` imports — just core CSF3
+- Keep stories concise — minimal realistic content, not lorem ipsum`;
+
 /** Build system blocks: role, design prompt (optional), template, tokens+theme, target config (cached). */
 export function buildSystemBlocks(
   template: PromptTemplate,
@@ -113,7 +128,12 @@ export function buildSystemBlocks(
     text: `## Resolved Tokens\n${tokenLines}\n\n## Theme\n${themeBlock}`,
   });
 
-  // Block 5: Target config (gets cache_control)
+  // Block 5 (optional): Storybook story generation instructions
+  if (targetConfig.options?.storybook) {
+    blocks.push({ type: "text", text: STORYBOOK_BLOCK });
+  }
+
+  // Block 6: Target config (gets cache_control)
   const configLines = formatTargetConfig(targetConfig);
   blocks.push({
     type: "text",
