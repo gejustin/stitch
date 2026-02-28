@@ -20,32 +20,96 @@ MVP. YAML specs in, React components out. Deterministic token compilation + AI-g
 - [x] README, LICENSE, SPEC.md
 - [x] Smoke tests: Button, Card, Combobox (920-line compound, first attempt)
 
-## v0.1.x — Polish
+## v0.1.x — Polish (DONE)
 
-Repo quality, structure, CI. No new features.
+Repo quality, structure, tooling. No new features.
 
-- [ ] Bun workspaces monorepo (packages/ layout, NX deferred)
-- [ ] CI: GitHub Actions (typecheck + lint + test on push)
-- [ ] AI provider config in stitch.config.yaml (replace env var coupling)
-  ```yaml
-  ai:
-    provider: vertex # anthropic | vertex | (openai, ollama later)
-    model: claude-sonnet-4-6
-    region: us-east5
-    project: my-gcp-project
-  ```
-- [ ] Prompt template iteration (improve generation quality from real usage)
+- [x] AI provider config in stitch.config.yaml (`config.ai > env vars > defaults`)
+- [x] Trunk.io replacing Biome (Prettier + ESLint, shell hooks, git hooks)
+- [x] Bun workspaces monorepo (packages/core/, @tsconfig/bun + @tsconfig/strictest)
+- [x] All 139 strict TS violations fixed (not relaxed)
+- [x] All deps upgraded to latest (anthropic 0.78, typescript 5.9, node 24.14 LTS)
+- [x] Custom bun trunk plugin (all dev tools trunk-managed)
+- [x] Devcontainer (trunk-first setup)
+- [x] Default `stitch/` directory convention (tokens + components optional in config)
+- [x] Design prompt support (`config.prompt` → injected into AI system blocks)
+- [x] Prompt template enforces CSS custom properties (no hardcoded hex)
+- [x] Hydrogen design system: dark-first, plasma blue (#4D9EFF), Instrument Serif + DM Sans
+- [x] Preview app (Vite, symlinks to dist/)
+- [x] Button compiled with Hydrogen design prompt — glow-on-hover, CSS vars, dark palette
 
-## v0.2 — Dogfood + Playground
+## v0.2 — Default Component Set + Playground
 
-Stitch builds its own design system. The playground is the first real consumer.
+Stitch ships a default set of component specs. Users get a real design system for free. The playground is the first consumer.
 
-### Design System (Nord theme)
+### Default Component Specs (~25 specs)
 
-- [ ] Nord token specs: colors (polar night, snow storm, frost, aurora), typography, spacing, shadows, borders, motion
-- [ ] Core components: Button, Input, Card, Badge, Tag
-- [ ] Compound components: Combobox, Dialog, Dropdown
-- [ ] Generate all components via Stitch, lock approved output
+Researched from shadcn/ui, Radix, Ark UI, Mantine, Chakra v3. Universal tier = components in 4+/5 libraries.
+
+**Actions:**
+
+- [ ] Button (DONE — Hydrogen version exists)
+
+**Forms (9):**
+
+- [ ] Checkbox
+- [ ] Combobox (compound — exists as test fixture, needs Hydrogen version)
+- [ ] Input
+- [ ] RadioGroup
+- [ ] SegmentedControl
+- [ ] Select
+- [ ] Slider
+- [ ] Switch
+- [ ] Textarea
+
+**Layout (3):**
+
+- [ ] AspectRatio
+- [ ] Card
+- [ ] Separator
+
+**Feedback (4):**
+
+- [ ] Progress
+- [ ] Skeleton
+- [ ] Spinner
+- [ ] Toast (compound)
+
+**Overlay (3):**
+
+- [ ] Dialog (compound — includes Drawer variant, not separate spec)
+- [ ] Popover (compound)
+- [ ] Tooltip
+
+**Navigation (2):**
+
+- [ ] Pagination
+- [ ] Tabs
+
+**Data Display (6):**
+
+- [ ] Accordion (compound)
+- [ ] Avatar
+- [ ] Badge
+- [ ] Collapsible
+- [ ] Kbd
+- [ ] Table
+
+**Skipped by design:**
+
+- Typography components (Text, Heading, Link, Code) — token-level, CSS handles it
+- Layout primitives (Flex, Grid, Stack, Container) — Tailwind classes, no spec needed
+- HoverCard — merged into Popover behavior
+- ScrollArea — browser-native or CSS-only
+- Drawer/Sheet — merged into Dialog as variants
+
+### Hydrogen Design System
+
+- [x] Token specs: colors (Void/Plasma/Signal), typography (Instrument Serif + DM Sans), spacing, borders, shadows, motion
+- [x] Design prompt (hydrogen.md) wired into pipeline
+- [ ] Compile all ~25 components with Hydrogen design prompt
+- [ ] Lock approved output
+- [ ] Publish as reference implementation
 
 ### Playground (`stitch playground`)
 
@@ -53,12 +117,16 @@ Stitch builds its own design system. The playground is the first real consumer.
 - [ ] Side-by-side: spec editor (left) + generated preview (right)
 - [ ] Live compile: edit spec, see component update
 - [ ] Version history with diff view
-- [ ] Built with Stitch's own Nord design system (dogfood)
-- [ ] The DX that makes non-deterministic AI output manageable
+- [ ] Built with Hydrogen design system (dogfood)
+
+### CI
+
+- [ ] GitHub Actions: typecheck + lint + test on push
+- [ ] `trunk check` in CI
 
 ## v0.3 — Storybook Target
 
-First non-AI target. Deterministic story generation from specs. Validates multi-target architecture.
+First non-AI target. Deterministic story generation from specs.
 
 - [ ] CSF3 story generation from component specs
 - [ ] Args/argTypes derived from variants, sizes, slots
@@ -89,16 +157,25 @@ Not scheduled. Tracked for architectural awareness.
 - [ ] Spec registry (`stitch add @community/button-spec`)
 - [ ] Multi-target compilation (Vue, Svelte, Web Components from one spec set)
 - [ ] Docs target (deterministic HTML component showcase)
+- [ ] Common tier components (+30: Alert, Breadcrumb, Drawer standalone, TreeView, Calendar, etc.)
 
 ## Architectural Decisions
 
-| Decision             | Choice                                  | Rationale                                                                |
-| -------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| Monorepo             | Bun workspaces now, NX when 3+ packages | Structure without overhead. NX adds value when build graph matters.      |
-| Playground framework | React                                   | Working target exists. Dogfood immediately.                              |
-| Design system theme  | Nord                                    | Clean, professional, good contrast ratios.                               |
-| AI provider config   | stitch.config.yaml `ai:` block          | Decouple from env vars. Extensible to other providers.                   |
-| Biome formatting     | Scratched                               | Consumer's formatter handles it. Generated code is valid TS, not pretty. |
-| Storybook approach   | Rides component target                  | Not a separate framework. React target → React stories.                  |
-| Cache architecture   | Local-only, remote-ready                | Cache key computation extractable. Storage backend swappable later.      |
-| npm publish          | Deferred                                | Hone repo quality + CI first.                                            |
+| Decision                   | Choice                             | Rationale                                                           |
+| -------------------------- | ---------------------------------- | ------------------------------------------------------------------- |
+| Monorepo                   | Bun workspaces, NX deferred        | Structure without overhead. NX when build graph matters.            |
+| Playground framework       | React                              | Working target exists. Dogfood immediately.                         |
+| Design system              | Hydrogen (dark-first, plasma blue) | Original palette from H physics. Not Nord.                          |
+| Type pairing               | Instrument Serif + DM Sans         | Serif warmth in dark env. NOT single-font.                          |
+| AI provider config         | `stitch.config.yaml` `ai:` block   | Config > env vars > defaults. Extensible.                           |
+| Design prompt              | Optional `config.prompt` path      | Markdown injected into AI system blocks.                            |
+| Formatting                 | Trunk (Prettier + ESLint)          | Replaced Biome. Shell hooks manage all tools.                       |
+| Biome formatting of output | Scratched                          | Consumer's formatter handles it.                                    |
+| Storybook approach         | Rides component target             | Not a framework. React target → React stories.                      |
+| Cache architecture         | Local-only, remote-ready           | Cache key extractable. Storage backend swappable.                   |
+| npm publish                | Only @stitch-ds/core               | Monorepo is cosmetic, for dev isolation.                            |
+| Default components         | Universal tier (31→~25 specs)      | shadcn/Radix/Ark/Mantine/Chakra research. Ship floor, expand later. |
+| Typography components      | Skip                               | Token-level. CSS handles Text/Heading/Link/Code.                    |
+| Layout primitives          | Skip                               | Tailwind classes. No spec for Flex/Grid/Stack.                      |
+| Dialog + Drawer            | Merged                             | Same pattern, variant-level difference.                             |
+| tsconfig strictness        | Full @tsconfig/strictest           | 139 violations fixed properly, not relaxed.                         |
