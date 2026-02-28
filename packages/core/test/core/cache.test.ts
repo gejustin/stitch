@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -62,12 +63,14 @@ describe("CacheStore", () => {
     expect(entry).toBeNull();
   });
 
-  test("get() returns null for corrupted file", async () => {
+  test("get() returns null for corrupted file and deletes it", async () => {
     const filePath = join(cacheDir, `${KEY_CORRUPT}.json`);
     await Bun.write(filePath, "not valid json {{{");
 
     const entry = await store.get(KEY_CORRUPT);
     expect(entry).toBeNull();
+    // Corrupt file should be cleaned up
+    expect(existsSync(filePath)).toBe(false);
   });
 
   test("has() returns true after set()", async () => {

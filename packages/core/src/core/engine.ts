@@ -771,8 +771,10 @@ export class StitchEngine {
   ): Promise<void> {
     const outputDir = targetConfig.output;
 
-    // Write component files (includes AI-generated stories when present)
+    // Collect component files for parallel write
     const succeededNames: string[] = [];
+    const writes: Promise<void>[] = [];
+
     for (const result of results) {
       if (
         (result.status === "succeeded" || result.status === "cached") &&
@@ -780,76 +782,76 @@ export class StitchEngine {
       ) {
         succeededNames.push(result.component);
         for (const file of result.files) {
-          await this.writeFileIfChanged(
-            join(outputDir, file.path),
-            file.content,
+          writes.push(
+            this.writeFileIfChanged(join(outputDir, file.path), file.content),
           );
         }
       }
     }
 
     // Token files
-    await this.writeFileIfChanged(
-      join(outputDir, "tokens", "tokens.css"),
-      tokensCSSContent,
-    );
-    await this.writeFileIfChanged(
-      join(outputDir, "tokens", "tailwind.css"),
-      tailwindCSSContent,
-    );
-
-    // Utility file
-    await this.writeFileIfChanged(
-      join(outputDir, "lib", "utils.ts"),
-      generateUtilsFile(),
-    );
-
-    // Master barrel — all succeeded/cached components
-    await this.writeFileIfChanged(
-      join(outputDir, "components", "index.ts"),
-      generateMasterBarrel(succeededNames),
+    writes.push(
+      this.writeFileIfChanged(
+        join(outputDir, "tokens", "tokens.css"),
+        tokensCSSContent,
+      ),
+      this.writeFileIfChanged(
+        join(outputDir, "tokens", "tailwind.css"),
+        tailwindCSSContent,
+      ),
+      this.writeFileIfChanged(
+        join(outputDir, "lib", "utils.ts"),
+        generateUtilsFile(),
+      ),
     );
 
-    // Root barrel
-    await this.writeFileIfChanged(
-      join(outputDir, "index.ts"),
-      generateRootBarrel(succeededNames),
-    );
-
-    // Package.json (component-only, no storybook deps)
-    await this.writeFileIfChanged(
-      join(outputDir, "package.json"),
-      generatePackageJson(),
+    // Barrel + package files (depend on succeededNames already collected)
+    writes.push(
+      this.writeFileIfChanged(
+        join(outputDir, "components", "index.ts"),
+        generateMasterBarrel(succeededNames),
+      ),
+      this.writeFileIfChanged(
+        join(outputDir, "index.ts"),
+        generateRootBarrel(succeededNames),
+      ),
+      this.writeFileIfChanged(
+        join(outputDir, "package.json"),
+        generatePackageJson(),
+      ),
     );
 
     // Storybook config at dist root (parent of target output)
     if (targetConfig.options?.storybook) {
       const distRoot = dirname(outputDir);
-      // Target dir name relative to dist root (e.g. "react")
       const targetDir =
         outputDir.replace(/\/+$/, "").split("/").pop() || "react";
 
-      await this.writeFileIfChanged(
-        join(distRoot, ".storybook", "main.ts"),
-        generateStorybookMain([targetDir]),
-      );
-      await this.writeFileIfChanged(
-        join(distRoot, ".storybook", "preview.ts"),
-        generateStorybookPreview(targetDir),
-      );
-      await this.writeFileIfChanged(
-        join(distRoot, ".storybook", "storybook.css"),
-        generateStorybookCSS(resolvedTokens),
-      );
-      await this.writeFileIfChanged(
-        join(distRoot, ".storybook", "preview-head.html"),
-        generateStorybookPreviewHead(resolvedTokens),
-      );
-      await this.writeFileIfChanged(
-        join(distRoot, "package.json"),
-        generateStorybookPackageJson(),
+      writes.push(
+        this.writeFileIfChanged(
+          join(distRoot, ".storybook", "main.ts"),
+          generateStorybookMain([targetDir]),
+        ),
+        this.writeFileIfChanged(
+          join(distRoot, ".storybook", "preview.ts"),
+          generateStorybookPreview(targetDir),
+        ),
+        this.writeFileIfChanged(
+          join(distRoot, ".storybook", "storybook.css"),
+          generateStorybookCSS(resolvedTokens),
+        ),
+        this.writeFileIfChanged(
+          join(distRoot, ".storybook", "preview-head.html"),
+          generateStorybookPreviewHead(resolvedTokens),
+        ),
+        this.writeFileIfChanged(
+          join(distRoot, "package.json"),
+          generateStorybookPackageJson(),
+        ),
       );
     }
+
+    await Promise.all(writes);
   }
 
   private async writeFileIfChanged(

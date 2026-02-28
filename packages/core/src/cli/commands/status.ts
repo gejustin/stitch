@@ -7,6 +7,7 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
+import { ExitCode } from "../exit-codes.js";
 import { formatStatusTable } from "../format.js";
 
 /** Exported action for lazy-loading from CLI entry point */
@@ -24,7 +25,7 @@ export async function statusAction(opts: any): Promise<void> {
     }
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
-    process.exit(3);
+    process.exit(ExitCode.CONFIG_ERROR);
   }
 }
 
@@ -32,7 +33,7 @@ export function registerStatusCommand(program: Command): void {
   program
     .command("status")
     .description("Show component build status")
-    .option("--target <name>", "filter by target")
-    .option("--json", "output as JSON")
+    .option("-t, --target <name>", "filter by target")
+    .option("-j, --json", "output as JSON")
     .action(statusAction);
 }

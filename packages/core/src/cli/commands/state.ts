@@ -10,6 +10,7 @@ import { CacheStore } from "../../core/cache.js";
 import { loadConfig } from "../../core/config.js";
 import { StateExporter } from "../../core/state-export.js";
 import { StateManager } from "../../core/state.js";
+import { ExitCode } from "../exit-codes.js";
 
 /** Exported action for lazy-loading from CLI entry point */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,7 +35,7 @@ export async function stateExportAction(opts: any): Promise<void> {
     console.log(`Exported ${compCount} component(s) to ${opts.output}`);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
-    process.exit(1);
+    process.exit(ExitCode.ERROR);
   }
 }
 
@@ -73,7 +74,7 @@ export async function stateImportAction(
     }
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
-    process.exit(1);
+    process.exit(ExitCode.ERROR);
   }
 }
 
@@ -83,14 +84,14 @@ export function registerStateCommand(program: Command): void {
   stateCmd
     .command("export")
     .description("Export state + artifacts to a portable bundle")
-    .option("--output <path>", "output file path", "stitch-export.json")
-    .option("--component <name>", "export specific component only")
+    .option("-o, --output <path>", "output file path", "stitch-export.json")
+    .option("-c, --component <name>", "export specific component only")
     .action(stateExportAction);
 
   stateCmd
     .command("import <path>")
     .description("Import state + artifacts from an export bundle")
-    .option("--component <name>", "import specific component only")
-    .option("--force", "overwrite locked components")
+    .option("-c, --component <name>", "import specific component only")
+    .option("-f, --force", "overwrite locked components")
     .action(stateImportAction);
 }

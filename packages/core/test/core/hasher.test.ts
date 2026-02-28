@@ -18,10 +18,16 @@ describe("hasher", () => {
       expect(a).not.toBe(b);
     });
 
-    test("concatenates multiple inputs in order", () => {
+    test("delimited inputs differ from plain concatenation", () => {
       const combined = hash("helloworld");
       const separate = hash("hello", "world");
-      expect(combined).toBe(separate);
+      expect(combined).not.toBe(separate);
+    });
+
+    test("boundary ambiguity resolved by delimiter", () => {
+      const a = hash("ab", "c");
+      const b = hash("a", "bc");
+      expect(a).not.toBe(b);
     });
 
     test("empty input produces valid 64-char hex", () => {

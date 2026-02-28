@@ -5,6 +5,7 @@
  * Unlocks all artifacts — user must re-approve after rollback.
  */
 
+import { createInterface } from "node:readline";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -13,6 +14,17 @@ import { CacheStore } from "../../core/cache.js";
 import { loadConfig } from "../../core/config.js";
 import { rollbackNotFound } from "../../core/errors.js";
 import { StateManager } from "../../core/state.js";
+import { ExitCode } from "../exit-codes.js";
+
+async function confirmPrompt(message: string): Promise<boolean> {
+  const rl = createInterface({ input: process.stdin, output: process.stderr });
+  return new Promise((resolve) => {
+    rl.question(`${message} [y/N] `, (answer) => {
+      rl.close();
+      resolve(answer.trim().toLowerCase() === "y");
+    });
+  });
+}
 
 /** Exported action for lazy-loading from CLI entry point */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,7 +43,7 @@ export async function rollbackAction(
 
     if (!targetConfig) {
       console.error(`Unknown target: ${targetName}`);
-      process.exit(1);
+      process.exit(ExitCode.ERROR);
     }
 
     let restoredCacheKey: string | null = null;
@@ -60,7 +72,7 @@ export async function rollbackAction(
       console.error(
         `Cache entry ${restoredCacheKey} not found. Use 'stitch state import' to restore from an export bundle.`,
       );
-      process.exit(1);
+      process.exit(ExitCode.ERROR);
     }
 
     if (opts.dryRun) {
@@ -69,6 +81,27 @@ export async function rollbackAction(
         console.log(`  ${f.path}`);
       }
       return;
+    }
+
+    // Confirmation gate
+    if (!opts.yes) {
+      const isTTY = process.stdin.isTTY;
+      if (!isTTY) {
+        console.error(
+          "Non-interactive mode requires --yes flag for rollback.",
+        );
+        process.exit(ExitCode.ERROR);
+      }
+
+      console.error(`Will overwrite ${component} (${targetName}):`);
+      for (const f of cached.files) {
+        console.error(`  ${f.path}`);
+      }
+      const confirmed = await confirmPrompt("Proceed?");
+      if (!confirmed) {
+        console.error("Rollback cancelled.");
+        process.exit(ExitCode.SUCCESS);
+      }
     }
 
     // Write restored files
@@ -88,7 +121,7 @@ export async function rollbackAction(
     console.log("All artifacts unlocked — re-approve with 'stitch lock'");
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
-    process.exit(1);
+    process.exit(ExitCode.ERROR);
   }
 }
 
@@ -96,7 +129,8 @@ export function registerRollbackCommand(program: Command): void {
   program
     .command("rollback <component>")
     .description("Restore previous generation from history")
-    .option("--target <name>", "target to rollback", "react")
-    .option("--dry-run", "show what would be restored without writing")
+    .option("-t, --target <name>", "target to rollback", "react")
+    .option("-n, --dry-run", "show what would be restored without writing")
+    .option("-y, --yes", "skip confirmation prompt")
     .action(rollbackAction);
 }

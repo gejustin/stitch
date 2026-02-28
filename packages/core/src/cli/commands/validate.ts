@@ -7,6 +7,7 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
+import { ExitCode } from "../exit-codes.js";
 import { formatValidation } from "../format.js";
 
 /** Exported action for lazy-loading from CLI entry point */
@@ -28,10 +29,10 @@ export async function validateAction(opts: any): Promise<void> {
       }
     }
 
-    process.exit(summary.valid ? 0 : 1);
+    process.exit(summary.valid ? ExitCode.SUCCESS : ExitCode.ERROR);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
-    process.exit(3);
+    process.exit(ExitCode.CONFIG_ERROR);
   }
 }
 
@@ -39,6 +40,6 @@ export function registerValidateCommand(program: Command): void {
   program
     .command("validate")
     .description("Validate specs and tokens without compiling")
-    .option("--json", "output as JSON")
+    .option("-j, --json", "output as JSON")
     .action(validateAction);
 }

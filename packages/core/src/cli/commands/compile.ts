@@ -12,6 +12,7 @@ import type {
   CompileSummary,
   StitchConfig,
 } from "../../types.js";
+import { ExitCode } from "../exit-codes.js";
 import {
   formatCompileResult,
   formatEvent,
@@ -21,18 +22,23 @@ import {
 } from "../format.js";
 
 const EXIT = {
-  OK: 0,
-  COMPILE: 1,
-  SPEC: 2,
-  CONFIG: 3,
-  INTERRUPTED: 130,
+  OK: ExitCode.SUCCESS,
+  COMPILE: ExitCode.ERROR,
+  SPEC: ExitCode.SPEC_ERROR,
+  CONFIG: ExitCode.CONFIG_ERROR,
+  INTERRUPTED: ExitCode.SIGINT,
 } as const;
 
 /** Exported action for lazy-loading from CLI entry point */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function compileAction(opts: any): Promise<void> {
+  const target = opts.target ?? "react";
+  if (!opts.target && !opts.json) {
+    console.error(`Compiling for ${target} (use --target to change)`);
+  }
+
   const request: CompileRequest = {
-    target: opts.target,
+    target,
     component: opts.component,
     force: opts.force ?? false,
     dryRun: opts.dryRun ?? false,
@@ -58,13 +64,25 @@ export async function compileAction(opts: any): Promise<void> {
     if (opts.json) {
       engine.on("*", (event) => console.log(formatEvent(event)));
     } else {
-      if (verbose) {
-        engine.on("component:start", (event) => {
-          if (event.type === "component:start") {
-            console.error(`  [verbose] compiling ${event.component}…`);
-          }
-        });
-      }
+      // Progress tracking
+      let totalComponents = 0;
+      let startedCount = 0;
+
+      engine.on("build:start", (event) => {
+        if (event.type === "build:start") {
+          totalComponents = event.components;
+        }
+      });
+
+      engine.on("component:start", (event) => {
+        if (event.type === "component:start") {
+          startedCount++;
+          console.error(
+            `  [${startedCount}/${totalComponents}] Generating ${event.component}…`,
+          );
+        }
+      });
+
       engine.on("component:done", (event) => {
         if (event.type === "component:done") {
           const line = formatCompileResult(event.result);
@@ -76,9 +94,13 @@ export async function compileAction(opts: any): Promise<void> {
           if (verbose) {
             const r = event.result;
             const ms = r.duration != null ? `${r.duration}ms` : "?";
-            console.error(`  [verbose] ${r.component}: ${r.status} (${ms})`);
+            console.error(
+              `  [verbose] ${r.component}: ${r.status} (${ms})`,
+            );
             if (r.retries != null && r.retries > 0) {
-              console.error(`  [verbose] ${r.component}: ${r.retries} retries`);
+              console.error(
+                `  [verbose] ${r.component}: ${r.retries} retries`,
+              );
             }
           }
         }
@@ -87,7 +109,9 @@ export async function compileAction(opts: any): Promise<void> {
         if (event.type === "tokens:resolved" && !isCI()) {
           console.log(`  Resolved ${event.count} tokens`);
           if (verbose) {
-            console.error(`  [verbose] token resolution: ${event.duration}ms`);
+            console.error(
+              `  [verbose] token resolution: ${event.duration}ms`,
+            );
           }
         }
       });
@@ -161,13 +185,13 @@ export function registerCompileCommand(program: Command): void {
   program
     .command("compile")
     .description("Compile specs into code")
-    .option("--target <name>", "single target")
-    .option("--component <name>", "single component (enables streaming)")
-    .option("--force", "ignore cache + locks")
-    .option("--dry-run", "show what would change")
+    .option("-t, --target <name>", "single target")
+    .option("-c, --component <name>", "single component (enables streaming)")
+    .option("-f, --force", "ignore cache + locks")
+    .option("-n, --dry-run", "show what would change")
     .option("--concurrency <n>", "max parallel AI requests", "8")
-    .option("--verbose", "full component list even for large builds")
-    .option("--json", "NDJSON streaming events")
+    .option("-v, --verbose", "full component list even for large builds")
+    .option("-j, --json", "NDJSON streaming events")
     .option("--no-validate", "skip post-generation typecheck")
     .option("--timeout <seconds>", "per-component AI timeout", "180")
     .action(compileAction);

@@ -11,12 +11,26 @@
  * but heavy module code only loads when that specific command is invoked.
  */
 
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
+
+// Build guard — if running from dist/ and key modules are missing, bail early
+const __dir = dirname(fileURLToPath(import.meta.url));
+if (!existsSync(join(__dir, "commands"))) {
+  console.error("Build output not found. Run `bun run build` first.");
+  process.exit(1);
+}
+
+const require = createRequire(import.meta.url);
+const pkg = require("../../package.json") as { version: string };
 
 const program = new Command()
   .name("stitch")
   .description("Design engine. Specs in, code out.")
-  .version("0.1.0");
+  .version(pkg.version);
 
 // ─── Commands ──────────────────────────────────────────────────
 // Each .action() dynamically imports its module on invoke only.
@@ -24,7 +38,7 @@ const program = new Command()
 program
   .command("init [name]")
   .description("Scaffold a new Stitch design system")
-  .option("--force", "overwrite existing files")
+  .option("-f, --force", "overwrite existing files")
   .option("--no-interactive", "skip interactive prompts, use templates only")
   .action(async (name: string | undefined, opts) => {
     const { initAction } = await import("./commands/init.js");
@@ -34,13 +48,13 @@ program
 program
   .command("compile")
   .description("Compile specs into code")
-  .option("--target <name>", "single target")
-  .option("--component <name>", "single component (enables streaming)")
-  .option("--force", "ignore cache + locks")
-  .option("--dry-run", "show what would change")
+  .option("-t, --target <name>", "single target")
+  .option("-c, --component <name>", "single component (enables streaming)")
+  .option("-f, --force", "ignore cache + locks")
+  .option("-n, --dry-run", "show what would change")
   .option("--concurrency <n>", "max parallel AI requests", "8")
-  .option("--verbose", "full component list even for large builds")
-  .option("--json", "NDJSON streaming events")
+  .option("-v, --verbose", "full component list even for large builds")
+  .option("-j, --json", "NDJSON streaming events")
   .option("--no-validate", "skip post-generation typecheck")
   .option("--timeout <seconds>", "per-component AI timeout", "180")
   .action(async (opts) => {
@@ -51,31 +65,31 @@ program
 program
   .command("status")
   .description("Show component build status")
-  .option("--target <name>", "filter by target")
-  .option("--json", "output as JSON")
+  .option("-t, --target <name>", "filter by target")
+  .option("-j, --json", "output as JSON")
   .action(async (opts) => {
     const { statusAction } = await import("./commands/status.js");
     await statusAction(opts);
   });
 
 program
-  .command("lock <component>")
+  .command("lock [component]")
   .description("Lock a component — skip on recompile")
-  .option("--target <name>", "lock for specific target only")
+  .option("-t, --target <name>", "lock for specific target only")
   .option("--artifact <kind>", "lock specific artifact: component | stories")
-  .option("--all", "lock all targets")
-  .action(async (component: string, opts) => {
+  .option("-a, --all", "lock all components")
+  .action(async (component: string | undefined, opts) => {
     const { lockAction } = await import("./commands/lock.js");
     await lockAction(component, opts);
   });
 
 program
-  .command("unlock <component>")
+  .command("unlock [component]")
   .description("Unlock a component — include in next compile")
-  .option("--target <name>", "unlock for specific target only")
+  .option("-t, --target <name>", "unlock for specific target only")
   .option("--artifact <kind>", "unlock specific artifact: component | stories")
-  .option("--all", "unlock all targets")
-  .action(async (component: string, opts) => {
+  .option("-a, --all", "unlock all components")
+  .action(async (component: string | undefined, opts) => {
     const { unlockAction } = await import("./commands/lock.js");
     await unlockAction(component, opts);
   });
@@ -83,8 +97,9 @@ program
 program
   .command("rollback <component>")
   .description("Restore previous generation from history")
-  .option("--target <name>", "target to rollback", "react")
-  .option("--dry-run", "show what would be restored without writing")
+  .option("-t, --target <name>", "target to rollback", "react")
+  .option("-n, --dry-run", "show what would be restored without writing")
+  .option("-y, --yes", "skip confirmation prompt")
   .action(async (component: string, opts) => {
     const { rollbackAction } = await import("./commands/rollback.js");
     await rollbackAction(component, opts);
@@ -96,8 +111,8 @@ const stateCmd = program.command("state").description("Manage build state");
 stateCmd
   .command("export")
   .description("Export state + artifacts to a portable bundle")
-  .option("--output <path>", "output file path", "stitch-export.json")
-  .option("--component <name>", "export specific component only")
+  .option("-o, --output <path>", "output file path", "stitch-export.json")
+  .option("-c, --component <name>", "export specific component only")
   .action(async (opts) => {
     const { stateExportAction } = await import("./commands/state.js");
     await stateExportAction(opts);
@@ -106,8 +121,8 @@ stateCmd
 stateCmd
   .command("import <path>")
   .description("Import state + artifacts from an export bundle")
-  .option("--component <name>", "import specific component only")
-  .option("--force", "overwrite locked components")
+  .option("-c, --component <name>", "import specific component only")
+  .option("-f, --force", "overwrite locked components")
   .action(async (path: string, opts) => {
     const { stateImportAction } = await import("./commands/state.js");
     await stateImportAction(path, opts);
@@ -116,7 +131,7 @@ stateCmd
 program
   .command("validate")
   .description("Validate specs and tokens without compiling")
-  .option("--json", "output as JSON")
+  .option("-j, --json", "output as JSON")
   .action(async (opts) => {
     const { validateAction } = await import("./commands/validate.js");
     await validateAction(opts);

@@ -179,6 +179,54 @@ Options:
   --all                 Unlock all targets
 ```
 
+### `stitch rollback <component>`
+
+Restore previous generation from history.
+
+```
+stitch rollback <component> [options]
+
+Options:
+  --target <name>       Target to rollback (default: react)
+  --dry-run             Show what would be restored without writing
+```
+
+### `stitch state export`
+
+Export state + artifacts to a portable bundle.
+
+```
+stitch state export [options]
+
+Options:
+  --output <path>       Output file path (default: stitch-export.json)
+  --component <name>    Export specific component only
+```
+
+### `stitch state import <path>`
+
+Import state + artifacts from an export bundle.
+
+```
+stitch state import <path> [options]
+
+Options:
+  --component <name>    Import specific component only
+  --force               Overwrite locked components
+```
+
+### `stitch init [name]`
+
+Scaffold a new Stitch design system. Interactive by default.
+
+```
+stitch init [name] [options]
+
+Options:
+  --force               Overwrite existing files
+  --no-interactive      Skip interactive prompts, use templates only
+```
+
 ## Config Reference
 
 `stitch.config.yaml` lives at the project root.
@@ -193,9 +241,12 @@ description: | # System personality. Flows into AI prompt.
   Professional but not sterile. Generous whitespace,
   confident typography, restrained color.
 
-# Required — paths relative to config file
+# Optional — paths relative to config file (defaults shown)
 tokens: stitch/tokens/ # Directory containing token YAML files
 components: stitch/components/ # Directory containing component YAML files
+
+# Optional — design system prompt file injected into AI context
+prompt: stitch/prompt.md
 
 # Required — at least one target
 targets:
@@ -204,6 +255,14 @@ targets:
     options:
       styling: cva+tailwind # Styling strategy (only cva+tailwind for now)
       typescript: strict # TypeScript mode
+      storybook: true # Generate CSF3 stories alongside components
+
+# Optional — AI provider config (overrides env vars)
+ai:
+  provider: anthropic # "anthropic" or "vertex"
+  model: claude-sonnet-4-6
+  region: us-east5 # Required for vertex
+  project: my-gcp-project # Required for vertex
 ```
 
 ## How It Works
@@ -237,6 +296,27 @@ YAML specs --> Parser --> Token Resolver --> CSS + @theme (deterministic)
 | Google Cloud Vertex AI | `ANTHROPIC_VERTEX_PROJECT_ID` + `CLOUD_ML_REGION` (fallback: `GOOGLE_CLOUD_PROJECT` for project ID) |
 
 Token compilation (YAML to CSS) works without any API key. Component generation requires a configured provider.
+
+## Error Codes
+
+| Code | Category   | Description                  | Common Fix                                                                      |
+| ---- | ---------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| S001 | Schema     | Schema violation             | Fix the YAML field flagged in the error message                                 |
+| S002 | Schema     | Unknown token reference      | Check token name spelling; error suggests closest match                         |
+| S003 | Schema     | Circular token reference     | Break the reference cycle shown in the error                                    |
+| S004 | Schema     | Config error                 | Ensure `stitch.config.yaml` exists and is valid YAML                            |
+| V001 | Validation | TypeScript validation failed | Fix type errors in generated code, or retry with `--force`                      |
+| V002 | Validation | Props mismatch               | Ensure exported props match spec variants                                       |
+| V003 | Validation | Missing variant in output    | Generated code must include all spec-defined variants                           |
+| A001 | AI         | AI generation timeout        | Increase `--timeout` or simplify the component spec                             |
+| A002 | AI         | AI API error                 | Check API key and network; see provider env vars above                          |
+| A003 | AI         | Retry exhausted              | Component failed after 3 attempts; simplify spec or check prompt                |
+| A004 | AI         | Batch timeout                | Batch job exceeded time limit                                                   |
+| X001 | State      | State file lock conflict     | Another stitch process may be running; wait or remove `.stitch/state.json.lock` |
+| X002 | State      | State corrupted              | Delete `.stitch/state.json` and recompile                                       |
+| X003 | State      | Output write failed          | Check file permissions and disk space                                           |
+| X004 | State      | Rollback not found           | Compile at least twice before rolling back, or use `stitch state import`        |
+| X005 | State      | Export bundle corrupted      | Re-export from a working state                                                  |
 
 ## Contributing
 

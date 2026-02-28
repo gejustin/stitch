@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 
 /** SHA-256 of concatenated inputs. Returns 64-char hex string. */
 export function hash(...inputs: string[]): string {
-  return createHash("sha256").update(inputs.join("")).digest("hex");
+  return createHash("sha256").update(inputs.join("\0")).digest("hex");
 }
 
 /** SHA-256 of file content. Returns 64-char hex string. */

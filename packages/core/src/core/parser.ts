@@ -48,15 +48,14 @@ async function readYamlFiles(
   }
 
   const yamlFiles = entries.filter((f) => f.endsWith(".yaml")).sort();
-  const results: { path: string; content: string }[] = [];
 
-  for (const file of yamlFiles) {
-    const filePath = resolve(dir, file);
-    const content = await readFile(filePath, "utf-8");
-    results.push({ path: filePath, content });
-  }
-
-  return results;
+  return Promise.all(
+    yamlFiles.map(async (file) => {
+      const filePath = resolve(dir, file);
+      const content = await readFile(filePath, "utf-8");
+      return { path: filePath, content };
+    }),
+  );
 }
 
 function parseYamlSafe(content: string, filePath: string): unknown {
