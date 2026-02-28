@@ -32,6 +32,9 @@ export async function stateExportAction(opts: any): Promise<void> {
     });
 
     const compCount = Object.keys(bundle.state.components).length;
+    if (compCount === 0 && opts.component) {
+      console.error(`warning: component '${opts.component}' not found`);
+    }
     console.log(`Exported ${compCount} component(s) to ${opts.output}`);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));

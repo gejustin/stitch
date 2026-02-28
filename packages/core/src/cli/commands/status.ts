@@ -15,8 +15,29 @@ import { formatStatusTable } from "../format.js";
 export async function statusAction(opts: any): Promise<void> {
   try {
     const config = await loadConfig(process.cwd());
+
+    if (opts.target && !config.targets[opts.target]) {
+      const available = Object.keys(config.targets).join(", ");
+      console.error(
+        `warning: target '${opts.target}' not found. Available: ${available}`,
+      );
+    }
+
     const engine = new StitchEngine(config);
     const result = await engine.status();
+
+    // Filter by target when specified
+    if (opts.target) {
+      for (const comp of result.components) {
+        comp.targets = comp.targets.filter(
+          (t: { target: string }) => t.target === opts.target,
+        );
+      }
+      // Remove components with no matching targets
+      result.components = result.components.filter(
+        (c: { targets: unknown[] }) => c.targets.length > 0,
+      );
+    }
 
     if (opts.json) {
       console.log(JSON.stringify(result, null, 2));

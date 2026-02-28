@@ -37,13 +37,29 @@ export async function compileAction(opts: any): Promise<void> {
     console.error(`Compiling for ${target} (use --target to change)`);
   }
 
+  const concurrency = Number.parseInt(opts.concurrency, 10);
+  if (Number.isNaN(concurrency) || concurrency < 1) {
+    console.error(
+      `error: --concurrency must be a positive integer, got '${opts.concurrency}'`,
+    );
+    process.exit(ExitCode.ERROR);
+  }
+
+  const timeout = Number.parseInt(opts.timeout, 10);
+  if (Number.isNaN(timeout) || timeout < 1) {
+    console.error(
+      `error: --timeout must be a positive integer, got '${opts.timeout}'`,
+    );
+    process.exit(ExitCode.ERROR);
+  }
+
   const request: CompileRequest = {
     target,
     component: opts.component,
     force: opts.force ?? false,
     dryRun: opts.dryRun ?? false,
-    concurrency: Number.parseInt(opts.concurrency, 10),
-    timeout: Number.parseInt(opts.timeout, 10),
+    concurrency,
+    timeout,
     noValidate: !opts.validate,
   };
 
@@ -94,13 +110,9 @@ export async function compileAction(opts: any): Promise<void> {
           if (verbose) {
             const r = event.result;
             const ms = r.duration != null ? `${r.duration}ms` : "?";
-            console.error(
-              `  [verbose] ${r.component}: ${r.status} (${ms})`,
-            );
+            console.error(`  [verbose] ${r.component}: ${r.status} (${ms})`);
             if (r.retries != null && r.retries > 0) {
-              console.error(
-                `  [verbose] ${r.component}: ${r.retries} retries`,
-              );
+              console.error(`  [verbose] ${r.component}: ${r.retries} retries`);
             }
           }
         }
@@ -109,9 +121,7 @@ export async function compileAction(opts: any): Promise<void> {
         if (event.type === "tokens:resolved" && !isCI()) {
           console.log(`  Resolved ${event.count} tokens`);
           if (verbose) {
-            console.error(
-              `  [verbose] token resolution: ${event.duration}ms`,
-            );
+            console.error(`  [verbose] token resolution: ${event.duration}ms`);
           }
         }
       });
@@ -157,6 +167,25 @@ export async function compileAction(opts: any): Promise<void> {
         console.log(formatUsageSummary(summary.usage, summary.totals));
       }
 
+      // Warn on unknown target or component filter with 0 results
+      const totalCompiled =
+        summary.totals.succeeded +
+        summary.totals.failed +
+        summary.totals.cached +
+        summary.totals.locked +
+        summary.totals.skipped;
+      if (totalCompiled === 0) {
+        if (opts.target && !config.targets[target]) {
+          const available = Object.keys(config.targets).join(", ");
+          console.error(
+            `warning: target '${target}' not recognized. Available: ${available}`,
+          );
+        }
+        if (opts.component) {
+          console.error(`warning: component '${opts.component}' not found`);
+        }
+      }
+
       // Post-compile guidance on first successful compile
       if (summary.totals.succeeded > 0 && !request.dryRun) {
         printPostCompileHint(config, request.target ?? "react");
@@ -165,18 +194,39 @@ export async function compileAction(opts: any): Promise<void> {
 
     process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    const isSpecError =
+    // Detect Anthropic SDK auth errors (status 401 or AuthenticationError)
+    const isAuthError =
       err instanceof Error &&
-      "code" in err &&
-      typeof err.code === "string" &&
-      err.code.startsWith("S");
+      "status" in err &&
+      (err as { status: number }).status === 401;
+    if (isAuthError) {
+      const authMsg =
+        "error: ANTHROPIC_API_KEY not set. Get one at https://console.anthropic.com/settings/keys";
+      console.error(
+        opts.json
+          ? JSON.stringify({ type: "error", message: authMsg })
+          : authMsg,
+      );
+      process.exit(EXIT.CONFIG);
+    }
+
+    const message = err instanceof Error ? err.message : String(err);
+    const errCode =
+      err instanceof Error && "code" in err && typeof err.code === "string"
+        ? err.code
+        : undefined;
+    const isConfigError = errCode === "S004";
+    const isSpecError =
+      !isConfigError && errCode !== undefined && errCode.startsWith("S");
 
     // Always stderr for fatal errors — keeps JSON stream clean
     console.error(
       opts.json ? JSON.stringify({ type: "error", message }) : message,
     );
 
+    if (isConfigError) {
+      process.exit(EXIT.CONFIG);
+    }
     process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
   }
 }
@@ -188,7 +238,10 @@ export function registerCompileCommand(program: Command): void {
     .option("-t, --target <name>", "single target")
     .option("-c, --component <name>", "single component (enables streaming)")
     .option("-f, --force", "ignore cache + locks")
-    .option("-n, --dry-run", "show what would change")
+    .option(
+      "-n, --dry-run",
+      "skip file writes (AI generation still runs to compute diffs)",
+    )
     .option("--concurrency <n>", "max parallel AI requests", "8")
     .option("-v, --verbose", "full component list even for large builds")
     .option("-j, --json", "NDJSON streaming events")

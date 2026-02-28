@@ -380,14 +380,14 @@ export class StitchEngine {
 
     let tokenCount = 0;
     let componentCount = 0;
+    let parsedTokens: import("../types.js").TokenFile[] | undefined;
 
+    // Parse tokens
     try {
-      const { tokens, components } = await parseSpecs(this.config);
+      const { parseTokenFiles } = await import("./parser.js");
+      const tokens = await parseTokenFiles(this.config.tokens);
       tokenCount = tokens.length;
-      componentCount = components.length;
-
-      // Try resolving tokens — catches circular refs, unknown refs
-      resolveTokens(tokens);
+      parsedTokens = tokens;
     } catch (err) {
       const error = err as Error & {
         code?: string;
@@ -403,6 +403,51 @@ export class StitchEngine {
       if (error.sourcePath !== undefined)
         diagError.sourcePath = error.sourcePath;
       errors.push(diagError);
+    }
+
+    // Parse components (independently — don't skip if tokens failed)
+    try {
+      const { parseComponentSpecs } = await import("./parser.js");
+      const components = await parseComponentSpecs(this.config.components);
+      componentCount = components.length;
+    } catch (err) {
+      const error = err as Error & {
+        code?: string;
+        severity?: string;
+        sourcePath?: string;
+      };
+      const diagError: StitchError = {
+        code:
+          (error.code as ValidationSummary["errors"][number]["code"]) ?? "S001",
+        severity: "fatal",
+        message: error.message,
+      };
+      if (error.sourcePath !== undefined)
+        diagError.sourcePath = error.sourcePath;
+      errors.push(diagError);
+    }
+
+    // Try resolving tokens — catches circular refs, unknown refs
+    if (parsedTokens) {
+      try {
+        resolveTokens(parsedTokens);
+      } catch (err) {
+        const error = err as Error & {
+          code?: string;
+          severity?: string;
+          sourcePath?: string;
+        };
+        const diagError: StitchError = {
+          code:
+            (error.code as ValidationSummary["errors"][number]["code"]) ??
+            "S001",
+          severity: "fatal",
+          message: error.message,
+        };
+        if (error.sourcePath !== undefined)
+          diagError.sourcePath = error.sourcePath;
+        errors.push(diagError);
+      }
     }
 
     return {
