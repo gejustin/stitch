@@ -231,10 +231,23 @@ async function collectCredentials(
   return collectVertexCredentials();
 }
 
+function isValidAnthropicKey(key: string): boolean {
+  return key.startsWith("sk-ant-");
+}
+
+function isValidGcpProjectId(id: string): boolean {
+  return /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id);
+}
+
 async function collectAnthropicCredentials(): Promise<InitAIConfig | null> {
   const envKey = process.env["ANTHROPIC_API_KEY"];
 
   if (envKey) {
+    if (!isValidAnthropicKey(envKey)) {
+      p.log.warning(
+        "ANTHROPIC_API_KEY does not start with 'sk-ant-' — may be invalid",
+      );
+    }
     p.log.success("Found ANTHROPIC_API_KEY — AI-assisted setup enabled");
     return { provider: "anthropic", apiKey: envKey };
   }
@@ -249,13 +262,20 @@ async function collectAnthropicCredentials(): Promise<InitAIConfig | null> {
   if (isCancel(pastedKey)) throw pastedKey;
 
   if (pastedKey && pastedKey.trim().length > 0) {
+    const trimmed = pastedKey.trim();
+    if (!isValidAnthropicKey(trimmed)) {
+      p.log.error(
+        "Invalid API key format — expected 'sk-ant-...' prefix. Skipping AI setup.",
+      );
+      return null;
+    }
     // Set for this process only — never stored to disk
-    process.env["ANTHROPIC_API_KEY"] = pastedKey.trim();
+    process.env["ANTHROPIC_API_KEY"] = trimmed;
     p.log.success("Key accepted — used for this session only, not stored.");
     p.log.info(
       "For future compiles, add to your shell profile:\n  echo 'export ANTHROPIC_API_KEY=sk-ant-...' >> ~/.zshrc",
     );
-    return { provider: "anthropic", apiKey: pastedKey.trim() };
+    return { provider: "anthropic", apiKey: trimmed };
   }
 
   return null;
@@ -266,6 +286,14 @@ async function collectVertexCredentials(): Promise<InitAIConfig | null> {
     "Google Cloud project ID?",
     "my-gcp-project",
   );
+
+  if (!isValidGcpProjectId(projectId)) {
+    p.log.error(
+      "Invalid project ID — must be 6-30 chars, lowercase alphanumeric + hyphens, start with letter.",
+    );
+    return null;
+  }
+
   const region = await promptText("Region?", "us-east5");
 
   // Check for existing env vars
