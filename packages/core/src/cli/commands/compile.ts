@@ -37,13 +37,29 @@ export async function compileAction(opts: any): Promise<void> {
     console.error(`Compiling for ${target} (use --target to change)`);
   }
 
+  const concurrency = Number.parseInt(opts.concurrency, 10);
+  if (Number.isNaN(concurrency) || concurrency < 1) {
+    console.error(
+      `error: --concurrency must be a positive integer, got '${opts.concurrency}'`,
+    );
+    process.exit(ExitCode.ERROR);
+  }
+
+  const timeout = Number.parseInt(opts.timeout, 10);
+  if (Number.isNaN(timeout) || timeout < 1) {
+    console.error(
+      `error: --timeout must be a positive integer, got '${opts.timeout}'`,
+    );
+    process.exit(ExitCode.ERROR);
+  }
+
   const request: CompileRequest = {
     target,
     component: opts.component,
     force: opts.force ?? false,
     dryRun: opts.dryRun ?? false,
-    concurrency: Number.parseInt(opts.concurrency, 10),
-    timeout: Number.parseInt(opts.timeout, 10),
+    concurrency,
+    timeout,
     noValidate: !opts.validate,
   };
 
