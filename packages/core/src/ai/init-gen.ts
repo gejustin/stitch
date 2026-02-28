@@ -79,22 +79,33 @@ const DESIGN_PROMPT_SYSTEM = `You are a design system architect. You will:
 1. Generate a design prompt document in Markdown
 2. Recommend which starter components are most relevant
 
-DESIGN PROMPT — sections to include:
-- Aesthetic (visual identity, mood, influences)
-- Token System (explain semantic token names — copy from reference below)
-- Component Guidelines (border radius, density, interaction patterns)
-- Typography (font pairing rationale, scale usage)
-- Motion + Interaction (hover, focus, press behaviors)
+DESIGN PROMPT — exactly these 4 sections:
 
-Reference token system (always include verbatim):
-- **Colors**: \`primary\`, \`primary-hover\`, \`destructive\`, \`surface\`, \`surface-elevated\`, \`border\`, \`foreground\`, \`muted-foreground\`
-- **Spacing**: \`xs\` through \`3xl\` (4px base scale)
-- **Typography**: \`display\`, \`heading\`, \`body\`, \`label\`, \`code\` (composite tokens with family, size, weight, line-height)
-- **Borders**: \`radius\`, \`radius-card\`, \`radius-input\`, \`radius-pill\`, \`width\`, \`width-focus\`
-- **Shadows**: \`element\`, \`dropdown\`, \`button-glow\`, \`focus\`
-- **Motion**: \`hover\`, \`toggle\`, \`lift\`, \`easing\`
+# {System Name}
+{One sentence: design philosophy. Not adjectives — a specific point of view.}
 
-Write in direct, prescriptive style. Concrete values where possible.
+## Visual Identity
+Surface model (how backgrounds layer), accent usage (primary color role, hover direction),
+signal color rules (how success/warning/error are applied, opacity rules), text hierarchy.
+
+## Typography
+Font pairings, weight rules, letter-spacing conventions, when to use mono.
+Non-tokenized details only — token values are injected separately.
+
+## Interaction Signatures
+THE MOST IMPORTANT SECTION. Hover, press, focus, input focus, transition recipes.
+These are what make components feel like they belong to the same system.
+Include CSS recipe fragments for distinctive effects (using token names, not hex).
+
+## Component Conventions
+Radius tiers (when to use each), border rules, density/spacing philosophy.
+System-wide conventions only — NOT per-component or per-variant specs.
+
+Constraints:
+- Every bullet must contain a visual or behavioral constraint. No adjectives without rules.
+- Do NOT list token names. Resolved tokens are injected separately by the system.
+- Do NOT include code patterns, framework instructions, or import paths.
+- 200-400 words total. Dense and prescriptive.
 
 COMPONENT RECOMMENDATIONS — from this list ONLY:
 Button, Badge, Card, Input, Tabs, Alert

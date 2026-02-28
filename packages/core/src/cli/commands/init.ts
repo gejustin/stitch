@@ -469,31 +469,31 @@ async function promptText(
 function designPromptTemplate(name: string): string {
   return `# ${name}
 
-## Aesthetic
+{TODO: One sentence describing your design system's visual philosophy.}
 
-Clean, modern, professional. Light theme by default. Rounded corners, subtle shadows, clear hierarchy.
+## Visual Identity
 
-## Token System
+- **Surface model.** {TODO: How do backgrounds layer? Dark-to-light or light-with-shadows?}
+- **Accent usage.** {TODO: When is the primary color used at full vs. muted opacity?}
+- **Signal colors.** {TODO: How are success/warning/error colors applied? Translucent or solid?}
+- **Text hierarchy.** {TODO: Which text color tier for headings vs. body vs. secondary?}
 
-All components use semantic design tokens via CSS custom properties and Tailwind theme values.
-Reference tokens by their semantic names, never raw values:
+## Typography
 
-- **Colors**: \`primary\`, \`primary-hover\`, \`destructive\`, \`surface\`, \`surface-elevated\`, \`border\`, \`foreground\`, \`muted-foreground\`
-- **Spacing**: \`xs\` through \`3xl\` (4px base scale)
-- **Typography**: \`display\`, \`heading\`, \`body\`, \`label\`, \`code\` (composite tokens with family, size, weight, line-height)
-- **Borders**: \`radius\`, \`radius-card\`, \`radius-input\`, \`radius-pill\`, \`width\`, \`width-focus\`
-- **Shadows**: \`element\`, \`dropdown\`, \`button-glow\`, \`focus\`
-- **Motion**: \`hover\`, \`toggle\`, \`lift\`, \`easing\`
+{TODO: Font pairings, weight rules, letter-spacing conventions.}
 
-## Component Guidelines
+## Interaction Signatures
 
-- Use \`cva\` (class-variance-authority) for variant management
-- Import \`cn\` from \`../../lib/utils\` for class merging
-- Export both the component function and its variants
-- Use \`React.ComponentProps<"element">\` for base HTML props
-- All interactive elements must have focus-visible styles
-- Transitions use the motion tokens for consistent feel
-- Prefer Tailwind utility classes that reference theme tokens over raw values
+- **Hover.** {TODO: What happens on hover? Shadow, glow, background fill, border change?}
+- **Press.** {TODO: Active/pressed state feedback.}
+- **Focus.** {TODO: Focus ring style using token names.}
+- **Transitions.** {TODO: Speed tiers and easing curve.}
+
+## Component Conventions
+
+- **Border radius tiers.** {TODO: When to use each radius token.}
+- **Borders.** {TODO: Width, style, color sourcing.}
+- **Density.** {TODO: Spacing philosophy — tight, comfortable, generous?}
 `;
 }
 

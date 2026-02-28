@@ -24,14 +24,9 @@ A dark-first design system built on elemental clarity. Every token, component, a
 - **Hover elevation.** Cards and interactive surfaces lighten their border color on hover. Subtle, not dramatic.
 - **Transitions.** Fast (100ms) for buttons and micro-interactions. Normal (200ms) for toggles and state changes. Ease-out curve.
 
-## Component Patterns
+## Component Conventions
 
-- **Border radius.** 6px small, 10px default (inputs, buttons, dropdowns), 16px cards/modals, 9999px pills/badges.
-- **Borders.** 1px solid, always use border token colors. Never raw gray — use the void scale (#2A2A36 default, #1E1E2A subtle).
-- **Cards.** Dark surface background (#111118), 1px border, 16px radius. Header/body/footer separated by 1px border lines. Accent variant uses a 3px left border in plasma blue.
-- **Buttons.** 6 variants: primary (solid plasma), secondary (elevated bg + border), outline (transparent + plasma border), ghost (transparent, no border), danger (translucent red bg + border), success (solid green). 4 sizes: sm (6px 14px), md (10px 20px), lg (13px 26px), xl (16px 32px). Icon-only mode uses square padding.
-- **Badges/Tags.** Pill-shaped (radius-full). JetBrains Mono 11px. Use translucent signal-color backgrounds with matching signal-color text. Optional status dot (6px circle in currentColor).
-- **Inputs.** Void background, 1px border, 10px radius. Label above (13px, weight 500). Hint text below (12px, muted). Error state: red border + red error message with icon. Disabled: 0.4 opacity.
-- **Alerts.** Rounded rectangle. Translucent signal-color background + matching border. Icon + title (bold) + description. Close button on right.
-- **Modals.** Dark surface bg (#18181F), 1px border, 16px radius, large shadow. Header with title (Instrument Serif) + close button. Footer with right-aligned actions.
-- **Tabs.** Two styles: underline (border-bottom, plasma indicator on active) and pill/segmented (dark pill container, elevated active state with shadow).
+- **Border radius tiers.** 6px small (inputs, buttons), 10px default (dropdowns, containers), 16px large (cards, modals), 9999px pill (badges, tags).
+- **Borders.** 1px solid, always use border token colors. Never raw gray — use the void scale.
+- **Density.** Generous padding. Cards use 16-24px internal padding. Element gaps 8-12px. Compact density only for sm size variants.
+- **Signal patterns.** All signal-color components (alerts, badges, status indicators) use translucent bg + matching border + full-saturation text. Never opaque signal backgrounds.
