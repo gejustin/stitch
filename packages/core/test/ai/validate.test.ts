@@ -105,9 +105,16 @@ function !!!! {{{
     expect(result.errors.length).toBeGreaterThan(0);
   });
 
-  test("empty string passes parse (valid empty file)", async () => {
+  test("empty string fails — AI produced nothing", async () => {
     const result = await validateGeneratedCode("");
-    expect(result.status).toBe("pass");
+    expect(result.status).toBe("fail");
+    expect(result.errors[0]!.message).toContain("empty");
+  });
+
+  test("whitespace-only string fails — AI produced nothing", async () => {
+    const result = await validateGeneratedCode("   \n\t  \n  ");
+    expect(result.status).toBe("fail");
+    expect(result.errors[0]!.message).toContain("empty");
   });
 });
 
