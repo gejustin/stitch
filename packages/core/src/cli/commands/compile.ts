@@ -25,13 +25,13 @@ export function registerCompileCommand(program: Command): void {
   program
     .command("compile")
     .description("Compile specs into code")
-    .option("--target <name>", "single target")
-    .option("--component <name>", "single component (enables streaming)")
-    .option("--force", "ignore cache + locks")
-    .option("--dry-run", "show what would change")
+    .option("-t, --target <name>", "single target")
+    .option("-c, --component <name>", "single component (enables streaming)")
+    .option("-f, --force", "ignore cache + locks")
+    .option("-n, --dry-run", "show what would change")
     .option("--concurrency <n>", "max parallel AI requests", "8")
-    .option("--verbose", "full component list even for large builds")
-    .option("--json", "NDJSON streaming events")
+    .option("-v, --verbose", "full component list even for large builds")
+    .option("-j, --json", "NDJSON streaming events")
     .option("--no-validate", "skip post-generation typecheck")
     .option("--timeout <seconds>", "per-component AI timeout", "180")
     .action(async (opts) => {
@@ -67,13 +67,25 @@ export function registerCompileCommand(program: Command): void {
         if (opts.json) {
           engine.on("*", (event) => console.log(formatEvent(event)));
         } else {
-          if (verbose) {
-            engine.on("component:start", (event) => {
-              if (event.type === "component:start") {
-                console.error(`  [verbose] compiling ${event.component}…`);
-              }
-            });
-          }
+          // Progress tracking
+          let totalComponents = 0;
+          let startedCount = 0;
+
+          engine.on("build:start", (event) => {
+            if (event.type === "build:start") {
+              totalComponents = event.components;
+            }
+          });
+
+          engine.on("component:start", (event) => {
+            if (event.type === "component:start") {
+              startedCount++;
+              console.error(
+                `  [${startedCount}/${totalComponents}] Generating ${event.component}…`,
+              );
+            }
+          });
+
           engine.on("component:done", (event) => {
             if (event.type === "component:done") {
               const line = formatCompileResult(event.result);
