@@ -9,9 +9,10 @@
 import {
   existsSync,
   mkdirSync,
+  readFileSync,
   renameSync,
+  rmSync,
   statSync,
-  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -28,7 +29,8 @@ import { stateCorrupted, stateLockConflict } from "./errors.js";
 
 const STATE_FILE = "state.json";
 const STATE_TMP = "state.json.tmp";
-const LOCK_FILE = "state.lock";
+const LOCK_DIR = "state.lock";
+const LOCK_PID_FILE = "pid";
 const STALE_LOCK_MS = 30_000;
 const MAX_LOCK_WAIT_MS = 10_000;
 const INITIAL_BACKOFF_MS = 100;
@@ -44,7 +46,7 @@ export class StateManager {
   constructor(private readonly stateDir: string) {
     this.statePath = join(stateDir, STATE_FILE);
     this.tmpPath = join(stateDir, STATE_TMP);
-    this.lockPath = join(stateDir, LOCK_FILE);
+    this.lockPath = join(stateDir, LOCK_DIR);
   }
 
   async load(): Promise<BuildState> {
@@ -234,6 +236,11 @@ export class StateManager {
     return previous;
   }
 
+  /** Release lock unconditionally — for SIGINT cleanup */
+  forceReleaseLock(): void {
+    this.releaseLock();
+  }
+
   // ─── Private ──────────────────────────────────────────────
 
   private async acquireLock(): Promise<void> {
@@ -244,13 +251,19 @@ export class StateManager {
 
     while (Date.now() < deadline) {
       try {
-        writeFileSync(this.lockPath, String(process.pid), { flag: "wx" });
+        // Atomic: mkdirSync throws EEXIST if dir already exists
+        mkdirSync(this.lockPath);
+        // Write PID for stale detection
+        writeFileSync(join(this.lockPath, LOCK_PID_FILE), String(process.pid));
         return; // acquired
-      } catch {
-        // lock exists — check staleness
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code !== "EEXIST") throw err;
+
+        // lock dir exists — check staleness
         if (this.isStaleLock()) {
           try {
-            unlinkSync(this.lockPath);
+            rmSync(this.lockPath, { recursive: true });
           } catch {
             // race: another process already removed it
           }
@@ -270,7 +283,7 @@ export class StateManager {
 
   private releaseLock(): void {
     try {
-      unlinkSync(this.lockPath);
+      rmSync(this.lockPath, { recursive: true });
     } catch {
       // already removed — fine
     }
@@ -278,8 +291,21 @@ export class StateManager {
 
   private isStaleLock(): boolean {
     try {
-      const stat = statSync(this.lockPath);
-      return Date.now() - stat.mtimeMs > STALE_LOCK_MS;
+      const pidFile = join(this.lockPath, LOCK_PID_FILE);
+      if (!existsSync(pidFile)) {
+        // No PID file — treat as stale if lock dir is old enough
+        const lockStat = statSync(this.lockPath);
+        return Date.now() - lockStat.mtimeMs > STALE_LOCK_MS;
+      }
+      const pid = Number.parseInt(readFileSync(pidFile, "utf-8").trim(), 10);
+      if (Number.isNaN(pid)) return true;
+      // Check if owning process is alive
+      try {
+        process.kill(pid, 0);
+        return false; // process alive — lock is fresh
+      } catch {
+        return true; // process dead — lock is stale
+      }
     } catch {
       return false;
     }

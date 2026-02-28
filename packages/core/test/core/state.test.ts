@@ -180,13 +180,13 @@ describe("StateManager", () => {
       expect(existsSync(lockPath)).toBe(false);
     });
 
-    test("lock file removed after operation", async () => {
+    test("lock released after operation", async () => {
       const lockPath = join(stateDir, "state.lock");
       await mgr.withLock(async () => {});
       expect(existsSync(lockPath)).toBe(false);
     });
 
-    test("lock file removed even on error", async () => {
+    test("lock released even on error", async () => {
       const lockPath = join(stateDir, "state.lock");
       try {
         await mgr.withLock(async () => {
@@ -198,15 +198,13 @@ describe("StateManager", () => {
       expect(existsSync(lockPath)).toBe(false);
     });
 
-    test("stale lock (>30s) is removed and reacquired", async () => {
+    test("stale lock (dead PID) is removed and reacquired", async () => {
       mkdirSync(stateDir, { recursive: true });
       const lockPath = join(stateDir, "state.lock");
 
-      // Create a lock file with mtime 60s in the past
-      writeFileSync(lockPath, String(process.pid), { flag: "w" });
-      const past = new Date(Date.now() - 60_000);
-      const { utimesSync } = await import("node:fs");
-      utimesSync(lockPath, past, past);
+      // Create a lock dir with a dead PID (99999999 is unlikely to exist)
+      mkdirSync(lockPath);
+      writeFileSync(join(lockPath, "pid"), "99999999");
 
       let executed = false;
       await mgr.withLock(async () => {
