@@ -14,3 +14,9 @@ targets:
     options:
       styling: cva+tailwind
       typescript: strict
+
+ai:
+  provider: vertex
+  model: claude-sonnet-4-6
+  region: us-central1
+  project: stitch-ds

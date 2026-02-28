@@ -103,6 +103,15 @@ export interface ResolvedTokens {
 
 // ─── Config Types ──────────────────────────────────────────────
 
+export type AIProvider = "anthropic" | "vertex";
+
+export interface AIConfig {
+	provider: AIProvider;
+	model: string;
+	region?: string;
+	project?: string;
+}
+
 export interface StitchConfig {
 	name: string;
 	version: string;
@@ -114,6 +123,8 @@ export interface StitchConfig {
 	components: string;
 	/** Target configurations */
 	targets: Record<string, TargetConfig>;
+	/** AI provider configuration. Overrides env vars when present. */
+	ai?: AIConfig;
 	/** Absolute path to project root (resolved at load time) */
 	rootDir: string;
 }

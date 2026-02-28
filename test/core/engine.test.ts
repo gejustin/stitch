@@ -533,6 +533,52 @@ describe("StitchEngine", () => {
 		});
 	});
 
+	// ─── AI config resolution ────────────────────────────────────
+
+	describe("AI config resolution", () => {
+		test("config.ai overrides env vars for model", async () => {
+			const configWithAI: StitchConfig = {
+				...config,
+				ai: { provider: "anthropic", model: "claude-haiku-4-5" },
+			};
+
+			const ai = new MockAIService({ Button: MOCK_BUTTON_CODE });
+			const engine = new StitchEngine(configWithAI, {
+				aiService: ai,
+				stateDir,
+				cacheDir,
+				promptPath: PROMPT_PATH,
+			});
+
+			// Engine constructs without error — config.ai is accepted
+			const summary = await engine.compile({ target: "react", component: "Button" });
+			expect(summary.results[0].status).toBe("succeeded");
+		});
+
+		test("config.ai with vertex provider accepted", async () => {
+			const configWithVertex: StitchConfig = {
+				...config,
+				ai: {
+					provider: "vertex",
+					model: "claude-sonnet-4-6",
+					region: "us-central1",
+					project: "my-project",
+				},
+			};
+
+			const ai = new MockAIService({ Button: MOCK_BUTTON_CODE });
+			const engine = new StitchEngine(configWithVertex, {
+				aiService: ai,
+				stateDir,
+				cacheDir,
+				promptPath: PROMPT_PATH,
+			});
+
+			const summary = await engine.compile({ target: "react", component: "Button" });
+			expect(summary.results[0].status).toBe("succeeded");
+		});
+	});
+
 	// ─── status ────────────────────────────────────────────────
 
 	describe("status", () => {

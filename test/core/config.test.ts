@@ -159,6 +159,59 @@ targets: {}
 		}
 	});
 
+	test("parses ai config block", async () => {
+		writeConfig(`
+name: "test"
+version: "1.0.0"
+tokens: t/
+components: c/
+targets:
+  react:
+    output: out/
+ai:
+  provider: vertex
+  model: claude-sonnet-4-6
+  region: us-central1
+  project: my-project
+`);
+		const config = await loadConfig(tmpDir);
+
+		expect(config.ai).toBeDefined();
+		expect(config.ai?.provider).toBe("vertex");
+		expect(config.ai?.model).toBe("claude-sonnet-4-6");
+		expect(config.ai?.region).toBe("us-central1");
+		expect(config.ai?.project).toBe("my-project");
+	});
+
+	test("ai config is optional", async () => {
+		writeConfig(MINIMAL_CONFIG);
+		const config = await loadConfig(tmpDir);
+
+		expect(config.ai).toBeUndefined();
+	});
+
+	test("throws S001 on invalid ai provider", async () => {
+		writeConfig(`
+name: "test"
+version: "1.0.0"
+tokens: t/
+components: c/
+targets:
+  react:
+    output: out/
+ai:
+  provider: openai
+  model: gpt-4
+`);
+		try {
+			await loadConfig(tmpDir);
+			expect(true).toBe(false);
+		} catch (e) {
+			const err = e as { code: string };
+			expect(err.code).toBe("S001");
+		}
+	});
+
 	test("throws S001 when version format invalid", async () => {
 		writeConfig(`
 name: "test"

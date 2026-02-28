@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
-import type { ErrorSeverity, StitchConfig, StitchError, StitchErrorCode } from "../types.js";
+import type { AIConfig, ErrorSeverity, StitchConfig, StitchError, StitchErrorCode } from "../types.js";
 
 const require = createRequire(import.meta.url);
 const configSchema = require("../../schemas/config.schema.json");
@@ -64,6 +64,7 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
 		tokens: string;
 		components: string;
 		targets: Record<string, { output: string; options?: Record<string, string> }>;
+		ai?: AIConfig;
 	};
 
 	// 4. Resolve paths + build typed config
@@ -82,6 +83,7 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
 				},
 			]),
 		),
+		ai: data.ai,
 		rootDir: absRoot,
 	};
 

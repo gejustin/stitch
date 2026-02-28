@@ -34,10 +34,37 @@
 			"additionalProperties": {
 				"$ref": "#/$defs/targetConfig"
 			}
+		},
+		"ai": {
+			"$ref": "#/$defs/aiConfig"
 		}
 	},
 	"additionalProperties": false,
 	"$defs": {
+		"aiConfig": {
+			"type": "object",
+			"required": ["provider", "model"],
+			"properties": {
+				"provider": {
+					"type": "string",
+					"enum": ["anthropic", "vertex"],
+					"description": "AI provider to use for code generation"
+				},
+				"model": {
+					"type": "string",
+					"description": "Model identifier (e.g., 'claude-sonnet-4-6')"
+				},
+				"region": {
+					"type": "string",
+					"description": "Cloud region (required for vertex)"
+				},
+				"project": {
+					"type": "string",
+					"description": "Cloud project ID (required for vertex)"
+				}
+			},
+			"additionalProperties": false
+		},
 		"targetConfig": {
 			"type": "object",
 			"required": ["output"],
