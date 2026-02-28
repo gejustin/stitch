@@ -8,6 +8,7 @@
 
 import { Command } from "commander";
 import { registerCompileCommand } from "./commands/compile.js";
+import { registerInitCommand } from "./commands/init.js";
 import { registerLockCommand, registerUnlockCommand } from "./commands/lock.js";
 import { registerRollbackCommand } from "./commands/rollback.js";
 import { registerStateCommand } from "./commands/state.js";
@@ -19,6 +20,7 @@ const program = new Command()
   .description("Design engine. Specs in, code out.")
   .version("0.1.0");
 
+registerInitCommand(program);
 registerCompileCommand(program);
 registerStatusCommand(program);
 registerLockCommand(program);
