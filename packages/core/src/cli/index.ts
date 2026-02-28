@@ -9,12 +9,16 @@
  * doesn't pay the cost of loading AI SDK, TypeScript, etc.
  */
 
+import { createRequire } from "node:module";
 import { Command } from "commander";
+
+const require = createRequire(import.meta.url);
+const pkg = require("../../../package.json") as { version: string };
 
 const program = new Command()
   .name("stitch")
   .description("Design engine. Specs in, code out.")
-  .version("0.1.0");
+  .version(pkg.version);
 
 async function main() {
   const [init, compile, status, lock, rollback, state, validate] =
