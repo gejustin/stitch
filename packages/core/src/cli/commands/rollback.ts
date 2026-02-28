@@ -14,82 +14,89 @@ import { loadConfig } from "../../core/config.js";
 import { rollbackNotFound } from "../../core/errors.js";
 import { StateManager } from "../../core/state.js";
 
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function rollbackAction(
+  component: string,
+  opts: any,
+): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const stateDir = join(config.rootDir, ".stitch");
+    const cacheDir = join(stateDir, "cache");
+    const stateManager = new StateManager(stateDir);
+    const cacheStore = new CacheStore(cacheDir);
+    const targetName = opts.target ?? "react";
+    const targetConfig = config.targets[targetName];
+
+    if (!targetConfig) {
+      console.error(`Unknown target: ${targetName}`);
+      process.exit(1);
+    }
+
+    let restoredCacheKey: string | null = null;
+
+    await stateManager.withLock(async (state) => {
+      const comp = state.components[component];
+      if (!comp) {
+        throw rollbackNotFound(component, targetName);
+      }
+
+      const ts = comp.targets[targetName];
+      if (!ts || ts.history.length === 0) {
+        throw rollbackNotFound(component, targetName);
+      }
+
+      restoredCacheKey = stateManager.rollback(ts);
+    });
+
+    if (!restoredCacheKey) {
+      throw rollbackNotFound(component, targetName);
+    }
+
+    // Fetch restored files from cache
+    const cached = await cacheStore.get(restoredCacheKey);
+    if (!cached) {
+      console.error(
+        `Cache entry ${restoredCacheKey} not found. Use 'stitch state import' to restore from an export bundle.`,
+      );
+      process.exit(1);
+    }
+
+    if (opts.dryRun) {
+      console.log(`Would restore ${component} (${targetName}):`);
+      for (const f of cached.files) {
+        console.log(`  ${f.path}`);
+      }
+      return;
+    }
+
+    // Write restored files
+    const outputDir = targetConfig.output;
+    for (const file of cached.files) {
+      const filePath = join(outputDir, file.path);
+      const dir = dirname(filePath);
+      if (!existsSync(dir)) {
+        await mkdir(dir, { recursive: true });
+      }
+      await writeFile(filePath, file.content, "utf-8");
+    }
+
+    console.log(
+      `Rolled back ${component} (${targetName}) — ${cached.files.length} file(s) restored`,
+    );
+    console.log("All artifacts unlocked — re-approve with 'stitch lock'");
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
 export function registerRollbackCommand(program: Command): void {
   program
     .command("rollback <component>")
     .description("Restore previous generation from history")
     .option("--target <name>", "target to rollback", "react")
     .option("--dry-run", "show what would be restored without writing")
-    .action(async (component: string, opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const stateDir = join(config.rootDir, ".stitch");
-        const cacheDir = join(stateDir, "cache");
-        const stateManager = new StateManager(stateDir);
-        const cacheStore = new CacheStore(cacheDir);
-        const targetName = opts.target ?? "react";
-        const targetConfig = config.targets[targetName];
-
-        if (!targetConfig) {
-          console.error(`Unknown target: ${targetName}`);
-          process.exit(1);
-        }
-
-        let restoredCacheKey: string | null = null;
-
-        await stateManager.withLock(async (state) => {
-          const comp = state.components[component];
-          if (!comp) {
-            throw rollbackNotFound(component, targetName);
-          }
-
-          const ts = comp.targets[targetName];
-          if (!ts || ts.history.length === 0) {
-            throw rollbackNotFound(component, targetName);
-          }
-
-          restoredCacheKey = stateManager.rollback(ts);
-        });
-
-        if (!restoredCacheKey) {
-          throw rollbackNotFound(component, targetName);
-        }
-
-        // Fetch restored files from cache
-        const cached = await cacheStore.get(restoredCacheKey);
-        if (!cached) {
-          console.error(
-            `Cache entry ${restoredCacheKey} not found. Use 'stitch state import' to restore from an export bundle.`,
-          );
-          process.exit(1);
-        }
-
-        if (opts.dryRun) {
-          console.log(`Would restore ${component} (${targetName}):`);
-          for (const f of cached.files) {
-            console.log(`  ${f.path}`);
-          }
-          return;
-        }
-
-        // Write restored files
-        const outputDir = targetConfig.output;
-        for (const file of cached.files) {
-          const filePath = join(outputDir, file.path);
-          const dir = dirname(filePath);
-          if (!existsSync(dir)) {
-            await mkdir(dir, { recursive: true });
-          }
-          await writeFile(filePath, file.content, "utf-8");
-        }
-
-        console.log(
-          `Rolled back ${component} (${targetName}) — ${cached.files.length} file(s) restored`,
-        );
-        console.log("All artifacts unlocked — re-approve with 'stitch lock'");
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-      }
-    });
+    .action(rollbackAction);
 }
