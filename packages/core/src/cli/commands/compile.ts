@@ -174,7 +174,7 @@ export function registerCompileCommand(program: Command): void {
           opts.json ? JSON.stringify({ type: "error", message }) : message,
         );
 
-        process.exit(isSpecError ? ExitCode.PARTIAL : ExitCode.VALIDATION);
+        process.exit(isSpecError ? ExitCode.SPEC_ERROR : ExitCode.CONFIG_ERROR);
       }
     });
 }

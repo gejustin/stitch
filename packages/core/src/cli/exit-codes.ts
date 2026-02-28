@@ -7,8 +7,8 @@
 export const ExitCode = {
   SUCCESS: 0,
   ERROR: 1,
-  PARTIAL: 2,
-  VALIDATION: 3,
+  SPEC_ERROR: 2,
+  CONFIG_ERROR: 3,
   SIGINT: 130,
 } as const;
 

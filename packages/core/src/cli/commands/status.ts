@@ -29,7 +29,7 @@ export function registerStatusCommand(program: Command): void {
         }
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(ExitCode.VALIDATION);
+        process.exit(ExitCode.CONFIG_ERROR);
       }
     });
 }

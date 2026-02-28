@@ -35,7 +35,7 @@ export function registerValidateCommand(program: Command): void {
         process.exit(summary.valid ? ExitCode.SUCCESS : ExitCode.ERROR);
       } catch (err) {
         console.error(err instanceof Error ? err.message : String(err));
-        process.exit(ExitCode.VALIDATION);
+        process.exit(ExitCode.CONFIG_ERROR);
       }
     });
 }

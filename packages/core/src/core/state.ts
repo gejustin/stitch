@@ -52,7 +52,7 @@ export class StateManager {
 
   async load(): Promise<BuildState> {
     if (this.cachedState) {
-      return this.cachedState;
+      return structuredClone(this.cachedState);
     }
 
     if (!existsSync(this.statePath)) {
@@ -79,7 +79,7 @@ export class StateManager {
 
     if (obj.version === 2) {
       this.cachedState = parsed as BuildState;
-      return this.cachedState;
+      return structuredClone(this.cachedState);
     }
 
     throw stateCorrupted(
