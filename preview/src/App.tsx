@@ -194,23 +194,44 @@ function App() {
         <div className="comp-grid">
           <div className="comp-card">
             <span className="comp-card-label">Text Input</span>
-            <div className="space-y-3">
-              <Input label="Email" placeholder="you@example.com" />
-              <Input
-                label="Error state"
-                variant="error"
-                errorMessage="Invalid email"
-                defaultValue="bad@"
-              />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label
+                  className="block text-sm font-medium"
+                  style={{ color: "var(--color-secondary-foreground)" }}
+                >
+                  Email
+                </label>
+                <Input placeholder="you@example.com" />
+              </div>
+              <div className="space-y-2">
+                <label
+                  className="block text-sm font-medium"
+                  style={{ color: "var(--color-secondary-foreground)" }}
+                >
+                  Error state
+                </label>
+                <Input variant="error" defaultValue="bad@" />
+                <p
+                  className="text-xs"
+                  style={{ color: "var(--color-destructive)" }}
+                >
+                  Invalid email
+                </p>
+              </div>
             </div>
           </div>
           <div className="comp-card">
             <span className="comp-card-label">Textarea</span>
-            <Textarea
-              label="Message"
-              placeholder="Type your message..."
-              size="md"
-            />
+            <div className="space-y-2">
+              <label
+                className="block text-sm font-medium"
+                style={{ color: "var(--color-secondary-foreground)" }}
+              >
+                Message
+              </label>
+              <Textarea placeholder="Type your message..." size="md" />
+            </div>
           </div>
           <div className="comp-card">
             <span className="comp-card-label">Checkbox</span>

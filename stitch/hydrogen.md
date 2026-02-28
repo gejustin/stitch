@@ -215,6 +215,29 @@ thumb-active: translateX(20px)
 
 ---
 
+## Component Density & Internal Spacing
+
+Hydrogen components breathe. Nothing touches the edges. The void between elements is as intentional as the elements themselves.
+
+```
+Label → input gap:           8px   (spacing.sm)
+Stacked form fields:         16px  (spacing.md)
+Checkbox/radio item spacing: 12px  (spacing.sm + 4px)
+Switch label gap:            12px
+Group heading → first item:  12px
+Helper/error text gap:       6px above
+Card internal sections:      16px between header/body/footer
+Accordion item padding:      16px vertical
+Tab panel top padding:       16px
+Table cell padding:          12px 16px (sm), 16px 20px (md)
+```
+
+**Rule:** If two interactive elements are adjacent, minimum 12px gap. If a label sits above a control, 8px gap. If description text follows a heading, 4px gap. Components should never feel like they're touching their container edges — minimum 12px internal padding on any interactive component, 16px on containers.
+
+**Do not generate cramped layouts.** When in doubt, add more space. The void is part of the design — let it in.
+
+---
+
 ## Effects & Animation
 
 **Card hover:** `translateY(-4px)` lift with deep shadow. 300ms transition.
