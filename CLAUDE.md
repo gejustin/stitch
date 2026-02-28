@@ -51,6 +51,11 @@ src/
 - **Lock**: Mark a component as approved — skip on recompile
 - **Cache hit**: Input hash matches stored output — skip generation
 
+## Publishing
+
+- **Only `@stitch-ds/core` is published to npm today.** The CLI is the product.
+- Monorepo structure is primarily for tooling/dev isolation. Multi-package publishing possible but not the design driver.
+
 ## What NOT To Do
 
 - Don't add plugin abstractions. React, Storybook, Docs are hardcoded. Extract after 3+ targets.
