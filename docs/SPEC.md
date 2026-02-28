@@ -18,8 +18,9 @@
 6. [AI Integration](#6-ai-integration)
 7. [React Target](#7-react-target)
 8. [CLI](#8-cli)
-9. [Roadmap](#9-roadmap)
-10. [Definition of Done](#10-definition-of-done)
+9. [Definition of Done](#9-definition-of-done)
+
+> **Roadmap:** See [ROADMAP.md](./ROADMAP.md) for the single source of truth on versioned milestones.
 
 ---
 
@@ -1026,51 +1027,7 @@ Error codes: S-series (spec), V-series (validation), A-series (AI), X-series (st
 
 ---
 
-## 9. Roadmap
-
-### MVP (v0.1)
-
-- [ ] Token pipeline: parse, resolve, CSS + Tailwind output
-- [ ] Spec parser with JSON Schema validation
-- [ ] Core engine: pipeline, cache, state, dependency graph
-- [ ] AI integration: real-time + batch, validation gate, retry
-- [ ] React target: leaf + compound components (single-file)
-- [ ] CLI: compile, status, lock/unlock, validate
-- [ ] Prompt template: `prompts/react.md`
-- [ ] 3 reference specs: Button, Card, Combobox
-
-### v0.2 — Playground
-
-- [ ] Visual playground for generate/tweak/version/save workflow
-- [ ] Side-by-side: spec editor + generated preview
-- [ ] Version history with diff view
-- [ ] The DX that makes non-deterministic AI output manageable
-
-### v0.3 — Storybook + Docs Targets
-
-- [ ] Storybook target (deterministic — no AI)
-- [ ] Docs target (deterministic HTML showcase)
-- [ ] Extract plugin interface from 3 hardcoded targets
-
-### v0.4 — Multi-File + Polish
-
-- [ ] Multi-file compound component output (context + main + index)
-- [ ] Exports + props contract validation gates
-- [ ] Stale lock detection and warnings
-- [ ] `stitch explain <error-code>` for error docs
-- [ ] Watch mode
-
-### Future
-
-- [ ] Figma target (the killer feature — prove architecture first)
-- [ ] Token modes/themes (dark/light)
-- [ ] Shared cache (S3/R2 for CI)
-- [ ] MCP server (AI agents discover/consume specs)
-- [ ] DTCG token import/export for interop
-
----
-
-## 10. Definition of Done (MVP)
+## 9. Definition of Done (MVP)
 
 ### Core
 
