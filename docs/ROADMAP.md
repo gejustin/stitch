@@ -139,15 +139,17 @@ Default compile mode when a spec changes. AI receives the existing generated com
 - [ ] GitHub Actions: typecheck + lint + test on push
 - [ ] `trunk check` in CI
 
-## v0.3 — Storybook Target
+## v0.3 — Storybook Stories
 
-First non-AI target. Deterministic story generation from specs.
+Deterministic story generation as a target option, not a separate target. Stories live alongside components.
 
-- [ ] CSF3 story generation from component specs
+- [ ] `storybook: true` option on framework targets (e.g., `targets.react.options.storybook`)
+- [ ] CSF3 story generation from component specs (deterministic, no AI)
 - [ ] Args/argTypes derived from variants, sizes, slots
 - [ ] One story per variant + size combination
-- [ ] Controls auto-configured
-- [ ] Storybook target rides component target (React stories for React components)
+- [ ] Controls auto-configured from spec
+- [ ] Stories output next to components (`switch.stories.tsx` beside `switch.tsx`)
+- [ ] Storybook dev dependency + config in preview app
 
 ## v0.4 — Multi-File + Validation
 
@@ -176,22 +178,22 @@ Not scheduled. Tracked for architectural awareness.
 
 ## Architectural Decisions
 
-| Decision                   | Choice                             | Rationale                                                           |
-| -------------------------- | ---------------------------------- | ------------------------------------------------------------------- |
-| Monorepo                   | Bun workspaces, NX deferred        | Structure without overhead. NX when build graph matters.            |
-| Playground framework       | React                              | Working target exists. Dogfood immediately.                         |
-| Design system              | Hydrogen (dark-first, plasma blue) | Original palette from H physics. Not Nord.                          |
-| Type pairing               | Instrument Serif + DM Sans         | Serif warmth in dark env. NOT single-font.                          |
-| AI provider config         | `stitch.config.yaml` `ai:` block   | Config > env vars > defaults. Extensible.                           |
-| Design prompt              | Optional `config.prompt` path      | Markdown injected into AI system blocks.                            |
-| Formatting                 | Trunk (Prettier + ESLint)          | Replaced Biome. Shell hooks manage all tools.                       |
-| Biome formatting of output | Scratched                          | Consumer's formatter handles it.                                    |
-| Storybook approach         | Rides component target             | Not a framework. React target → React stories.                      |
-| Cache architecture         | Local-only, remote-ready           | Cache key extractable. Storage backend swappable.                   |
-| npm publish                | Only @stitch-ds/core               | Monorepo is cosmetic, for dev isolation.                            |
-| Default components         | Universal tier (31→~25 specs)      | shadcn/Radix/Ark/Mantine/Chakra research. Ship floor, expand later. |
-| Typography components      | Skip                               | Token-level. CSS handles Text/Heading/Link/Code.                    |
-| Layout primitives          | Skip                               | Tailwind classes. No spec for Flex/Grid/Stack.                      |
-| Dialog + Drawer            | Merged                             | Same pattern, variant-level difference.                             |
-| Compile mode               | Update (default) vs Regenerate     | Update is cheaper, preserves polish. `--force` = regenerate.        |
-| tsconfig strictness        | Full @tsconfig/strictest           | 139 violations fixed properly, not relaxed.                         |
+| Decision                   | Choice                             | Rationale                                                             |
+| -------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| Monorepo                   | Bun workspaces, NX deferred        | Structure without overhead. NX when build graph matters.              |
+| Playground framework       | React                              | Working target exists. Dogfood immediately.                           |
+| Design system              | Hydrogen (dark-first, plasma blue) | Original palette from H physics. Not Nord.                            |
+| Type pairing               | Instrument Serif + DM Sans         | Serif warmth in dark env. NOT single-font.                            |
+| AI provider config         | `stitch.config.yaml` `ai:` block   | Config > env vars > defaults. Extensible.                             |
+| Design prompt              | Optional `config.prompt` path      | Markdown injected into AI system blocks.                              |
+| Formatting                 | Trunk (Prettier + ESLint)          | Replaced Biome. Shell hooks manage all tools.                         |
+| Biome formatting of output | Scratched                          | Consumer's formatter handles it.                                      |
+| Storybook approach         | Target option, not separate target | `options.storybook: true` on react target. Stories beside components. |
+| Cache architecture         | Local-only, remote-ready           | Cache key extractable. Storage backend swappable.                     |
+| npm publish                | Only @stitch-ds/core               | Monorepo is cosmetic, for dev isolation.                              |
+| Default components         | Universal tier (31→~25 specs)      | shadcn/Radix/Ark/Mantine/Chakra research. Ship floor, expand later.   |
+| Typography components      | Skip                               | Token-level. CSS handles Text/Heading/Link/Code.                      |
+| Layout primitives          | Skip                               | Tailwind classes. No spec for Flex/Grid/Stack.                        |
+| Dialog + Drawer            | Merged                             | Same pattern, variant-level difference.                               |
+| Compile mode               | Update (default) vs Regenerate     | Update is cheaper, preserves polish. `--force` = regenerate.          |
+| tsconfig strictness        | Full @tsconfig/strictest           | 139 violations fixed properly, not relaxed.                           |
