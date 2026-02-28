@@ -182,17 +182,22 @@ export async function compileAction(opts: any): Promise<void> {
     process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
+    const errCode =
+      err instanceof Error && "code" in err && typeof err.code === "string"
+        ? err.code
+        : undefined;
+    const isConfigError = errCode === "S004";
     const isSpecError =
-      err instanceof Error &&
-      "code" in err &&
-      typeof err.code === "string" &&
-      err.code.startsWith("S");
+      !isConfigError && errCode !== undefined && errCode.startsWith("S");
 
     // Always stderr for fatal errors — keeps JSON stream clean
     console.error(
       opts.json ? JSON.stringify({ type: "error", message }) : message,
     );
 
+    if (isConfigError) {
+      process.exit(EXIT.CONFIG);
+    }
     process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
   }
 }
