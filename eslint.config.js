@@ -15,6 +15,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/", "node_modules/", ".stitch/", ".claude/"],
+    ignores: ["**/dist/", "**/node_modules/", "**/.stitch/", ".claude/"],
   },
 );

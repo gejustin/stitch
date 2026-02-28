@@ -1,0 +1,305 @@
+/**
+ * validate.ts — Validation gate for AI-generated component code.
+ *
+ * Phase 1: Parse TSX via ts.createSourceFile (syntax check)
+ * Phase 2: Typecheck via in-memory TS program with ambient declarations
+ *
+ * Also: code extraction from AI responses, props interface extraction.
+ */
+
+import { createRequire } from "node:module";
+import path from "node:path";
+import ts from "typescript";
+
+const require = createRequire(import.meta.url);
+
+// ─── Types ─────────────────────────────────────────────────────
+
+export interface ValidationResult {
+  status: "pass" | "fail";
+  errors: ValidationError[];
+}
+
+export interface ValidationError {
+  message: string;
+  line?: number | undefined;
+  column?: number | undefined;
+}
+
+// ─── Ambient Declarations ──────────────────────────────────────
+// CVA + CN are Stitch-specific stubs — not worth installing full types
+
+const AMBIENT_CVA = `
+declare module "class-variance-authority" {
+  export function cva(base: string | string[], config?: any): (...args: any[]) => string;
+  export type VariantProps<T extends (...args: any[]) => any> = any;
+}
+`;
+
+const AMBIENT_CN = `
+declare function cn(...inputs: any[]): string;
+
+declare module "../../lib/utils" {
+  export function cn(...inputs: any[]): string;
+}
+`;
+
+// ─── Resolve @types/react from tool's own node_modules ────────
+
+function resolveToolNodeModules(): string {
+  const reactPkgPath = require.resolve("@types/react/package.json");
+  // @types/react/package.json → go up 3 levels to node_modules
+  return path.resolve(path.dirname(reactPkgPath), "..", "..");
+}
+
+// ─── validateGeneratedCode ─────────────────────────────────────
+
+export async function validateGeneratedCode(
+  code: string,
+): Promise<ValidationResult> {
+  // Empty code is trivially valid — nothing to parse
+  if (code.trim().length === 0) {
+    return { status: "pass", errors: [] };
+  }
+
+  const errors: ValidationError[] = [];
+
+  // Phase 1: Parse syntax
+  const sourceFile = ts.createSourceFile(
+    "generated.tsx",
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+
+  // Collect parse diagnostics from the source file
+  const parseDiags = (
+    sourceFile as unknown as { parseDiagnostics?: ts.Diagnostic[] }
+  ).parseDiagnostics;
+  if (parseDiags && parseDiags.length > 0) {
+    for (const diag of parseDiags) {
+      const pos =
+        diag.start != null
+          ? sourceFile.getLineAndCharacterOfPosition(diag.start)
+          : null;
+      errors.push({
+        message: ts.flattenDiagnosticMessageText(diag.messageText, "\n"),
+        line: pos ? pos.line + 1 : undefined,
+        column: pos ? pos.character + 1 : undefined,
+      });
+    }
+    return { status: "fail", errors };
+  }
+
+  // Phase 2: Typecheck via in-memory program
+  const nodeModulesPath = resolveToolNodeModules();
+  const ambientCode = [AMBIENT_CVA, AMBIENT_CN].join("\n");
+  const utilsModule = `export function cn(...inputs: any[]): string { return ""; }`;
+
+  // Place generated file at a depth where ../../lib/utils resolves correctly
+  const files: Record<string, string> = {
+    "/ambient.d.ts": ambientCode,
+    "/src/components/generated/generated.tsx": code,
+    "/src/lib/utils.ts": utilsModule,
+  };
+
+  const compilerOptions: ts.CompilerOptions = {
+    strict: true,
+    noEmit: true,
+    jsx: ts.JsxEmit.ReactJSX,
+    jsxImportSource: "react",
+    target: ts.ScriptTarget.Latest,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    esModuleInterop: true,
+    skipLibCheck: true,
+    typeRoots: [path.join(nodeModulesPath, "@types")],
+    types: ["react"],
+  };
+
+  const host = ts.createCompilerHost(compilerOptions);
+  const originalGetSourceFile = host.getSourceFile.bind(host);
+  const originalFileExists = host.fileExists.bind(host);
+  const originalReadFile = host.readFile.bind(host);
+
+  host.getSourceFile = (fileName, languageVersion) => {
+    if (files[fileName]) {
+      return ts.createSourceFile(
+        fileName,
+        files[fileName],
+        languageVersion,
+        true,
+        fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+      );
+    }
+    return originalGetSourceFile(fileName, languageVersion);
+  };
+
+  host.fileExists = (fileName) => {
+    if (files[fileName]) return true;
+    return originalFileExists(fileName);
+  };
+
+  host.readFile = (fileName) => {
+    if (files[fileName]) return files[fileName];
+    return originalReadFile(fileName);
+  };
+
+  // Module resolution: real @types/react for react imports, in-memory for stubs
+  host.resolveModuleNames = (moduleNames, containingFile) => {
+    return moduleNames.map((name) => {
+      // Handle ../../lib/utils, ../lib/utils, ./lib/utils etc.
+      if (name.includes("lib/utils")) {
+        return {
+          resolvedFileName: "/src/lib/utils.ts",
+          isExternalLibraryImport: false,
+        } as ts.ResolvedModule;
+      }
+      // Handle class-variance-authority via ambient stub
+      if (name === "class-variance-authority") {
+        return {
+          resolvedFileName: "/ambient.d.ts",
+          isExternalLibraryImport: true,
+        } as ts.ResolvedModule;
+      }
+      // Resolve react and react/* from real @types/react
+      if (name === "react" || name.startsWith("react/")) {
+        const resolved = ts.resolveModuleName(
+          name,
+          containingFile,
+          compilerOptions,
+          {
+            fileExists: originalFileExists,
+            readFile: originalReadFile,
+          },
+        );
+        if (resolved.resolvedModule) {
+          return resolved.resolvedModule;
+        }
+      }
+      // Fallback: let real TS resolution handle imports from node_modules files
+      // (e.g. @types/react/jsx-runtime.d.ts imports "./" → index.d.ts, csstype, etc.)
+      if (containingFile.includes("node_modules")) {
+        const resolved = ts.resolveModuleName(
+          name,
+          containingFile,
+          compilerOptions,
+          {
+            fileExists: originalFileExists,
+            readFile: originalReadFile,
+          },
+        );
+        if (resolved.resolvedModule) {
+          return resolved.resolvedModule;
+        }
+      }
+      return undefined as unknown as ts.ResolvedModule;
+    });
+  };
+
+  const program = ts.createProgram(
+    ["/ambient.d.ts", "/src/components/generated/generated.tsx"],
+    compilerOptions,
+    host,
+  );
+
+  const generatedFile = program.getSourceFile(
+    "/src/components/generated/generated.tsx",
+  );
+  if (!generatedFile) {
+    errors.push({ message: "Failed to create source file for typechecking" });
+    return { status: "fail", errors };
+  }
+
+  const syntacticDiags = program.getSyntacticDiagnostics(generatedFile);
+  const semanticDiags = program.getSemanticDiagnostics(generatedFile);
+  const allDiags = [...syntacticDiags, ...semanticDiags];
+
+  for (const diag of allDiags) {
+    const pos =
+      diag.start != null && diag.file
+        ? diag.file.getLineAndCharacterOfPosition(diag.start)
+        : null;
+    errors.push({
+      message: ts.flattenDiagnosticMessageText(diag.messageText, "\n"),
+      line: pos ? pos.line + 1 : undefined,
+      column: pos ? pos.character + 1 : undefined,
+    });
+  }
+
+  return {
+    status: errors.length === 0 ? "pass" : "fail",
+    errors,
+  };
+}
+
+// ─── extractCode ───────────────────────────────────────────────
+
+export function extractCode(response: string): string {
+  // Match all code blocks: ```lang\n...\n``` or ```\n...\n```
+  const fencePattern =
+    /```(?:tsx|typescript|ts|jsx|javascript|js)?\s*\n([\s\S]*?)```/g;
+  const blocks: string[] = [];
+
+  let match = fencePattern.exec(response);
+  while (match !== null) {
+    const captured = match[1];
+    if (captured !== undefined) {
+      blocks.push(captured.trimEnd());
+    }
+    match = fencePattern.exec(response);
+  }
+
+  if (blocks.length === 0) {
+    // No fences — return as-is (assume raw code)
+    return response;
+  }
+
+  // Take the longest block
+  let longest = blocks[0] ?? "";
+  for (const block of blocks) {
+    if (block.length > longest.length) {
+      longest = block;
+    }
+  }
+
+  return longest;
+}
+
+// ─── extractPropsInterface ─────────────────────────────────────
+
+export function extractPropsInterface(
+  code: string,
+  componentName: string,
+): string | null {
+  const targetName = `${componentName}Props`;
+
+  const sourceFile = ts.createSourceFile(
+    "extract.tsx",
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+
+  for (const statement of sourceFile.statements) {
+    // Type alias: type ButtonProps = ...
+    if (
+      ts.isTypeAliasDeclaration(statement) &&
+      statement.name.text === targetName
+    ) {
+      return code.slice(statement.getStart(sourceFile), statement.getEnd());
+    }
+
+    // Interface: interface ButtonProps { ... }
+    if (
+      ts.isInterfaceDeclaration(statement) &&
+      statement.name.text === targetName
+    ) {
+      return code.slice(statement.getStart(sourceFile), statement.getEnd());
+    }
+  }
+
+  return null;
+}

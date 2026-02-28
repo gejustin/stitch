@@ -4,6 +4,24 @@
   "workspaces": {
     "": {
       "name": "@stitch-ds/core",
+      "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@tsconfig/bun": "^1.0.10",
+        "@tsconfig/strictest": "^2.0.8",
+        "@typescript-eslint/eslint-plugin": "^8.56.1",
+        "@typescript-eslint/parser": "^8.56.1",
+        "eslint": "^10.0.2",
+        "eslint-config-prettier": "^10.1.8",
+        "prettier": "^3.8.1",
+        "typescript-eslint": "^8.56.1",
+      },
+    },
+    "packages/core": {
+      "name": "@stitch-ds/core",
+      "version": "0.1.0",
+      "bin": {
+        "stitch": "dist/cli/index.js",
+      },
       "dependencies": {
         "@anthropic-ai/sdk": "^0.39.0",
         "@anthropic-ai/vertex-sdk": "^0.14.4",
@@ -16,15 +34,8 @@
         "yaml": "^2.7.0",
       },
       "devDependencies": {
-        "@eslint/js": "^10.0.1",
         "@types/node": "^22.0.0",
-        "@typescript-eslint/eslint-plugin": "^8.56.1",
-        "@typescript-eslint/parser": "^8.56.1",
         "bun-types": "^1.2.0",
-        "eslint": "^10.0.2",
-        "eslint-config-prettier": "^10.1.8",
-        "prettier": "^3.8.1",
-        "typescript-eslint": "^8.56.1",
       },
       "peerDependencies": {
         "class-variance-authority": "^0.7.0",
@@ -68,6 +79,12 @@
     "@humanwhocodes/module-importer": ["@humanwhocodes/module-importer@1.0.1", "", {}, "sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA=="],
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
+
+    "@stitch-ds/core": ["@stitch-ds/core@workspace:packages/core"],
+
+    "@tsconfig/bun": ["@tsconfig/bun@1.0.10", "", {}, "sha512-5AV5YknQjNyoYzZ/8NG0dawqew/wH+x7ANiCfCIn29qo0cdbd1EryvFD1k5NSZWLBMOI/fGqMIaxi58GPIP9Cg=="],
+
+    "@tsconfig/strictest": ["@tsconfig/strictest@2.0.8", "", {}, "sha512-XnQ7vNz5HRN0r88GYf1J9JJjqtZPiHt2woGJOo2dYqyHGGcd6OLGqSlBB6p1j9mpzja6Oe5BoPqWmeDx6X9rLw=="],
 
     "@types/esrecurse": ["@types/esrecurse@4.3.1", "", {}, "sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw=="],
 

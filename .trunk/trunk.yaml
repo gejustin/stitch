@@ -16,6 +16,11 @@ runtimes:
     - python@3.10.8
 # This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
 lint:
+  ignore:
+    - linters: [ALL]
+      paths:
+        - packages/core/test/fixtures/bad-yaml-tokens/**
+        - packages/core/test/fixtures/invalid/**
   enabled:
     - eslint@10.0.2
     - git-diff-check
