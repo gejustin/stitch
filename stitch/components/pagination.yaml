@@ -1,0 +1,69 @@
+name: Pagination
+
+description: |
+  Hydrogen's page navigator. Previous/Next buttons flank
+  a sequence of page numbers emerging from the void.
+  Active page glows plasma-bright. Ellipsis marks
+  collapsed ranges in the darkness between.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-hover
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.background
+    - spacing.xs
+    - spacing.sm
+    - spacing.md
+    - typography.label
+    - borders.width
+    - borders.radius
+    - shadows.focus
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Full pagination. Previous/Next buttons + page numbers
+    + ellipsis for collapsed ranges. Shows first, last,
+    and pages surrounding current.
+  simple: |
+    Previous/Next only. No page numbers.
+    For infinite scroll or unknown total pages.
+
+sizes:
+  sm: Compact. ~28px button height. Table footers, dense lists.
+  md: Default. ~36px button height. Standard lists, search results.
+
+behavior:
+  - Click page number navigates to that page
+  - Click Previous/Next moves one page in that direction
+  - Previous disabled on first page, Next disabled on last
+  - Ellipsis appears when pages are collapsed (non-interactive)
+  - Always show first page, last page, and ~2 pages around current
+  - Page buttons use secondary styling (surface-elevated bg, border)
+  - Active page: primary bg, white foreground text
+  - Hover on inactive: surface-hover bg
+
+slots:
+  children:
+    required: false
+    description: Optional slot for custom page info text (e.g., "Page 3 of 12").
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab moves between Previous, page buttons, Next.
+    Enter/Space activates focused button.
+    Disabled buttons are not in tab order.
+  aria: |
+    Wrapper is <nav> with aria-label="Pagination".
+    Current page button has aria-current="page".
+    Previous/Next buttons labeled with aria-label.
+    Ellipsis hidden from assistive tech (aria-hidden).
+    Page buttons labeled "Page N" or "Go to page N".

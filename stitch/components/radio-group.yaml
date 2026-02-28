@@ -1,0 +1,86 @@
+name: RadioGroup
+
+description: |
+  Hydrogen's exclusive selector. Circles of void border
+  ignite with plasma fill when chosen. Only one burns
+  at a time — selection moves through the group
+  like current through a circuit.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-hover
+    - colors.surface
+    - colors.border
+    - colors.border-subtle
+    - colors.foreground
+    - colors.muted-foreground
+    - spacing.xs
+    - spacing.sm
+    - spacing.md
+    - typography.body
+    - typography.label
+    - borders.width
+    - borders.width-focus
+    - borders.radius-pill
+    - shadows.focus
+    - motion.toggle
+    - motion.easing
+
+variants:
+  default: |
+    Stacked vertically. Each item on its own line.
+    Label right of radio circle. Optional description below label.
+  horizontal: |
+    Items inline, spaced evenly. Compact selection
+    for small option sets (2–5 items).
+
+sizes:
+  sm: Compact. 16px circle, label in body-sm. Dense forms.
+  md: Default. 20px circle, label in body. Standard forms.
+
+composition:
+  structure: |
+    RadioGroup wraps all items, manages single selection.
+    RadioItem: circle indicator + label + optional description.
+    Unselected: border color circle, empty center.
+    Selected: primary border, primary-filled inner dot.
+    Disabled: muted-foreground border, reduced opacity.
+    Focus ring wraps individual radio circle.
+
+  components:
+    uses: []
+
+  state:
+    value:
+      type: string
+      initial: ""
+      description: Value of the currently selected radio item
+
+behavior:
+  - Click item selects it, deselects previous
+  - Arrow Down/Right moves selection to next item
+  - Arrow Up/Left moves selection to previous item
+  - Selection wraps from last to first and vice versa
+  - Focus follows selection (roving tabindex)
+  - Only one item in tab order at a time
+  - Disabled items are skipped during keyboard navigation
+
+slots:
+  children:
+    required: true
+    description: RadioItem elements.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab enters group on selected (or first) item.
+    Arrow keys move selection between items.
+    Space selects focused item if not already selected.
+    Tab again exits group.
+  aria: |
+    Group has role="radiogroup", aria-labelledby.
+    Each item has role="radio", aria-checked.
+    Roving tabindex — only active item is tabbable.
+    aria-describedby links to description when present.

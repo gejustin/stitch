@@ -1,0 +1,85 @@
+name: Card
+
+description: |
+  Elevated container rising from the void. Deep background with
+  border-subtle edges and generous radius. Interactive variant
+  lifts on hover — shadow blooms, border brightens, the card
+  floats above layered darkness.
+
+tokens:
+  uses:
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - colors.border-subtle
+    - colors.foreground
+    - colors.heading
+    - spacing.md
+    - spacing.lg
+    - borders.radius-card
+    - borders.width
+    - shadows.element
+    - shadows.dropdown
+    - motion.lift
+    - motion.easing
+
+variants:
+  default: |
+    Static container. Deep background (#111118), border-subtle,
+    radius-card, padding lg. No hover or interaction states.
+  interactive: |
+    Hoverable. On hover: translateY(-4px), card shadow blooms,
+    border shifts from border-subtle to border. Cursor pointer.
+    Motion: lift timing (300ms) with easing token.
+
+sizes: {}
+
+behavior:
+  - No fixed dimensions — content-driven sizing
+  - Deep background (#111118) distinct from page void
+  - Border-subtle default, border on interactive hover
+  - Interactive variant uses transform for lift, not margin
+  - Shadow transitions from element to dropdown on hover
+  - 300ms lift transition with easing token
+
+slots:
+  header:
+    required: false
+    description: |
+      Card header area. Typically heading text + optional action.
+      Separated from children by spacing.md gap.
+  children:
+    required: true
+    description: Primary card content.
+  footer:
+    required: false
+    description: |
+      Card footer area. Typically actions or metadata.
+      Separated from children by spacing.md gap, border-subtle top border.
+
+composition:
+  structure: |
+    <Card>
+      <Card.Header />   <!-- optional -->
+      {children}
+      <Card.Footer />   <!-- optional -->
+    </Card>
+  components:
+    uses:
+      - CardHeader
+      - CardFooter
+  state: |
+    No shared state. Interactive variant tracks hover via CSS only.
+
+accessibility:
+  touch-target: "N/A — container element"
+  contrast: "4.5:1 for text content within card"
+  keyboard: |
+    Default: not focusable.
+    Interactive: focusable via tabindex="0". Enter/Space activates
+    if onClick provided. Focus ring uses accent-muted glow
+    (box-shadow, not outline).
+  aria: |
+    Use <article> or role="region" with aria-label when card
+    represents a distinct content unit. Interactive cards with
+    onClick should have role="button" or wrap in anchor.

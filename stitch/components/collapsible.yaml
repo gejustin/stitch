@@ -1,0 +1,69 @@
+name: Collapsible
+
+description: |
+  Hydrogen's reveal mechanism. Click the trigger and content
+  expands from the void — height animating from zero
+  to its natural size. A structural primitive
+  with no opinion on visual style.
+
+tokens:
+  uses:
+    - motion.toggle
+    - motion.easing
+
+variants:
+  default: |
+    Standard collapsible. Trigger toggles content visibility.
+    No inherent styling — purely structural.
+
+sizes: {}
+
+composition:
+  structure: |
+    Root wraps trigger and content, manages open state.
+    Trigger: any clickable element (button, header, custom).
+    Content: wrapper with animated height.
+    Closed: height 0, overflow hidden.
+    Open: height auto, content visible.
+    Transition animates between states using toggle motion.
+    Content preserves DOM presence when closed (hidden, not unmounted).
+
+  components:
+    uses: []
+
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: Whether content is expanded
+
+behavior:
+  - Click trigger toggles open/closed
+  - Content height animates from 0 to auto (and reverse)
+  - Overflow hidden during animation to prevent flash
+  - Content remains in DOM when collapsed (display managed, not mount/unmount)
+  - Multiple collapsibles are independent (not accordion — that's a separate pattern)
+  - Can be controlled or uncontrolled (open prop or internal state)
+  - No close-on-outside-click — only trigger toggles
+
+slots:
+  trigger:
+    required: true
+    description: Element that toggles the collapsible. Typically a button.
+  children:
+    required: true
+    description: Content revealed when open.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "N/A — structural component, no visual styling"
+  keyboard: |
+    Enter/Space on trigger toggles content.
+    Focus management: focus stays on trigger after toggle.
+    Content is tabbable when open, removed from tab order when closed.
+  aria: |
+    Trigger has aria-expanded (true/false).
+    Trigger has aria-controls pointing to content id.
+    Content has unique id matching aria-controls.
+    Content uses hidden attribute or aria-hidden when closed.
+    Trigger should be a <button> or have role="button".

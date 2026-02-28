@@ -1,0 +1,101 @@
+name: Dialog
+
+description: |
+  Hydrogen modal. A surface panel rises from the void,
+  backdrop blurs the world behind it. Drawer variants
+  slide from screen edges — same component, different entrance.
+
+tokens:
+  uses:
+    - colors.surface
+    - colors.surface-elevated
+    - colors.border
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.background
+    - spacing.md
+    - spacing.lg
+    - spacing.xl
+    - typography.heading
+    - typography.body
+    - borders.radius-card
+    - shadows.dropdown
+    - shadows.focus
+    - motion.hover
+    - motion.lift
+    - motion.easing
+
+variants:
+  default: |
+    Centered modal. Fades in with slight scale (0.95 → 1).
+    Surface background, border, radius-card, dropdown shadow.
+  drawer-left: |
+    Slides in from left edge. Full viewport height.
+    No border-radius on anchored side.
+  drawer-right: |
+    Slides in from right edge. Full viewport height.
+    No border-radius on anchored side.
+  drawer-bottom: |
+    Slides up from bottom edge. Full viewport width.
+    Rounded top corners only.
+
+sizes:
+  sm: 400px max-width. Confirmations, simple forms.
+  md: 520px max-width. Default. Standard dialogs.
+  lg: 680px max-width. Complex forms, detail views.
+  full: 100% viewport. Immersive content.
+
+composition:
+  structure: |
+    Overlay covers viewport — void at 80% opacity, backdrop-filter blur(4px).
+    Content panel centered (or anchored for drawers).
+    Header: title (heading typography) + optional close button top-right.
+    Body: scrollable content area.
+    Footer: action buttons, right-aligned.
+
+  components:
+    uses:
+      - Button
+
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: Whether dialog is visible
+
+behavior:
+  - Escape closes dialog
+  - Click on overlay closes (unless persistent)
+  - Focus trapped inside when open
+  - Scroll locked on body when open
+  - Close button top-right (ghost variant)
+  - Drawers slide from edge, modals fade+scale
+  - prefers-reduced-motion disables animation
+
+slots:
+  trigger:
+    required: false
+    description: Optional element that opens dialog on click.
+  header:
+    required: false
+    description: Dialog header with title and optional close.
+  children:
+    required: true
+    description: Dialog body content.
+  footer:
+    required: false
+    description: Action buttons area.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Escape closes. Tab cycles through focusable elements
+    inside dialog (focus trap). Focus returns to trigger
+    on close.
+  aria: |
+    role="dialog", aria-modal="true".
+    aria-labelledby points to title element.
+    aria-describedby for description text.
+    Close button has aria-label="Close".

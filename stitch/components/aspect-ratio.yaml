@@ -1,0 +1,40 @@
+name: AspectRatio
+
+description: |
+  Structural wrapper that locks content to a width:height ratio.
+  No visual opinion — pure geometric constraint. The void shapes
+  itself around whatever ratio you demand.
+
+tokens:
+  uses:
+    - spacing.md
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - Maintains aspect ratio via CSS aspect-ratio property
+  - Ratio passed as prop (e.g. 16/9, 4/3, 1/1, 21/9)
+  - No visual styling — no background, border, or shadow
+  - Child content fills container via object-fit or absolute positioning
+  - Width determined by parent; height computed from ratio
+  - Internal padding optional via spacing token
+
+slots:
+  children:
+    required: true
+    description: |
+      Content constrained to the aspect ratio. Typically an image,
+      video, or embed. Should use object-fit: cover or similar
+      to fill the ratio container.
+
+accessibility:
+  touch-target: "N/A — structural wrapper"
+  contrast: "N/A — no visual output"
+  keyboard: |
+    Not interactive. Not focusable.
+    Keyboard concerns delegated to child content.
+  aria: |
+    No ARIA attributes needed on the wrapper itself.
+    Accessibility is the responsibility of child content.

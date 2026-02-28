@@ -1,0 +1,77 @@
+name: Popover
+
+description: |
+  Click-triggered floating panel. Anchored to its trigger,
+  positioned by viewport awareness. A small surface rises
+  from the void with dropdown shadow and an arrow pointing
+  back to its origin — plasma-precise placement.
+
+tokens:
+  uses:
+    - colors.surface
+    - colors.border
+    - colors.foreground
+    - colors.background
+    - spacing.sm
+    - spacing.md
+    - typography.body
+    - borders.radius
+    - shadows.dropdown
+    - shadows.focus
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Surface background, border, radius, dropdown shadow.
+    Auto-positioned: top/bottom/left/right based on viewport.
+    Arrow matches content background.
+
+sizes: {}
+
+composition:
+  structure: |
+    Trigger element anchors the popover.
+    Content panel floats adjacent to trigger — auto-positioned
+    to stay within viewport (top preferred, flips as needed).
+    Arrow: 8px triangle, matches content bg, points toward trigger.
+    Max-width 320px. Content-driven height.
+
+  components:
+    uses: []
+
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: Whether popover content is visible
+
+behavior:
+  - Click trigger toggles open/close
+  - Click outside closes
+  - Escape closes, focus returns to trigger
+  - Auto-repositions on scroll/resize to stay in viewport
+  - Arrow rotates to match placement direction
+  - Motion uses hover timing, fade + scale from anchor point
+  - prefers-reduced-motion disables animation
+
+slots:
+  trigger:
+    required: true
+    description: Element that anchors and toggles the popover.
+  children:
+    required: true
+    description: Popover content panel.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Enter/Space toggles popover on trigger.
+    Escape closes, returns focus to trigger.
+    Tab moves into content when open.
+  aria: |
+    Trigger has aria-expanded, aria-controls
+    pointing to content ID.
+    Content has role="dialog" for rich content
+    or no role for simple content.

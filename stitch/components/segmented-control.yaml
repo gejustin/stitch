@@ -1,0 +1,87 @@
+name: SegmentedControl
+
+description: |
+  Hydrogen's inline toggle. A void-surface track holds
+  connected segments — the active one lifts into
+  elevated darkness with a subtle shadow. Selection
+  slides between segments with plasma-smooth motion.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.surface
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - colors.foreground
+    - colors.muted-foreground
+    - spacing.xs
+    - spacing.sm
+    - spacing.md
+    - typography.label
+    - borders.width
+    - borders.radius
+    - shadows.element
+    - shadows.focus
+    - motion.toggle
+    - motion.easing
+
+variants:
+  default: |
+    Standard segmented control. Equal-width segments
+    within a rounded track. Active segment elevated.
+
+sizes:
+  sm: Compact. ~28px height. Toolbar toggles, inline filters.
+  md: Default. ~36px height. Settings, view switchers.
+  lg: Prominent. ~44px height. Primary navigation toggles.
+
+composition:
+  structure: |
+    Root is the track container — surface bg, border, radius.
+    Sliding indicator behind active segment — surface-elevated bg,
+    element shadow, radius slightly inset from track.
+    Items are segments within the track. Text centered.
+    Active: foreground text, elevated indicator behind.
+    Inactive: muted-foreground text, transparent bg.
+    Hover on inactive: surface-hover bg.
+    Indicator animates position on selection change
+    using toggle motion timing.
+
+  components:
+    uses: []
+
+  state:
+    value:
+      type: string
+      initial: ""
+      description: Value of the currently active segment
+
+behavior:
+  - Click segment selects it immediately
+  - Indicator slides to new position with toggle motion
+  - Only one segment active at a time
+  - Arrow Left/Right moves between segments
+  - Selection wraps at boundaries
+  - Focus follows selection (roving tabindex)
+  - Equal-width segments fill track proportionally
+
+slots:
+  children:
+    required: true
+    description: Segment items with value and label.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab enters control on active segment.
+    Arrow Left/Right moves selection.
+    Home/End jump to first/last segment.
+    Tab again exits control.
+  aria: |
+    Root has role="radiogroup", aria-label.
+    Each segment has role="radio", aria-checked.
+    Roving tabindex on segments.
+    Indicator animation is purely visual — state
+    communicated through aria-checked.

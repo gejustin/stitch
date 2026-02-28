@@ -1,0 +1,78 @@
+name: Table
+
+description: |
+  Data table. Rows of information laid out on the void —
+  muted header labels in tracked uppercase, foreground
+  body text beneath. Striped variant alternates surface
+  bands for scanability. Hover lifts rows from darkness.
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface
+    - colors.surface-hover
+    - colors.border-subtle
+    - spacing.sm
+    - spacing.md
+    - typography.label
+    - typography.body
+    - borders.width
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Clean rows. No alternating backgrounds.
+    Border-bottom border-subtle between rows.
+    Hover highlights with surface-hover.
+  striped: |
+    Alternating row backgrounds — even rows get
+    surface bg. Odd rows transparent. Hover still
+    applies surface-hover on any row.
+
+sizes:
+  sm: Compact padding (spacing.sm). Dense data.
+  md: Default padding (spacing.md). Standard readability.
+
+composition:
+  structure: |
+    Table: root container, full width, border-collapse.
+    TableHeader: groups header row(s).
+    TableBody: groups data rows.
+    TableRow: single row container.
+    TableHead (th): header cell — muted-foreground,
+    typography.label, uppercase, letter-spacing tracked,
+    border-bottom border-subtle.
+    TableCell (td): data cell — foreground text,
+    typography.body.
+
+  components:
+    uses: []
+
+  state: {}
+
+behavior:
+  - Display-only; sorting/selection is consumer responsibility
+  - Row hover shows surface-hover background
+  - Striped variant alternates surface bg on even rows
+  - Horizontal scroll on overflow (no wrapping)
+  - Motion uses hover timing for row background transitions
+  - prefers-reduced-motion disables hover transitions
+
+slots:
+  children:
+    required: true
+    description: Structured table elements (TableHeader, TableBody, TableRow, etc.).
+
+accessibility:
+  touch-target: "N/A"
+  contrast: "4.5:1"
+  keyboard: |
+    Native table keyboard navigation.
+    Tab moves between interactive elements within cells.
+  aria: |
+    Native table semantics: <table>, <thead>, <tbody>,
+    <tr>, <th>, <td>. No ARIA roles needed — semantic
+    HTML provides accessibility. Scope attributes on
+    header cells (scope="col" or scope="row").

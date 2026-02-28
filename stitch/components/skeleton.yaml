@@ -1,0 +1,54 @@
+name: Skeleton
+
+description: |
+  Animated placeholder haunting the void while content loads.
+  Surface-elevated shapes with a shimmer sweeping left to right —
+  a ghost of the UI that will materialize. Pulse of light across
+  layered darkness.
+
+tokens:
+  uses:
+    - colors.surface-elevated
+    - colors.surface-hover
+    - borders.radius
+    - borders.radius-card
+    - borders.radius-pill
+    - motion.easing
+
+variants:
+  text: |
+    Rounded rectangle. Simulates a line of text. Uses borders.radius
+    for subtle rounding. Full width by default, height matches size.
+  circular: |
+    Perfect circle. Avatar or icon placeholder. Equal width and height
+    determined by size. Uses 50% border-radius.
+  rectangular: |
+    Rounded rectangle with radius-card. Image or card placeholder.
+    Full width by default, height from size or explicit aspect ratio.
+
+sizes:
+  sm: "Text: 12px height. Circular: 32px. Rectangular: 80px height."
+  md: "Text: 16px height. Circular: 48px. Rectangular: 120px height."
+  lg: "Text: 20px height. Circular: 64px. Rectangular: 200px height."
+
+behavior:
+  - Base color is surface-elevated
+  - Shimmer is a lighter pulse (surface-hover) sweeping left to right
+  - Shimmer animation: 1.5s infinite linear gradient translation
+  - Multiple skeletons stack with spacing.sm vertical gap
+  - Width defaults to 100% but accepts explicit width prop
+  - prefers-reduced-motion disables shimmer — shows static surface-elevated block
+  - No interactive states
+
+slots: {}
+
+accessibility:
+  touch-target: "N/A — non-interactive placeholder"
+  contrast: "N/A — decorative loading state"
+  keyboard: |
+    Not interactive. Not focusable.
+  aria: |
+    aria-hidden="true" — skeleton is purely decorative.
+    The parent loading container should use aria-busy="true"
+    and aria-live="polite" to announce when real content loads.
+    Screen readers should never encounter skeleton elements.

@@ -1,0 +1,62 @@
+name: Badge
+
+description: |
+  Hydrogen status tag. Monospace label in a plasma pill — signal
+  colors at 10% opacity, never solid. Each variant glows softly
+  against void. The dot indicator pulses for active states.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.success
+    - colors.warning
+    - colors.destructive
+    - colors.info
+    - colors.surface
+    - colors.foreground
+    - colors.muted-foreground
+    - typography.label
+    - borders.radius-pill
+    - spacing.xs
+    - spacing.sm
+
+variants:
+  default: |
+    Accent (primary) — 10% opacity background, 15% opacity border,
+    full plasma blue text.
+  success: |
+    Green signal. 10% opacity green bg, 15% border, full green text.
+  warning: |
+    Amber signal. 10% opacity amber bg, 15% border, full amber text.
+  error: |
+    Red signal. 10% opacity red bg, 15% border, full red text.
+  secondary: |
+    Neutral. Surface background, border-subtle, muted-foreground text.
+
+sizes:
+  sm: Compact. ~20px height. Padding 2px 8px.
+  md: Default. ~24px height. Padding 4px 10px.
+
+behavior:
+  - Signal colors are always translucent — 10% bg, 15% border
+  - Optional 6px dot indicator before label text
+  - Monospace font (JetBrains Mono), uppercase, 0.2em letter-spacing
+  - No hover states — badges are display-only
+
+slots:
+  dot:
+    required: false
+    description: Optional 6px status dot before label.
+  children:
+    required: true
+    description: Label text.
+
+accessibility:
+  touch-target: "N/A"
+  contrast: "4.5:1"
+  keyboard: |
+    Not interactive. Not focusable.
+  aria: |
+    Inline semantic element. Use appropriate color contrast.
+    Status badges may need aria-label for screen readers
+    when dot color conveys meaning.

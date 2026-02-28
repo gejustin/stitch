@@ -1,0 +1,81 @@
+name: Tabs
+
+description: |
+  Tabbed navigation panels. A plasma-underlined row of
+  triggers, each revealing its own content panel. Active
+  tab glows against the void — underline or pill,
+  crisp type transitions on hover.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border-subtle
+    - spacing.sm
+    - spacing.md
+    - spacing.lg
+    - typography.label
+    - typography.body
+    - borders.radius
+    - borders.width
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Underline indicator. Active tab: primary color text +
+    2px bottom border. Tab list has border-bottom border-subtle.
+    Clean, minimal.
+  pills: |
+    Filled active tab. Active: surface-elevated background,
+    foreground text, radius. No underline. Sits within
+    a subtle container row.
+
+sizes:
+  sm: Compact padding. Tighter spacing for dense layouts.
+  md: Default padding. Standard tab sizing.
+
+composition:
+  structure: |
+    Root wraps tab list + panels.
+    TabList: horizontal row, border-bottom (default variant).
+    Tab: individual trigger button within list.
+    TabPanel: content area below tab list, shown when
+    corresponding tab is active.
+
+  components:
+    uses: []
+
+  state:
+    activeTab:
+      type: string
+      initial: first tab value
+      description: ID of currently active tab
+
+behavior:
+  - Click tab activates it and shows corresponding panel
+  - Only one tab active at a time
+  - Active tab indicator transitions with motion.hover timing
+  - Inactive tab text is muted-foreground, hover shows foreground
+  - Panel content swaps immediately (no cross-fade)
+  - prefers-reduced-motion disables color transitions
+
+slots:
+  children:
+    required: true
+    description: Tab and TabPanel elements as children.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Arrow Left/Right moves between tabs in tab list.
+    Tab key moves focus from tab list into active panel.
+    Home/End moves to first/last tab.
+  aria: |
+    TabList has role="tablist".
+    Each Tab has role="tab", aria-selected, aria-controls.
+    Each TabPanel has role="tabpanel", aria-labelledby
+    pointing to its corresponding tab.

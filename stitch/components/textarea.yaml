@@ -1,0 +1,58 @@
+name: Textarea
+
+description: |
+  Multiline text field carved into the void surface. Same plasma
+  focus ring as Input — border ignites on focus, glow radiates
+  from the edge. Grows with content when auto-resize is on.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.surface
+    - colors.border
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.destructive
+    - spacing.sm
+    - spacing.md
+    - typography.body
+    - borders.radius-input
+    - borders.width
+    - borders.width-focus
+    - shadows.focus
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Deep background, border color border. Focus: border shifts
+    to primary, focus ring appears (0 0 0 3px accent-muted).
+  error: |
+    Border shifts to destructive. Focus ring uses destructive
+    at 12% opacity instead of accent.
+
+sizes:
+  sm: Compact. min-height ~80px. Smaller padding, sm font.
+  md: Default. min-height ~120px. Padding 10px 14px.
+  lg: Large. min-height ~180px. Larger padding.
+
+behavior:
+  - Focus ring uses box-shadow not outline (shadows.focus)
+  - Transition on border-color and box-shadow (motion.hover)
+  - Placeholder uses muted-foreground
+  - Disabled reduces opacity, no color change
+  - resize: vertical by default, none when auto-resize enabled
+  - Auto-resize adjusts height to content via scrollHeight
+
+slots: {}
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab focuses. Standard textarea keyboard behavior.
+    Focus ring uses accent-muted glow (3px box-shadow).
+  aria: |
+    Native <textarea>. aria-invalid for error state.
+    aria-describedby for helper/error text.
+    Required → aria-required.

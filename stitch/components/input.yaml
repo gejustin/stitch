@@ -1,0 +1,62 @@
+name: Input
+
+description: |
+  Hydrogen text input. Deep background with subtle border that
+  ignites to plasma blue on focus — the accent ring glows like
+  clean energy. Error state swaps to destructive red.
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.surface
+    - colors.border
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.destructive
+    - spacing.sm
+    - spacing.md
+    - typography.body
+    - borders.radius-input
+    - borders.width
+    - borders.width-focus
+    - shadows.focus
+    - motion.hover
+    - motion.easing
+
+variants:
+  default: |
+    Deep background, border color border. Focus: border shifts
+    to primary, focus ring appears (0 0 0 3px accent-muted).
+  error: |
+    Border shifts to destructive. Focus ring uses destructive
+    at 12% opacity instead of accent.
+
+sizes:
+  sm: Compact. ~32px height. Smaller padding, sm font.
+  md: Default. ~40px height. Padding 10px 14px.
+  lg: Large. ~48px height. Larger padding.
+
+behavior:
+  - Focus ring uses box-shadow not outline (shadows.focus)
+  - Transition on border-color and box-shadow (motion.hover)
+  - Placeholder uses muted-foreground
+  - Disabled reduces opacity, no color change
+
+slots:
+  leadingIcon:
+    position: leading
+    description: Optional icon inside input, before text.
+  trailingIcon:
+    position: trailing
+    description: Optional icon inside input, after text. Clear button, search icon.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab focuses. Standard text input keyboard behavior.
+    Focus ring uses accent-muted glow (3px box-shadow).
+  aria: |
+    Native <input>. aria-invalid for error state.
+    aria-describedby for helper/error text.
+    Required → aria-required.

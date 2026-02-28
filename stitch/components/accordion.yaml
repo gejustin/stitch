@@ -1,0 +1,76 @@
+name: Accordion
+
+description: |
+  Collapsible content sections. Triggers reveal hidden
+  panels — layered darkness unfolding. Chevron rotates
+  as content height animates from void to full.
+  Single or multiple panels open simultaneously.
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.border-subtle
+    - colors.surface-hover
+    - spacing.md
+    - spacing.lg
+    - typography.label
+    - typography.body
+    - borders.width
+    - motion.toggle
+    - motion.easing
+
+variants:
+  default: |
+    Single open at a time. Opening one item closes
+    the previously open item. Classic accordion behavior.
+  multiple: |
+    Many items open simultaneously. Each item toggles
+    independently. No auto-collapse.
+
+sizes: {}
+
+composition:
+  structure: |
+    Root wraps all items, manages open state.
+    Item: container with border-bottom border-subtle.
+    Trigger: full-width button, foreground text, chevron
+    icon on right side. Chevron rotates 180° when open.
+    Content: animated height (0 → auto), padding md inside.
+
+  components:
+    uses:
+      - Collapsible
+
+  state:
+    openItems:
+      type: "string[]"
+      initial: "[]"
+      description: IDs of currently open accordion items
+
+behavior:
+  - Click trigger toggles item open/closed
+  - Default variant closes other items when one opens
+  - Multiple variant allows independent toggling
+  - Content height animates with motion.toggle timing
+  - Chevron rotates 180° with motion.toggle timing
+  - Trigger hover shows surface-hover background
+  - prefers-reduced-motion disables height animation, instant toggle
+
+slots:
+  children:
+    required: true
+    description: AccordionItem elements as children.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Enter/Space toggles item on focused trigger.
+    Arrow Up/Down moves between triggers.
+    Home/End moves to first/last trigger.
+  aria: |
+    Trigger has aria-expanded, aria-controls
+    pointing to content panel ID.
+    Content has role="region", aria-labelledby
+    pointing to its trigger.

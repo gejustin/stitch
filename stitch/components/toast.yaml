@@ -1,0 +1,99 @@
+name: Toast
+
+description: |
+  Temporary notification from the void. Slides in from the
+  right edge, lingers, then dissolves. Stacked newest-on-top.
+  Signal colors at 10% opacity — success glows green, error
+  pulses destructive, never solid, always layered darkness.
+
+tokens:
+  uses:
+    - colors.surface
+    - colors.border
+    - colors.border-subtle
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.destructive
+    - colors.warning
+    - colors.success
+    - spacing.sm
+    - spacing.md
+    - spacing.lg
+    - typography.label
+    - typography.body
+    - borders.radius
+    - borders.width
+    - shadows.dropdown
+    - motion.hover
+    - motion.lift
+    - motion.easing
+
+variants:
+  default: |
+    Surface background, border-subtle. Neutral notification.
+    Standard foreground text.
+  success: |
+    Success color at 10% opacity background.
+    Border-subtle. Success-tinted text for title.
+  error: |
+    Destructive color at 10% opacity background.
+    Border-subtle. Destructive-tinted text for title.
+  warning: |
+    Warning color at 10% opacity background.
+    Border-subtle. Warning-tinted text for title.
+
+sizes: {}
+
+composition:
+  structure: |
+    ToastProvider wraps app — manages toast queue.
+    Toast viewport: fixed bottom-right, stacked column.
+    Each toast: surface panel with title, description,
+    optional action button, close button.
+    Newest toast appears on top of stack.
+
+  components:
+    uses:
+      - Button
+
+  state:
+    toasts:
+      type: "array<{ id: string; title: string; description?: string; variant: string; duration: number }>"
+      initial: "[]"
+      description: Queue of active toasts
+
+behavior:
+  - Auto-dismiss after 5000ms default duration
+  - Pause dismiss timer on hover
+  - Resume timer on mouse leave
+  - Slide in from right + fade on enter
+  - Slide out right + fade on dismiss
+  - Stack with 8px gap, newest on top
+  - Max 3 visible toasts, older ones pushed out
+  - Swipe right to dismiss (touch)
+  - prefers-reduced-motion disables slide, keeps fade
+
+slots:
+  title:
+    required: true
+    description: Toast heading text.
+  description:
+    required: false
+    description: Supporting detail text.
+  action:
+    required: false
+    description: Optional action button within toast.
+
+accessibility:
+  touch-target: "44x44"
+  contrast: "4.5:1"
+  keyboard: |
+    Tab moves to toast actions/close when focused.
+    Escape dismisses focused toast.
+    Focus does not auto-move to toasts.
+  aria: |
+    role="status", aria-live="polite" for default/success/warning.
+    aria-live="assertive" for error variant.
+    Close button has aria-label="Dismiss notification".
+    Toast region has aria-label="Notifications".
