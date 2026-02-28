@@ -70,7 +70,12 @@ export function registerCompileCommand(program: Command): void {
         } else {
           engine.on("component:done", (event) => {
             if (event.type === "component:done") {
-              console.log(formatCompileResult(event.result));
+              const line = formatCompileResult(event.result);
+              if (event.result.status === "failed") {
+                console.error(line);
+              } else {
+                console.log(line);
+              }
             }
           });
           engine.on("tokens:resolved", (event) => {
@@ -127,11 +132,10 @@ export function registerCompileCommand(program: Command): void {
           typeof err.code === "string" &&
           err.code.startsWith("S");
 
-        if (opts.json) {
-          console.log(JSON.stringify({ type: "error", message }));
-        } else {
-          console.error(message);
-        }
+        // Always stderr for fatal errors — keeps JSON stream clean
+        console.error(
+          opts.json ? JSON.stringify({ type: "error", message }) : message,
+        );
 
         process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
       }
