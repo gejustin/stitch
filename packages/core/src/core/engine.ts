@@ -206,9 +206,13 @@ export class StitchEngine {
     // 4. BUILD DEPENDENCY GRAPH
     const graph = buildDependencyGraph(components);
 
-    // 5. LOAD PROMPT TEMPLATE
+    // 5. LOAD PROMPT TEMPLATE + OPTIONAL DESIGN PROMPT
     const promptTemplate = await loadPromptTemplate(this.promptPath);
     const themeBlock = tailwindCSSContent;
+    let designPrompt: string | undefined;
+    if (this.config.prompt && existsSync(this.config.prompt)) {
+      designPrompt = await readFile(this.config.prompt, "utf-8");
+    }
 
     // 6. DETERMINE WORK + GENERATE (level by level)
     const allResults: CompileResult[] = [];
@@ -226,6 +230,7 @@ export class StitchEngine {
             promptTemplate,
             dependencyInterfaces,
             force,
+            designPrompt,
           ),
         ),
       );
@@ -370,6 +375,7 @@ export class StitchEngine {
     promptTemplate: PromptTemplate,
     dependencyInterfaces: Map<string, DependencyInterface>,
     force: boolean,
+    designPrompt?: string,
   ): Promise<CompileResult> {
     const compStart = Date.now();
 
@@ -457,6 +463,7 @@ export class StitchEngine {
           streaming: () => {},
           warn: () => {},
         },
+        designPrompt,
       );
 
       clearTimeout(timer);

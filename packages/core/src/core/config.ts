@@ -89,6 +89,7 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
       string,
       { output: string; options?: Record<string, string> }
     >;
+    prompt?: string;
     ai?: AIConfig;
   };
 
@@ -112,6 +113,9 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     ai: data.ai,
     rootDir: absRoot,
   };
+  if (data.prompt) {
+    config.prompt = join(absRoot, data.prompt);
+  }
 
   return config;
 }

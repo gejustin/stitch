@@ -160,6 +160,7 @@ export class AIService implements IAIGenerationService {
         request.resolvedTokens,
         request.themeBlock,
         request.targetConfig,
+        request.designPrompt,
       );
 
       const retryContext =

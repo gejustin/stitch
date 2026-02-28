@@ -123,6 +123,8 @@ export interface StitchConfig {
   components: string;
   /** Target configurations */
   targets: Record<string, TargetConfig>;
+  /** Absolute path to design system prompt file. Injected into AI context. */
+  prompt?: string | undefined;
   /** AI provider configuration. Overrides env vars when present. */
   ai?: AIConfig | undefined;
   /** Absolute path to project root (resolved at load time) */
@@ -332,6 +334,8 @@ export interface GenerationRequest {
   dependencies: DependencyInterface[];
   /** Engine-computed cache key */
   cacheKey: string;
+  /** Optional design system prompt (markdown). Injected into AI context. */
+  designPrompt?: string | undefined;
 }
 
 export interface GenerationResult {

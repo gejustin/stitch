@@ -35,6 +35,10 @@
         "$ref": "#/$defs/targetConfig"
       }
     },
+    "prompt": {
+      "type": "string",
+      "description": "Path to design system prompt file (markdown). Injected into AI context alongside the technical template."
+    },
     "ai": {
       "$ref": "#/$defs/aiConfig"
     }

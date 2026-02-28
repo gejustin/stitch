@@ -1,0 +1,21 @@
+name: hydrogen
+version: 0.1.0
+
+description: |
+  Hydrogen — element 1. Colors from physics: Void neutrals,
+  Plasma accent, Emission spectral lines. Elemental clarity.
+
+prompt: stitch/hydrogen.md
+
+targets:
+  react:
+    output: dist/react/
+    options:
+      styling: cva+tailwind
+      typescript: strict
+
+ai:
+  provider: vertex
+  model: claude-sonnet-4-6
+  region: us-central1
+  project: stitch-ds

@@ -82,35 +82,46 @@ const ROLE_BLOCK = `You are generating React components for a design system.
 React 19+, TypeScript strict, CVA + Tailwind v4, cn() utility.
 No runtime dependencies beyond React, CVA, clsx, tailwind-merge.`;
 
-/** Build 4 system blocks: role, template, tokens+theme, target config (cached). */
+/** Build system blocks: role, design prompt (optional), template, tokens+theme, target config (cached). */
 export function buildSystemBlocks(
   template: PromptTemplate,
   tokens: ResolvedTokens,
   themeBlock: string,
   targetConfig: TargetConfig,
+  designPrompt?: string,
 ): SystemBlock[] {
   // Block 1: Role + Constraints
   const block1: SystemBlock = { type: "text", text: ROLE_BLOCK };
 
-  // Block 2: Prompt template content
-  const block2: SystemBlock = { type: "text", text: template.content };
+  const blocks: SystemBlock[] = [block1];
 
-  // Block 3: Resolved tokens + @theme
+  // Block 2 (optional): Design system prompt
+  if (designPrompt) {
+    blocks.push({
+      type: "text",
+      text: `## Design System\n${designPrompt}`,
+    });
+  }
+
+  // Block 3: Prompt template content
+  blocks.push({ type: "text", text: template.content });
+
+  // Block 4: Resolved tokens + @theme
   const tokenLines = formatTokens(tokens);
-  const block3: SystemBlock = {
+  blocks.push({
     type: "text",
     text: `## Resolved Tokens\n${tokenLines}\n\n## Theme\n${themeBlock}`,
-  };
+  });
 
-  // Block 4: Target config (gets cache_control)
+  // Block 5: Target config (gets cache_control)
   const configLines = formatTargetConfig(targetConfig);
-  const block4: SystemBlock = {
+  blocks.push({
     type: "text",
     text: configLines,
     cache_control: { type: "ephemeral" },
-  };
+  });
 
-  return [block1, block2, block3, block4];
+  return blocks;
 }
 
 /** Format resolved tokens as grouped key=value lines. */

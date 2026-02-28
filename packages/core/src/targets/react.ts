@@ -8,6 +8,7 @@
 import type {
   AIGenerationService,
   DependencyInterface,
+  GenerationRequest,
   GenerationResult,
   ParsedComponent,
   ProgressReporter,
@@ -30,20 +31,21 @@ export async function generateReactComponent(
   cacheKey: string,
   signal: AbortSignal,
   reporter: ProgressReporter,
+  designPrompt?: string,
 ): Promise<GenerationResult> {
-  return aiService.generate(
-    {
-      component,
-      resolvedTokens: tokens,
-      themeBlock,
-      promptTemplate: template,
-      targetConfig,
-      dependencies,
-      cacheKey,
-    },
-    signal,
-    reporter,
-  );
+  const request: GenerationRequest = {
+    component,
+    resolvedTokens: tokens,
+    themeBlock,
+    promptTemplate: template,
+    targetConfig,
+    dependencies,
+    cacheKey,
+  };
+  if (designPrompt) {
+    request.designPrompt = designPrompt;
+  }
+  return aiService.generate(request, signal, reporter);
 }
 
 // ─── Deterministic Generators ──────────────────────────────────
