@@ -1144,7 +1144,6 @@ ajv            # JSON Schema validation
 # CLI
 commander      # Argument parsing
 picocolors     # Terminal colors (respects NO_COLOR)
-ansi-escapes   # In-place terminal updates
 
 # AI
 @anthropic-ai/sdk   # Official Anthropic SDK
