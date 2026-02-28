@@ -188,7 +188,8 @@ export class StitchEngine {
     // Filter to single component if specified
     let components = allComponents;
     if (request.component) {
-      components = allComponents.filter((c) => c.name === request.component);
+      const needle = request.component.toLowerCase();
+      components = allComponents.filter((c) => c.name.toLowerCase() === needle);
     }
 
     this.emit({
