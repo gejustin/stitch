@@ -107,8 +107,9 @@ export class StateManager {
     artifact?: ArtifactKind,
   ): Promise<void> {
     await this.withLock(async (state) => {
-      const comp = state.components[name];
-      if (!comp) return;
+      const key = findComponentKey(state, name);
+      if (!key) return;
+      const comp = state.components[key]!;
 
       const now = new Date().toISOString();
       const targets = target ? [target] : Object.keys(comp.targets);
@@ -138,8 +139,9 @@ export class StateManager {
     artifact?: ArtifactKind,
   ): Promise<void> {
     await this.withLock(async (state) => {
-      const comp = state.components[name];
-      if (!comp) return;
+      const key = findComponentKey(state, name);
+      if (!key) return;
+      const comp = state.components[key]!;
 
       const targets = target ? [target] : Object.keys(comp.targets);
 
@@ -165,7 +167,8 @@ export class StateManager {
   /** True only when ALL artifacts for this target are locked */
   async isFullyLocked(name: string, target: string): Promise<boolean> {
     const state = await this.load();
-    const ts = state.components[name]?.targets[target];
+    const key = findComponentKey(state, name);
+    const ts = key ? state.components[key]?.targets[target] : undefined;
     if (!ts) return false;
     return Object.values(ts.artifacts).every((a) => a.locked);
   }
@@ -177,7 +180,8 @@ export class StateManager {
     artifact: ArtifactKind,
   ): Promise<boolean> {
     const state = await this.load();
-    const ts = state.components[name]?.targets[target];
+    const key = findComponentKey(state, name);
+    const ts = key ? state.components[key]?.targets[target] : undefined;
     return ts?.artifacts[artifact]?.locked ?? false;
   }
 
@@ -192,7 +196,8 @@ export class StateManager {
     target: string,
   ): Promise<ArtifactKind[]> {
     const state = await this.load();
-    const ts = state.components[name]?.targets[target];
+    const key = findComponentKey(state, name);
+    const ts = key ? state.components[key]?.targets[target] : undefined;
     if (!ts) return [];
     return (
       Object.entries(ts.artifacts) as [ArtifactKind, { locked: boolean }][]
@@ -203,7 +208,8 @@ export class StateManager {
 
   async getComponentState(name: string): Promise<ComponentState | undefined> {
     const state = await this.load();
-    return state.components[name];
+    const key = findComponentKey(state, name);
+    return key ? state.components[key] : undefined;
   }
 
   /** Push current cacheKey to history before updating */
@@ -278,6 +284,15 @@ export class StateManager {
       return false;
     }
   }
+}
+
+// ─── Helpers ──────────────────────────────────────────────────
+
+/** Case-insensitive component key lookup. State stores PascalCase, CLI may pass lowercase. */
+function findComponentKey(state: BuildState, name: string): string | undefined {
+  if (name in state.components) return name;
+  const lower = name.toLowerCase();
+  return Object.keys(state.components).find((k) => k.toLowerCase() === lower);
 }
 
 // ─── Migration ────────────────────────────────────────────────
