@@ -1,0 +1,1 @@
+/Users/gjustin/temp-workspace/stitch/dist/react/components/aspect-ratio/aspect-ratio.tsx

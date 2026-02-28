@@ -119,6 +119,10 @@ Researched from shadcn/ui, Radix, Ark UI, Mantine, Chakra v3. Universal tier = c
 - [ ] Version history with diff view
 - [ ] Built with Hydrogen design system (dogfood)
 
+### CLI
+
+- [ ] `stitch validate` — dry-run schema check on all specs before compile (no AI calls)
+
 ### CI
 
 - [ ] GitHub Actions: typecheck + lint + test on push
