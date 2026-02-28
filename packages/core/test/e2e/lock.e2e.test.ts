@@ -3,11 +3,7 @@
  */
 
 import { afterEach, describe, expect, test } from "bun:test";
-import {
-  createTestContext,
-  parseJSON,
-  type TestContext,
-} from "./helpers";
+import { createTestContext, parseJSON, type TestContext } from "./helpers";
 
 interface StatusResult {
   components: Array<{
@@ -110,18 +106,12 @@ describe("e2e: lock/unlock", () => {
     expect(result.stdout).toContain("Locked NonExistent");
   });
 
-  test("lock with invalid artifact succeeds (no validation)", async () => {
+  test("lock with invalid artifact exits with error", async () => {
     ctx = await createTestContext();
     await ctx.run(["compile"]);
-    const result = await ctx.run([
-      "lock",
-      "Button",
-      "--artifact",
-      "invalid",
-    ]);
+    const result = await ctx.run(["lock", "Button", "--artifact", "invalid"]);
 
-    // Current behavior: the artifact kind is not validated by the CLI
-    // It passes through to state manager which silently ignores invalid kinds
-    expect(result.exitCode).toBe(0);
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("component");
   });
 });

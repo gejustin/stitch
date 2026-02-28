@@ -73,21 +73,19 @@ describe("e2e: compile", () => {
     expect(result.exitCode).not.toBe(0);
   });
 
-  test("--timeout abc produces warning", async () => {
+  test("--timeout abc exits with validation error", async () => {
     ctx = await createTestContext();
     const result = await ctx.run(["compile", "--timeout", "abc"]);
 
-    // NaN timeout gets coerced — command still runs but warns
-    // Bun/Node emits a TimeoutNaNWarning to stderr
-    expect(result.stderr).toContain("NaN");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("--timeout must be a positive integer");
   });
 
-  test("no config exits non-zero with error", async () => {
+  test("no config exits with CONFIG_ERROR (3)", async () => {
     ctx = await createBareContext();
     const result = await ctx.run(["compile"]);
 
-    // configError uses code S004 — compile catches S-prefix errors as SPEC_ERROR (2)
-    expect(result.exitCode).toBe(2);
+    expect(result.exitCode).toBe(3);
     expect(result.stderr).toContain("Config file not found");
   });
 
