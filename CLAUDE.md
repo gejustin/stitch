@@ -27,7 +27,7 @@ src/
 
 - **Runtime**: Bun
 - **Types**: TypeScript strict. No `any`. Discriminated unions for state machines.
-- **Formatting**: Biome (tab indent, 100 line width). Run `bun run lint:fix` before commit.
+- **Formatting**: Prettier (2-space indent, double quotes). Trunk orchestrates Prettier + ESLint. Run `bun run lint:fix` before commit.
 - **Tests**: Bun test runner. Mirror src/ structure in test/. TDD: write test first.
 - **Naming**: PascalCase for types/components, camelCase for functions/variables, kebab-case for files.
 - **Errors**: Use error factory functions from `core/errors.ts`. Include sourcePath + line when available. Suggest fixes.
@@ -39,7 +39,7 @@ src/
 1. Write a failing test (red)
 2. Write minimum code to pass (green)
 3. Refactor if needed
-4. Biome format + typecheck
+4. `bun run lint:fix` + typecheck
 5. Commit
 
 ## Domain Language
