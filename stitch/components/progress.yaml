@@ -37,10 +37,10 @@ sizes:
 behavior:
   - Track is full-width with border-subtle background and radius-pill
   - Fill bar uses primary color with radius-pill, clipped to track
-  - Determinate: fill width = value%, transitions smoothly on change
-  - Indeterminate: fill is ~30% width, sweeps left-to-right infinitely
+  - "Determinate: fill width = value%, transitions smoothly on change"
+  - "Indeterminate: fill is ~30% width, sweeps left-to-right infinitely"
   - Fill color shifts to primary-hover near 100% (optional flourish)
-  - prefers-reduced-motion: indeterminate shows static ~50% fill
+  - "prefers-reduced-motion: indeterminate shows static ~50% fill"
   - Value clamped to 0-100 range
 
 slots:

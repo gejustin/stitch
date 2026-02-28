@@ -32,7 +32,7 @@ behavior:
 
 slots:
   children:
-    position: inner
+    required: true
     description: Key text content. Single key like "K" or modifier like "Ctrl".
 
 accessibility:

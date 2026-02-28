@@ -34,7 +34,7 @@ sizes:
 behavior:
   - Base color is surface-elevated
   - Shimmer is a lighter pulse (surface-hover) sweeping left to right
-  - Shimmer animation: 1.5s infinite linear gradient translation
+  - "Shimmer animation: 1.5s infinite linear gradient translation"
   - Multiple skeletons stack with spacing.sm vertical gap
   - Width defaults to 100% but accepts explicit width prop
   - prefers-reduced-motion disables shimmer — shows static surface-elevated block

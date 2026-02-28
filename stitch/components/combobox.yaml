@@ -84,7 +84,7 @@ behavior:
   - Escape closes. Second Escape clears input.
   - Click outside closes without changing selection
   - Tab exits component
-  - Multi: Backspace in empty input removes last tag
+  - "Multi: Backspace in empty input removes last tag"
   - No matches shows empty state — never empty dropdown
   - Highlighted item scrolls into view
 

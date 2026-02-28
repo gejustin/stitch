@@ -41,7 +41,7 @@ behavior:
   - Transition on border-color and box-shadow (motion.hover)
   - Placeholder uses muted-foreground
   - Disabled reduces opacity, no color change
-  - resize: vertical by default, none when auto-resize enabled
+  - "resize: vertical by default, none when auto-resize enabled"
   - Auto-resize adjusts height to content via scrollHeight
 
 slots: {}

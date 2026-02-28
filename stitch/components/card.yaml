@@ -68,8 +68,7 @@ composition:
     uses:
       - CardHeader
       - CardFooter
-  state: |
-    No shared state. Interactive variant tracks hover via CSS only.
+  state: {}
 
 accessibility:
   touch-target: "N/A — container element"

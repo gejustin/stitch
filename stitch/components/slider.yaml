@@ -47,7 +47,7 @@ behavior:
 
 slots:
   label:
-    position: above
+    position: leading
     description: Label text above the slider track.
   valueLabel:
     position: trailing

@@ -34,7 +34,7 @@ behavior:
   - Escape dismisses tooltip while keeping focus
   - Only one tooltip visible at a time globally
   - Tooltip repositions to stay within viewport
-  - Touch: long-press shows, tap elsewhere dismisses
+  - "Touch: long-press shows, tap elsewhere dismisses"
 
 slots:
   trigger:

@@ -46,8 +46,8 @@ behavior:
   - Ellipsis appears when pages are collapsed (non-interactive)
   - Always show first page, last page, and ~2 pages around current
   - Page buttons use secondary styling (surface-elevated bg, border)
-  - Active page: primary bg, white foreground text
-  - Hover on inactive: surface-hover bg
+  - "Active page: primary bg, white foreground text"
+  - "Hover on inactive: surface-hover bg"
 
 slots:
   children:
