@@ -85,6 +85,30 @@ describe("loadConfig", () => {
     expect(config.description).toBeUndefined();
   });
 
+  test("tokens defaults to stitch/tokens/ when omitted", async () => {
+    writeConfig(`
+name: "defaults-test"
+version: "1.0.0"
+targets:
+  react:
+    output: out/
+`);
+    const config = await loadConfig(tmpDir);
+    const abs = resolve(tmpDir);
+
+    expect(config.tokens).toBe(join(abs, "stitch/tokens/"));
+    expect(config.components).toBe(join(abs, "stitch/components/"));
+  });
+
+  test("explicit paths override defaults", async () => {
+    writeConfig(MINIMAL_CONFIG);
+    const config = await loadConfig(tmpDir);
+    const abs = resolve(tmpDir);
+
+    expect(config.tokens).toBe(join(abs, "tokens/"));
+    expect(config.components).toBe(join(abs, "components/"));
+  });
+
   test("throws S004 when config file missing", async () => {
     try {
       await loadConfig(tmpDir);

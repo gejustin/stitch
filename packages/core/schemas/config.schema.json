@@ -4,7 +4,7 @@
   "title": "Stitch Configuration",
   "description": "Project-level configuration for a Stitch design system",
   "type": "object",
-  "required": ["name", "version", "tokens", "components", "targets"],
+  "required": ["name", "version", "targets"],
   "properties": {
     "name": {
       "type": "string",

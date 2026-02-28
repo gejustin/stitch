@@ -83,8 +83,8 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     name: string;
     version: string;
     description?: string;
-    tokens: string;
-    components: string;
+    tokens?: string;
+    components?: string;
     targets: Record<
       string,
       { output: string; options?: Record<string, string> }
@@ -92,13 +92,13 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     ai?: AIConfig;
   };
 
-  // 4. Resolve paths + build typed config
+  // 4. Resolve paths + build typed config (default: stitch/tokens/, stitch/components/)
   const config: StitchConfig = {
     name: data.name,
     version: data.version,
     description: data.description,
-    tokens: join(absRoot, data.tokens),
-    components: join(absRoot, data.components),
+    tokens: join(absRoot, data.tokens ?? "stitch/tokens/"),
+    components: join(absRoot, data.components ?? "stitch/components/"),
     targets: Object.fromEntries(
       Object.entries(data.targets).map(([name, target]) => {
         const tc: TargetConfig = { output: join(absRoot, target.output) };
