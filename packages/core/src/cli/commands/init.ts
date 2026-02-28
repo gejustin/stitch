@@ -1,26 +1,61 @@
 /**
  * init.ts — Scaffold a new Stitch design system.
  *
- * Creates config, token specs, design prompt, and starter components.
- * Non-interactive — sensible defaults, customize after.
+ * Interactive mode (default): collects intent via @clack/prompts, uses AI
+ * to generate design prompt + color tokens.
+ * Non-interactive mode (--no-interactive): template-only, for CI/scripting.
  */
 
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type { Command } from "commander";
+import * as p from "@clack/prompts";
+import type { InitAIConfig } from "../../ai/init-gen.js";
+import {
+  generateColorTokens,
+  generateDesignPrompt,
+} from "../../ai/init-gen.js";
 
 const CONFIG_FILE = "stitch.config.yaml";
+
+// ─── Available starter components ──────────────────────────────
+
+const AVAILABLE_COMPONENTS = [
+  "Button",
+  "Badge",
+  "Card",
+  "Input",
+  "Tabs",
+  "Alert",
+] as const;
+type ComponentName = (typeof AVAILABLE_COMPONENTS)[number];
+
+const DEFAULT_SELECTED: ComponentName[] = ["Button", "Badge", "Card", "Input"];
+
+function getComponentTemplate(name: ComponentName): string {
+  const map: Record<ComponentName, () => string> = {
+    Button: () => BUTTON_YAML_TEMPLATE,
+    Badge: () => BADGE_YAML_TEMPLATE,
+    Card: () => CARD_YAML_TEMPLATE,
+    Input: () => INPUT_YAML_TEMPLATE,
+    Tabs: () => TABS_YAML_TEMPLATE,
+    Alert: () => ALERT_YAML_TEMPLATE,
+  };
+  return map[name]();
+}
+
+// ─── Command registration ──────────────────────────────────────
 
 export function registerInitCommand(program: Command): void {
   program
     .command("init [name]")
     .description("Scaffold a new Stitch design system")
     .option("--force", "overwrite existing files")
+    .option("--no-interactive", "skip interactive prompts, use templates only")
     .action(async (name: string | undefined, opts) => {
       try {
         const cwd = process.cwd();
-        const projectName = name ?? basename(cwd);
 
         if (existsSync(join(cwd, CONFIG_FILE)) && !opts.force) {
           console.error(
@@ -29,99 +64,368 @@ export function registerInitCommand(program: Command): void {
           process.exit(1);
         }
 
-        // Create directories
-        const dirs = ["stitch/tokens", "stitch/components"];
-        for (const dir of dirs) {
-          await mkdir(join(cwd, dir), { recursive: true });
+        const isTTY = process.stdout.isTTY && process.stdin.isTTY;
+
+        if (opts.interactive !== false && isTTY) {
+          await runInteractiveInit(cwd, name, opts.force);
+        } else {
+          const projectName = name ?? basename(cwd);
+          await runTemplateInit(projectName, cwd, opts.force, DEFAULT_SELECTED);
         }
-
-        // Write config
-        await writeFile(
-          join(cwd, CONFIG_FILE),
-          configTemplate(projectName),
-          "utf-8",
-        );
-
-        // Write starter tokens
-        const tokens: [string, string][] = [
-          ["stitch/tokens/colors.yaml", COLORS_YAML],
-          ["stitch/tokens/spacing.yaml", SPACING_YAML],
-          ["stitch/tokens/typography.yaml", TYPOGRAPHY_YAML],
-          ["stitch/tokens/borders.yaml", BORDERS_YAML],
-          ["stitch/tokens/shadows.yaml", SHADOWS_YAML],
-          ["stitch/tokens/motion.yaml", MOTION_YAML],
-        ];
-
-        for (const [path, content] of tokens) {
-          const fullPath = join(cwd, path);
-          if (!existsSync(fullPath) || opts.force) {
-            await writeFile(fullPath, content, "utf-8");
-          }
-        }
-
-        // Write starter components
-        const components: [string, string][] = [
-          ["stitch/components/button.yaml", BUTTON_YAML],
-          ["stitch/components/badge.yaml", BADGE_YAML],
-          ["stitch/components/card.yaml", CARD_YAML],
-          ["stitch/components/input.yaml", INPUT_YAML],
-        ];
-
-        for (const [path, content] of components) {
-          const fullPath = join(cwd, path);
-          if (!existsSync(fullPath) || opts.force) {
-            await writeFile(fullPath, content, "utf-8");
-          }
-        }
-
-        // Write design prompt
-        const promptPath = join(cwd, "stitch/prompt.md");
-        if (!existsSync(promptPath) || opts.force) {
-          await writeFile(
-            promptPath,
-            designPromptTemplate(projectName),
-            "utf-8",
-          );
-        }
-
-        const componentNames = components.map(([p]) =>
-          p.split("/").pop()!.replace(".yaml", ""),
-        );
-
-        console.log(`Initialized ${projectName}`);
-        console.log("");
-        console.log("Created:");
-        console.log(`  ${CONFIG_FILE}`);
-        console.log(
-          "  stitch/tokens/    (colors, spacing, typography, borders, shadows, motion)",
-        );
-        console.log(`  stitch/components/ (${componentNames.join(", ")})`);
-        console.log(
-          "  stitch/prompt.md  (design prompt — edit to match your brand voice)",
-        );
-        console.log("");
-        console.log("Next steps:");
-        console.log(
-          "  1. Set ANTHROPIC_API_KEY (or configure ai.provider in config)",
-        );
-        console.log(
-          "  2. Edit stitch/prompt.md and token values to match your brand",
-        );
-        console.log("  3. Run: stitch compile --target react");
-        console.log("  4. View: cd dist && bun install && bun storybook");
       } catch (err) {
+        if (isCancel(err)) {
+          p.cancel("Setup cancelled.");
+          process.exit(0);
+        }
         console.error(err instanceof Error ? err.message : String(err));
         process.exit(1);
       }
     });
 }
 
-// ─── Templates ────────────────────────────────────────────────
+// ─── Interactive flow ──────────────────────────────────────────
 
-function configTemplate(name: string): string {
-  return `name: ${name}
+async function runInteractiveInit(
+  cwd: string,
+  nameArg: string | undefined,
+  force: boolean,
+): Promise<void> {
+  p.intro("Stitch — Design System Setup");
+
+  // 1. Project name
+  const projectName =
+    nameArg ?? (await promptText("Project name?", basename(cwd)));
+
+  // 2. AI provider
+  const provider = await p.select({
+    message: "AI provider for code generation?",
+    options: [
+      { value: "anthropic" as const, label: "Anthropic (API key)" },
+      { value: "vertex" as const, label: "Google Vertex AI" },
+    ],
+  });
+  if (isCancel(provider)) throw provider;
+
+  // 3. Credential collection
+  const aiConfig = await collectCredentials(provider);
+
+  // 4. Description
+  const description = await promptText(
+    "Describe your design system.\nVibes, intent, audience, constraints — whatever you have.",
+    "Clean, modern, professional. Light theme by default.",
+  );
+
+  // 5. Color palette
+  const palette = await promptText(
+    "Describe your color palette.\nHex values, color names, vibes — anything works.",
+    "Blue primary, neutral grays. Warm and approachable.",
+  );
+
+  // 6. AI generation (if available)
+  let aiPrompt: string | null = null;
+  let aiColors: string | null = null;
+  let aiRecommendedComponents: string[] = [];
+
+  if (aiConfig) {
+    const s = p.spinner();
+
+    // Generate design prompt + component recommendations
+    s.start("Generating design prompt + analyzing components...");
+    try {
+      const result = await generateDesignPrompt(
+        aiConfig,
+        description,
+        projectName,
+        [...AVAILABLE_COMPONENTS],
+      );
+      aiPrompt = result.prompt;
+      aiRecommendedComponents = result.components;
+      s.stop("Generated design prompt + analyzed components");
+    } catch (err) {
+      s.stop("Design prompt generation failed — using template");
+      p.log.warn(err instanceof Error ? err.message : String(err));
+    }
+
+    // Generate color tokens
+    s.start("Generating color tokens...");
+    try {
+      aiColors = await generateColorTokens(aiConfig, description, palette);
+      if (aiColors) {
+        s.stop("Generated color tokens");
+      } else {
+        s.stop("Color validation failed — using template");
+      }
+    } catch (err) {
+      s.stop("Color generation failed — using template");
+      p.log.warn(err instanceof Error ? err.message : String(err));
+    }
+  } else {
+    p.log.info(
+      "No AI credentials — using templates. Edit files after init or re-run with a key.",
+    );
+  }
+
+  // 7. Component selection
+  const preSelected =
+    aiRecommendedComponents.length > 0
+      ? aiRecommendedComponents
+      : DEFAULT_SELECTED;
+
+  const selectedComponents = await p.multiselect({
+    message:
+      "Starter components" +
+      (aiRecommendedComponents.length > 0
+        ? " (AI recommendations pre-selected)"
+        : ""),
+    options: AVAILABLE_COMPONENTS.map((name) => ({
+      value: name,
+      label: name,
+    })),
+    initialValues: [...preSelected],
+    required: false,
+  });
+  if (isCancel(selectedComponents)) throw selectedComponents;
+
+  const components =
+    (selectedComponents as ComponentName[]).length > 0
+      ? (selectedComponents as ComponentName[])
+      : DEFAULT_SELECTED;
+
+  // 8. Scaffold
+  const s = p.spinner();
+  s.start("Scaffolding project...");
+
+  await scaffoldProject({
+    cwd,
+    projectName,
+    force,
+    components,
+    provider,
+    aiConfig,
+    description,
+    designPrompt: aiPrompt,
+    colorsYaml: aiColors,
+  });
+
+  s.stop("Scaffolded project");
+
+  // 9. Outro
+  const componentList = components.map((c) => c.toLowerCase()).join(", ");
+  p.outro(`Created ${projectName}
+
+  Next: stitch compile --target react
+        cd dist && bun install && bun storybook
+
+  Components: ${componentList}${!aiConfig ? "\n  Tip: set ANTHROPIC_API_KEY for AI-generated design prompt + colors" : ""}`);
+}
+
+// ─── Credential collection ─────────────────────────────────────
+
+async function collectCredentials(
+  provider: "anthropic" | "vertex",
+): Promise<InitAIConfig | null> {
+  if (provider === "anthropic") {
+    return collectAnthropicCredentials();
+  }
+  return collectVertexCredentials();
+}
+
+async function collectAnthropicCredentials(): Promise<InitAIConfig | null> {
+  const envKey = process.env["ANTHROPIC_API_KEY"];
+
+  if (envKey) {
+    p.log.success("Found ANTHROPIC_API_KEY — AI-assisted setup enabled");
+    return { provider: "anthropic", apiKey: envKey };
+  }
+
+  p.log.warning("No ANTHROPIC_API_KEY in environment.");
+  p.log.info("Get one: https://console.anthropic.com/settings/keys");
+
+  const pastedKey = await p.password({
+    message: "Paste your API key for AI-assisted setup (Enter to skip)",
+  });
+
+  if (isCancel(pastedKey)) throw pastedKey;
+
+  if (pastedKey && pastedKey.trim().length > 0) {
+    // Set for this process only — never stored to disk
+    process.env["ANTHROPIC_API_KEY"] = pastedKey.trim();
+    p.log.success("Key accepted — used for this session only, not stored.");
+    p.log.info(
+      "For future compiles, add to your shell profile:\n  echo 'export ANTHROPIC_API_KEY=sk-ant-...' >> ~/.zshrc",
+    );
+    return { provider: "anthropic", apiKey: pastedKey.trim() };
+  }
+
+  return null;
+}
+
+async function collectVertexCredentials(): Promise<InitAIConfig | null> {
+  const projectId = await promptText(
+    "Google Cloud project ID?",
+    "my-gcp-project",
+  );
+  const region = await promptText("Region?", "us-east5");
+
+  // Check for existing env vars
+  const hasProjectEnv = !!process.env["ANTHROPIC_VERTEX_PROJECT_ID"];
+  const hasRegionEnv = !!process.env["CLOUD_ML_REGION"];
+
+  if (hasProjectEnv && hasRegionEnv) {
+    p.log.success("Found Vertex credentials — AI-assisted setup enabled");
+    return { provider: "vertex", projectId, region };
+  }
+
+  p.log.warning("Vertex credentials not found in environment.");
+  p.log.info(
+    `Set these in another terminal and press Enter when ready:
+  export ANTHROPIC_VERTEX_PROJECT_ID=${projectId}
+  export CLOUD_ML_REGION=${region}
+  gcloud auth application-default login`,
+  );
+
+  const ready = await p.confirm({
+    message: "Press Enter when ready, or select No to skip AI-assisted setup",
+    initialValue: false,
+  });
+
+  if (isCancel(ready)) throw ready;
+
+  if (ready) {
+    return { provider: "vertex", projectId, region };
+  }
+
+  // Still return config shape for writing to config file, but null for AI
+  // The projectId/region will be written to config via scaffoldProject
+  return null;
+}
+
+// ─── Template-only init ────────────────────────────────────────
+
+async function runTemplateInit(
+  projectName: string,
+  cwd: string,
+  force: boolean,
+  components: readonly ComponentName[] = DEFAULT_SELECTED,
+): Promise<void> {
+  await scaffoldProject({
+    cwd,
+    projectName,
+    force,
+    components: [...components],
+    provider: "anthropic",
+    aiConfig: null,
+    description: undefined,
+    designPrompt: null,
+    colorsYaml: null,
+  });
+
+  console.log(`Initialized ${projectName}`);
+  console.log("");
+  console.log("Created:");
+  console.log(`  ${CONFIG_FILE}`);
+  console.log(
+    "  stitch/tokens/    (colors, spacing, typography, borders, shadows, motion)",
+  );
+  const componentNames = components.map((c) => c.toLowerCase());
+  console.log(`  stitch/components/ (${componentNames.join(", ")})`);
+  console.log(
+    "  stitch/prompt.md  (design prompt — edit to match your brand voice)",
+  );
+  console.log("");
+  console.log("Next steps:");
+  console.log(
+    "  1. Set ANTHROPIC_API_KEY (or configure ai.provider in config)",
+  );
+  console.log(
+    "  2. Edit stitch/prompt.md and token values to match your brand",
+  );
+  console.log("  3. Run: stitch compile --target react");
+  console.log("  4. View: cd dist && bun install && bun storybook");
+}
+
+// ─── Scaffold logic ────────────────────────────────────────────
+
+interface ScaffoldOptions {
+  cwd: string;
+  projectName: string;
+  force: boolean;
+  components: ComponentName[];
+  provider: "anthropic" | "vertex";
+  aiConfig: InitAIConfig | null;
+  description: string | undefined;
+  designPrompt: string | null;
+  colorsYaml: string | null;
+}
+
+async function scaffoldProject(opts: ScaffoldOptions): Promise<void> {
+  const { cwd, projectName, force } = opts;
+
+  // Create directories
+  const dirs = ["stitch/tokens", "stitch/components"];
+  for (const dir of dirs) {
+    await mkdir(join(cwd, dir), { recursive: true });
+  }
+
+  // Write config
+  await writeFile(join(cwd, CONFIG_FILE), buildConfig(opts), "utf-8");
+
+  // Write tokens
+  const tokens: [string, string][] = [
+    ["stitch/tokens/colors.yaml", opts.colorsYaml ?? COLORS_YAML],
+    ["stitch/tokens/spacing.yaml", SPACING_YAML],
+    ["stitch/tokens/typography.yaml", TYPOGRAPHY_YAML],
+    ["stitch/tokens/borders.yaml", BORDERS_YAML],
+    ["stitch/tokens/shadows.yaml", SHADOWS_YAML],
+    ["stitch/tokens/motion.yaml", MOTION_YAML],
+  ];
+
+  for (const [path, content] of tokens) {
+    const fullPath = join(cwd, path);
+    if (!existsSync(fullPath) || force) {
+      await writeFile(fullPath, content, "utf-8");
+    }
+  }
+
+  // Write components
+  for (const name of opts.components) {
+    const path = `stitch/components/${name.toLowerCase()}.yaml`;
+    const fullPath = join(cwd, path);
+    if (!existsSync(fullPath) || force) {
+      await writeFile(fullPath, getComponentTemplate(name), "utf-8");
+    }
+  }
+
+  // Write design prompt
+  const promptPath = join(cwd, "stitch/prompt.md");
+  if (!existsSync(promptPath) || force) {
+    const promptContent =
+      opts.designPrompt ?? designPromptTemplate(projectName);
+    await writeFile(promptPath, promptContent, "utf-8");
+  }
+}
+
+function buildConfig(opts: ScaffoldOptions): string {
+  const { projectName, provider, description } = opts;
+
+  let config = `name: ${projectName}
 version: 0.1.0
+`;
 
+  if (description) {
+    // Indent multiline descriptions
+    const lines = description.trim().split("\n");
+    if (lines.length === 1) {
+      config += `description: "${lines[0]}"\n`;
+    } else {
+      config += `description: |\n`;
+      for (const line of lines) {
+        config += `  ${line}\n`;
+      }
+    }
+  }
+
+  config += `
 prompt: stitch/prompt.md
 
 targets:
@@ -131,8 +435,36 @@ targets:
       styling: cva+tailwind
       typescript: strict
       storybook: true
+
+ai:
+  provider: ${provider}
+  model: claude-sonnet-4-6
 `;
+
+  if (provider === "vertex" && opts.aiConfig) {
+    config += `  region: ${opts.aiConfig.region}\n`;
+    config += `  project: ${opts.aiConfig.projectId}\n`;
+  }
+
+  return config;
 }
+
+// ─── Helpers ───────────────────────────────────────────────────
+
+function isCancel(value: unknown): value is symbol {
+  return p.isCancel(value);
+}
+
+async function promptText(
+  message: string,
+  placeholder: string,
+): Promise<string> {
+  const value = await p.text({ message, placeholder });
+  if (isCancel(value)) throw value;
+  return value || placeholder;
+}
+
+// ─── Templates ─────────────────────────────────────────────────
 
 function designPromptTemplate(name: string): string {
   return `# ${name}
@@ -321,7 +653,61 @@ const MOTION_YAML = `motion:
     easing: "{motion.primitive.ease-out}"
 `;
 
-const BADGE_YAML = `name: Badge
+// ─── Component YAML Templates ──────────────────────────────────
+
+const BUTTON_YAML_TEMPLATE = `name: Button
+description: >
+  Primary interactive element for actions and commands. Supports visual variants
+  for action hierarchy, three sizes, icon slot, and loading state.
+
+category: Actions
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-hover
+    - colors.destructive
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - spacing.sm
+    - spacing.md
+    - borders.radius
+    - shadows.focus
+    - motion.hover
+
+variants:
+  primary: "Solid primary background, white text."
+  secondary: "Elevated surface background with border."
+  outline: "Transparent background, primary text, border."
+  ghost: "Transparent background, no border. Background fills on hover."
+  destructive: "Destructive color background, white text."
+
+sizes:
+  sm: "Compact — smaller padding and font."
+  md: "Default — standard padding and font."
+  lg: "Prominent — larger padding and font."
+
+behavior:
+  - "Loading state replaces content with a spinner, maintains button width"
+  - "Disabled state at reduced opacity with pointer-events none"
+  - "Inline-flex display with center alignment and gap between icon and text"
+
+slots:
+  icon:
+    description: "Icon element rendered before text content"
+    position: leading
+
+accessibility:
+  touch-target: "Minimum 44px touch target"
+  contrast: "4.5:1 text contrast on all variant backgrounds"
+  keyboard: "Enter and Space trigger click. Focus-visible shows focus ring."
+  aria: "Uses native button element. Loading state adds aria-busy."
+`;
+
+const BADGE_YAML_TEMPLATE = `name: Badge
 description: >
   Small label for status, categories, or counts. Supports color variants
   and optional dismiss action.
@@ -360,7 +746,7 @@ accessibility:
   contrast: "4.5:1 text contrast on all variant backgrounds"
 `;
 
-const CARD_YAML = `name: Card
+const CARD_YAML_TEMPLATE = `name: Card
 description: >
   Container for grouping related content. Supports header, body, and footer
   sections via compound composition.
@@ -405,7 +791,7 @@ accessibility:
   aria: "Use semantic HTML (article or section) when card represents a standalone unit"
 `;
 
-const INPUT_YAML = `name: Input
+const INPUT_YAML_TEMPLATE = `name: Input
 description: >
   Text input field with label, optional description, and error state.
   Supports leading/trailing icon slots.
@@ -457,54 +843,111 @@ accessibility:
   contrast: "4.5:1 for input text, 3:1 for placeholder"
 `;
 
-const BUTTON_YAML = `name: Button
+const TABS_YAML_TEMPLATE = `name: Tabs
 description: >
-  Primary interactive element for actions and commands. Supports visual variants
-  for action hierarchy, three sizes, icon slot, and loading state.
+  Navigation between related content panels. Two visual styles: underline
+  (minimal with indicator line) and pill/segmented (contained with
+  elevated active state). Controlled or uncontrolled.
 
-category: Actions
+category: Navigation
 
 tokens:
   uses:
     - colors.primary
-    - colors.primary-hover
-    - colors.destructive
     - colors.foreground
+    - colors.heading
     - colors.muted-foreground
+    - colors.surface
     - colors.surface-elevated
-    - colors.surface-hover
     - colors.border
-    - spacing.sm
-    - spacing.md
+    - colors.border-subtle
     - borders.radius
-    - shadows.focus
+    - borders.radius-pill
+    - shadows.element
+    - motion.toggle
+
+variants:
+  underline: "Bottom border line on tab list. Active tab has 2px primary bottom border. Text goes from muted to heading color."
+  pill: "Dark pill container background. Active tab gets elevated surface background with subtle shadow. Rounded segments."
+
+sizes:
+  sm: "Tab text 13px, padding 6px 12px."
+  md: "Tab text 14px, padding 8px 16px."
+
+behavior:
+  - "TabList: flex container with gap-0 for pill, gap-4 for underline"
+  - "Underline: TabList has 1px bottom border. Active indicator is 2px absolute bottom in primary color."
+  - "Pill: TabList has surface background, padding 4px, border-radius-pill"
+  - "Pill active: elevated background, element shadow, radius-pill"
+  - "Transition on color, background, border with motion.toggle timing"
+  - "TabPanel renders below TabList with padding-top 16px"
+  - "Supports value/onValueChange (controlled) or defaultValue (uncontrolled)"
+
+composition:
+  structure: "Tabs > TabList > Tab* + TabPanel*"
+  components:
+    uses:
+      - TabList
+      - Tab
+      - TabPanel
+  state:
+    activeTab:
+      type: string
+      initial: ""
+      description: "Currently active tab value"
+
+accessibility:
+  keyboard: "Arrow keys navigate between tabs. Home/End jump to first/last. Enter/Space activate."
+  aria: "TabList has role=tablist. Tab has role=tab with aria-selected. TabPanel has role=tabpanel with aria-labelledby."
+`;
+
+const ALERT_YAML_TEMPLATE = `name: Alert
+description: >
+  Contextual message for system feedback. Uses translucent signal-color
+  backgrounds with matching borders and icons. Supports title, description,
+  and dismissible close button.
+
+category: Feedback
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.destructive
+    - colors.warning
+    - colors.success
+    - colors.info
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.border
+    - borders.radius
     - motion.hover
 
 variants:
-  primary: "Solid primary background, white text."
-  secondary: "Elevated surface background with border."
-  outline: "Transparent background, primary text, border."
-  ghost: "Transparent background, no border. Background fills on hover."
-  destructive: "Destructive color background, white text."
+  info: "Translucent blue background, blue border, blue icon and title."
+  success: "Translucent green background, green border, green icon and title."
+  warning: "Translucent amber background, amber border, amber icon and title."
+  error: "Translucent red background, red border, red icon and title."
 
-sizes:
-  sm: "Compact — smaller padding and font."
-  md: "Default — standard padding and font."
-  lg: "Prominent — larger padding and font."
+sizes: {}
 
 behavior:
-  - "Loading state replaces content with a spinner, maintains button width"
-  - "Disabled state at reduced opacity with pointer-events none"
-  - "Inline-flex display with center alignment and gap between icon and text"
+  - "Rounded rectangle with border-radius token"
+  - "Padding 16px"
+  - "Flex layout: icon (20px, variant color) + content (flex-1) + optional close button"
+  - "Title: weight 600, variant signal color"
+  - "Description: weight 400, foreground color, margin-top 4px"
+  - "Close button: muted-foreground, hover to foreground"
+  - "Optional onDismiss prop controls close button visibility"
+  - "Each variant provides a default icon (info circle, check circle, warning triangle, x circle)"
 
 slots:
   icon:
-    description: "Icon element rendered before text content"
+    description: "Custom icon overriding the default variant icon"
     position: leading
 
 accessibility:
-  touch-target: "Minimum 44px touch target"
-  contrast: "4.5:1 text contrast on all variant backgrounds"
-  keyboard: "Enter and Space trigger click. Focus-visible shows focus ring."
-  aria: "Uses native button element. Loading state adds aria-busy."
+  contrast: "4.5:1 text on translucent backgrounds"
+  keyboard: "Close button focusable, activated by Enter/Space"
+  aria: "role=alert for error/warning, role=status for info/success. Close button has aria-label."
 `;

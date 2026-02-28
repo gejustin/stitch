@@ -35,6 +35,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
     "@anthropic-ai/vertex-sdk": "^0.14.4",
+    "@clack/prompts": "^1.0.1",
     "@types/react": "^19.2.14",
     "ajv": "^8.18.0",
     "ansi-escapes": "^7.3.0",
