@@ -110,13 +110,9 @@ export async function compileAction(opts: any): Promise<void> {
           if (verbose) {
             const r = event.result;
             const ms = r.duration != null ? `${r.duration}ms` : "?";
-            console.error(
-              `  [verbose] ${r.component}: ${r.status} (${ms})`,
-            );
+            console.error(`  [verbose] ${r.component}: ${r.status} (${ms})`);
             if (r.retries != null && r.retries > 0) {
-              console.error(
-                `  [verbose] ${r.component}: ${r.retries} retries`,
-              );
+              console.error(`  [verbose] ${r.component}: ${r.retries} retries`);
             }
           }
         }
@@ -125,9 +121,7 @@ export async function compileAction(opts: any): Promise<void> {
         if (event.type === "tokens:resolved" && !isCI()) {
           console.log(`  Resolved ${event.count} tokens`);
           if (verbose) {
-            console.error(
-              `  [verbose] token resolution: ${event.duration}ms`,
-            );
+            console.error(`  [verbose] token resolution: ${event.duration}ms`);
           }
         }
       });
@@ -188,9 +182,7 @@ export async function compileAction(opts: any): Promise<void> {
           );
         }
         if (opts.component) {
-          console.error(
-            `warning: component '${opts.component}' not found`,
-          );
+          console.error(`warning: component '${opts.component}' not found`);
         }
       }
 
@@ -205,12 +197,15 @@ export async function compileAction(opts: any): Promise<void> {
     // Detect Anthropic SDK auth errors (status 401 or AuthenticationError)
     const isAuthError =
       err instanceof Error &&
-      ("status" in err && (err as { status: number }).status === 401);
+      "status" in err &&
+      (err as { status: number }).status === 401;
     if (isAuthError) {
       const authMsg =
         "error: ANTHROPIC_API_KEY not set. Get one at https://console.anthropic.com/settings/keys";
       console.error(
-        opts.json ? JSON.stringify({ type: "error", message: authMsg }) : authMsg,
+        opts.json
+          ? JSON.stringify({ type: "error", message: authMsg })
+          : authMsg,
       );
       process.exit(EXIT.CONFIG);
     }
@@ -243,7 +238,10 @@ export function registerCompileCommand(program: Command): void {
     .option("-t, --target <name>", "single target")
     .option("-c, --component <name>", "single component (enables streaming)")
     .option("-f, --force", "ignore cache + locks")
-    .option("-n, --dry-run", "skip file writes (AI generation still runs to compute diffs)")
+    .option(
+      "-n, --dry-run",
+      "skip file writes (AI generation still runs to compute diffs)",
+    )
     .option("--concurrency <n>", "max parallel AI requests", "8")
     .option("-v, --verbose", "full component list even for large builds")
     .option("-j, --json", "NDJSON streaming events")
