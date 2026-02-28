@@ -78,6 +78,8 @@ export interface EngineOptions {
   cacheDir?: string;
   /** Override prompt template path. */
   promptPath?: string;
+  /** External abort signal — wired from CLI's SIGINT handler */
+  signal?: AbortSignal;
 }
 
 // ─── StitchEngine ──────────────────────────────────────────────
@@ -89,9 +91,10 @@ export class StitchEngine {
   private readonly dryRun: boolean;
   private readonly timeout: number;
   private readonly aiService: AIGenerationService;
-  private readonly stateManager: StateManager;
+  readonly stateManager: StateManager;
   private readonly cacheStore: CacheStore;
   private readonly promptPath: string;
+  private readonly signal?: AbortSignal | undefined;
 
   private readonly handlers = new Map<string, EventHandler[]>();
 
@@ -101,6 +104,7 @@ export class StitchEngine {
     this.force = options?.force ?? false;
     this.dryRun = options?.dryRun ?? false;
     this.timeout = options?.timeout ?? 180;
+    this.signal = options?.signal;
 
     const stateDir = options?.stateDir ?? join(config.rootDir, ".stitch");
     const cacheDir = options?.cacheDir ?? join(stateDir, "cache");
@@ -230,6 +234,9 @@ export class StitchEngine {
     const dependencyInterfaces = new Map<string, DependencyInterface>();
 
     for (const level of graph.levels) {
+      // Abort early if signaled (e.g., SIGINT)
+      if (this.signal?.aborted) break;
+
       const levelResults = await Promise.all(
         level.map((component) =>
           this.compileComponent(
@@ -414,6 +421,16 @@ export class StitchEngine {
     designPrompt?: string,
   ): Promise<CompileResult> {
     const compStart = Date.now();
+
+    // Skip if externally aborted (SIGINT)
+    if (this.signal?.aborted) {
+      return {
+        component: component.name,
+        target: targetName,
+        status: "skipped",
+        duration: Date.now() - compStart,
+      };
+    }
 
     this.emit({
       type: "component:start",
