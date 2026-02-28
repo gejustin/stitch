@@ -91,7 +91,7 @@ export class StitchEngine {
   private readonly dryRun: boolean;
   private readonly timeout: number;
   private readonly aiService: AIGenerationService;
-  readonly stateManager: StateManager;
+  private readonly stateManager: StateManager;
   private readonly cacheStore: CacheStore;
   private readonly promptPath: string;
   private readonly signal?: AbortSignal | undefined;
@@ -160,6 +160,11 @@ export class StitchEngine {
     const existing = this.handlers.get(type) ?? [];
     existing.push(handler);
     this.handlers.set(type, existing);
+  }
+
+  /** Release file locks — for SIGINT cleanup. Delegates to stateManager. */
+  releaseLocks(): void {
+    this.stateManager.forceReleaseLock();
   }
 
   private emit(event: EngineEvent): void {

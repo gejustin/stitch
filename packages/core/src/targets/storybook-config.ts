@@ -58,6 +58,16 @@ function asString(val: string | number | undefined): string | undefined {
   return undefined;
 }
 
+// ─── CSS Sanitization ─────────────────────────────────────────
+
+/**
+ * Sanitize a token value for safe CSS interpolation.
+ * Strips characters that could break out of a CSS rule context.
+ */
+export function sanitizeCSSValue(value: string): string {
+  return value.replace(/[;{}<>]/g, "");
+}
+
 // ─── .storybook/main.ts ─────────────────────────────────────────
 
 /** Generate .storybook/main.ts with Tailwind vite plugin + stories glob. */
@@ -123,13 +133,17 @@ export default preview;
 /** Generate storybook.css — themed background from resolved tokens. */
 export function generateStorybookCSS(tokens?: ResolvedTokens): string {
   const t = extractStorybookTokens(tokens);
+  // Sanitize token values before CSS interpolation to prevent injection
+  const bg = sanitizeCSSValue(t.background);
+  const fg = sanitizeCSSValue(t.foreground);
+  const font = sanitizeCSSValue(t.fontFamily);
   return `/* Storybook theme — extracted from design tokens */
 body,
 .sb-show-main,
 .docs-story {
-  background: ${t.background} !important;
-  color: ${t.foreground};
-  font-family: ${t.fontFamily.includes(",") ? t.fontFamily : `"${t.fontFamily}", sans-serif`};
+  background: ${bg} !important;
+  color: ${fg};
+  font-family: ${font.includes(",") ? font : `"${font}", sans-serif`};
 }
 `;
 }

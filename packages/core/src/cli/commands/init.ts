@@ -63,40 +63,45 @@ function getComponentTemplate(name: ComponentName): string {
 
 // ─── Command registration ──────────────────────────────────────
 
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function initAction(
+  name: string | undefined,
+  opts: any,
+): Promise<void> {
+  try {
+    const cwd = process.cwd();
+
+    if (existsSync(join(cwd, CONFIG_FILE)) && !opts.force) {
+      console.error(`${CONFIG_FILE} already exists. Use --force to overwrite.`);
+      process.exit(ExitCode.ERROR);
+    }
+
+    const isTTY = process.stdout.isTTY && process.stdin.isTTY;
+
+    if (opts.interactive !== false && isTTY) {
+      await runInteractiveInit(cwd, name, opts.force);
+    } else {
+      const projectName = name ?? basename(cwd);
+      await runTemplateInit(projectName, cwd, opts.force, DEFAULT_SELECTED);
+    }
+  } catch (err) {
+    if (isCancel(err)) {
+      p.cancel("Setup cancelled.");
+      process.exit(ExitCode.SUCCESS);
+    }
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(ExitCode.ERROR);
+  }
+}
+
 export function registerInitCommand(program: Command): void {
   program
     .command("init [name]")
     .description("Scaffold a new Stitch design system")
     .option("-f, --force", "overwrite existing files")
     .option("--no-interactive", "skip interactive prompts, use templates only")
-    .action(async (name: string | undefined, opts) => {
-      try {
-        const cwd = process.cwd();
-
-        if (existsSync(join(cwd, CONFIG_FILE)) && !opts.force) {
-          console.error(
-            `${CONFIG_FILE} already exists. Use --force to overwrite.`,
-          );
-          process.exit(ExitCode.ERROR);
-        }
-
-        const isTTY = process.stdout.isTTY && process.stdin.isTTY;
-
-        if (opts.interactive !== false && isTTY) {
-          await runInteractiveInit(cwd, name, opts.force);
-        } else {
-          const projectName = name ?? basename(cwd);
-          await runTemplateInit(projectName, cwd, opts.force, DEFAULT_SELECTED);
-        }
-      } catch (err) {
-        if (isCancel(err)) {
-          p.cancel("Setup cancelled.");
-          process.exit(ExitCode.SUCCESS);
-        }
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(ExitCode.ERROR);
-      }
-    });
+    .action(initAction);
 }
 
 // ─── Interactive flow ──────────────────────────────────────────
