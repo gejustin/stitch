@@ -30,6 +30,8 @@
     "dev": "tsc --watch -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
     "test": "bun test",
+    "test:unit": "bun test test/ai test/cli test/core test/integration test/targets",
+    "test:e2e": "bun run build && bun test test/e2e/",
     "test:watch": "bun test --watch",
     "typecheck": "tsc --noEmit"
   },
