@@ -65,9 +65,17 @@ export function registerCompileCommand(program: Command): void {
         const engine = new StitchEngine(config, engineOpts);
 
         // Subscribe to events
+        const verbose = opts.verbose ?? false;
         if (opts.json) {
           engine.on("*", (event) => console.log(formatEvent(event)));
         } else {
+          if (verbose) {
+            engine.on("component:start", (event) => {
+              if (event.type === "component:start") {
+                console.error(`  [verbose] compiling ${event.component}…`);
+              }
+            });
+          }
           engine.on("component:done", (event) => {
             if (event.type === "component:done") {
               const line = formatCompileResult(event.result);
@@ -76,11 +84,28 @@ export function registerCompileCommand(program: Command): void {
               } else {
                 console.log(line);
               }
+              if (verbose) {
+                const r = event.result;
+                const ms = r.duration != null ? `${r.duration}ms` : "?";
+                console.error(
+                  `  [verbose] ${r.component}: ${r.status} (${ms})`,
+                );
+                if (r.retries != null && r.retries > 0) {
+                  console.error(
+                    `  [verbose] ${r.component}: ${r.retries} retries`,
+                  );
+                }
+              }
             }
           });
           engine.on("tokens:resolved", (event) => {
             if (event.type === "tokens:resolved" && !isCI()) {
               console.log(`  Resolved ${event.count} tokens`);
+              if (verbose) {
+                console.error(
+                  `  [verbose] token resolution: ${event.duration}ms`,
+                );
+              }
             }
           });
         }
