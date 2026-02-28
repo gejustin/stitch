@@ -10,7 +10,6 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import ts from "typescript";
-import type { ParsedComponent } from "../types.js";
 
 const require = createRequire(import.meta.url);
 
@@ -55,10 +54,7 @@ function resolveToolNodeModules(): string {
 
 // ─── validateGeneratedCode ─────────────────────────────────────
 
-export async function validateGeneratedCode(
-	code: string,
-	_component: ParsedComponent,
-): Promise<ValidationResult> {
+export async function validateGeneratedCode(code: string): Promise<ValidationResult> {
 	// Empty code is trivially valid — nothing to parse
 	if (code.trim().length === 0) {
 		return { status: "pass", errors: [] };

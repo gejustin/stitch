@@ -593,7 +593,7 @@ YAML specs --> Parser --> Token Resolver --> CSS + @theme (deterministic)
 | Provider | Environment Variables |
 |----------|----------------------|
 | Anthropic API | `ANTHROPIC_API_KEY` |
-| Google Cloud Vertex AI | `ANTHROPIC_VERTEX_PROJECT_ID` + `CLOUD_ML_REGION` |
+| Google Cloud Vertex AI | `ANTHROPIC_VERTEX_PROJECT_ID` + `CLOUD_ML_REGION` (fallback: `GOOGLE_CLOUD_PROJECT` for project ID) |
 
 Token compilation (YAML to CSS) works without any API key. Component generation requires a configured provider.
 

@@ -25,8 +25,7 @@ export interface DependencyGraph {
  *
  * 1. Build adjacency list from composition.components.uses
  * 2. Detect cycles via DFS → throw circularRef (S003)
- * 3. Topological sort (Kahn's algorithm)
- * 4. Group into levels by max-depth from leaves
+ * 3. Group into levels by max-depth from leaves
  */
 export function buildDependencyGraph(components: ParsedComponent[]): DependencyGraph {
 	if (components.length === 0) {
@@ -40,59 +39,15 @@ export function buildDependencyGraph(components: ParsedComponent[]): DependencyG
 
 	// Adjacency: component name → names it depends on (only known ones)
 	const adj = new Map<string, string[]>();
-	// Reverse adjacency for Kahn's: component name → names that depend on it
-	const inDegree = new Map<string, number>();
 
 	for (const c of components) {
 		const uses = getUses(c);
 		const knownDeps = uses.filter((name) => byName.has(name));
 		adj.set(c.name, knownDeps);
-		if (!inDegree.has(c.name)) {
-			inDegree.set(c.name, 0);
-		}
-	}
-
-	// Compute in-degrees
-	for (const [_name, deps] of adj) {
-		for (const dep of deps) {
-			inDegree.set(dep, (inDegree.get(dep) ?? 0) + 1);
-		}
 	}
 
 	// Detect cycles via DFS before sorting
 	detectCycles(components, adj, byName);
-
-	// Kahn's algorithm for topological sort
-	const order: string[] = [];
-	const queue: string[] = [];
-
-	for (const [name, degree] of inDegree) {
-		if (degree === 0) {
-			queue.push(name);
-		}
-	}
-	// Sort queue for deterministic output
-	queue.sort();
-
-	const remaining = new Map(inDegree);
-
-	while (queue.length > 0) {
-		const name = queue.shift();
-		if (name === undefined) break;
-		order.push(name);
-
-		// Find all components that depend on this one
-		for (const [candidate, deps] of adj) {
-			if (deps.includes(name)) {
-				const newDeg = (remaining.get(candidate) ?? 1) - 1;
-				remaining.set(candidate, newDeg);
-				if (newDeg === 0) {
-					queue.push(candidate);
-					queue.sort();
-				}
-			}
-		}
-	}
 
 	// Compute levels: level = 1 + max level of deps (leaves = 0)
 	const levelOf = new Map<string, number>();
@@ -125,11 +80,7 @@ export function buildDependencyGraph(components: ParsedComponent[]): DependencyG
 		levels.push(atLevel);
 	}
 
-	// Topological order: leaves first (reverse the dep direction)
-	// Kahn's gave us dependents-last, which is what we want:
-	// components with no incoming edges (leaves) come first.
-	// Actually Kahn's on reversed edges: we want deps before dependents.
-	// Re-derive from levels: level 0 first, then level 1, etc.
+	// Derive order from levels: level 0 first, then level 1, etc.
 	const sortedOrder: string[] = [];
 	for (const level of levels) {
 		for (const c of level) {

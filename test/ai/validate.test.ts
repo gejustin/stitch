@@ -1,18 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { extractCode, extractPropsInterface, validateGeneratedCode } from "../../src/ai/validate";
-import type { ParsedComponent } from "../../src/types";
 
 // ─── Fixtures ──────────────────────────────────────────────────
-
-const stubComponent: ParsedComponent = {
-	name: "Button",
-	description: "primary action trigger",
-	tokens: { uses: ["colors.primary"] },
-	variants: { primary: "Bold fill" },
-	sizes: { sm: "Small", md: "Medium" },
-	specHash: "abc123",
-	sourcePath: "/specs/components/button.yaml",
-};
 
 const validSimpleComponent = `
 import { cva, type VariantProps } from "class-variance-authority";
@@ -60,7 +49,7 @@ export type { ToggleProps };
 
 describe("validateGeneratedCode", () => {
 	test("valid simple component passes", async () => {
-		const result = await validateGeneratedCode(validSimpleComponent, stubComponent);
+		const result = await validateGeneratedCode(validSimpleComponent);
 		expect(result.status).toBe("pass");
 		expect(result.errors).toEqual([]);
 	});
@@ -70,7 +59,7 @@ describe("validateGeneratedCode", () => {
 function Button() {
   return <button>Click</button>
 `;
-		const result = await validateGeneratedCode(broken, stubComponent);
+		const result = await validateGeneratedCode(broken);
 		expect(result.status).toBe("fail");
 		expect(result.errors.length).toBeGreaterThan(0);
 		expect(result.errors[0].message).toBeTruthy();
@@ -85,21 +74,18 @@ function Button() {
 }
 export { Button };
 `;
-		const result = await validateGeneratedCode(badTypes, stubComponent);
+		const result = await validateGeneratedCode(badTypes);
 		expect(result.status).toBe("fail");
 		expect(result.errors.length).toBeGreaterThan(0);
 	});
 
 	test("valid CVA component passes", async () => {
-		const result = await validateGeneratedCode(validSimpleComponent, stubComponent);
+		const result = await validateGeneratedCode(validSimpleComponent);
 		expect(result.status).toBe("pass");
 	});
 
 	test("component with React hooks passes", async () => {
-		const result = await validateGeneratedCode(validHooksComponent, {
-			...stubComponent,
-			name: "Toggle",
-		});
+		const result = await validateGeneratedCode(validHooksComponent);
 		expect(result.status).toBe("pass");
 		expect(result.errors).toEqual([]);
 	});
@@ -110,13 +96,13 @@ function !!!! {{{
   $$$ return <></>
 }}}
 `;
-		const result = await validateGeneratedCode(garbage, stubComponent);
+		const result = await validateGeneratedCode(garbage);
 		expect(result.status).toBe("fail");
 		expect(result.errors.length).toBeGreaterThan(0);
 	});
 
 	test("empty string passes parse (valid empty file)", async () => {
-		const result = await validateGeneratedCode("", stubComponent);
+		const result = await validateGeneratedCode("");
 		expect(result.status).toBe("pass");
 	});
 });

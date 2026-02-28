@@ -201,7 +201,7 @@ export class AIService implements IAIGenerationService {
 
 			// Validate
 			reporter.update("Validating...");
-			const validation = await validateGeneratedCode(code, request.component);
+			const validation = await validateGeneratedCode(code);
 
 			if (validation.status === "pass") {
 				// TODO: Biome format the code here (MVP: skip, validation gate sufficient)
