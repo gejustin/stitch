@@ -3,7 +3,11 @@
 *actions
 *notifications
 *tools
-plugins
+plugins/*
+!plugins/plugin.yaml
+!plugins/bun/
+plugins/bun/*
+!plugins/bun/plugin.yaml
 user_trunk.yaml
 user.yaml
 tmp

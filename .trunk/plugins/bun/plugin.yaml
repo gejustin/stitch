@@ -1,0 +1,27 @@
+version: 0.1
+downloads:
+  - name: bun
+    downloads:
+      - os:
+          linux: linux
+        cpu:
+          x86_64: x64
+          arm_64: aarch64
+        url: https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-${os}-${cpu}.zip
+        strip_components: 1
+      - os:
+          macos: darwin
+        cpu:
+          x86_64: x64
+          arm_64: aarch64
+        url: https://github.com/oven-sh/bun/releases/download/bun-v${version}/bun-${os}-${cpu}.zip
+        strip_components: 1
+tools:
+  definitions:
+    - name: bun
+      download: bun
+      known_good_version: 1.3.10
+      environment:
+        - name: PATH
+          list: ["${tool}"]
+      shims: [bun, bunx]
