@@ -9,9 +9,16 @@
 
 import { createRequire } from "node:module";
 import path from "node:path";
-import ts from "typescript";
+import type TS from "typescript";
 
 const require = createRequire(import.meta.url);
+
+// Lazy-load typescript (23MB) — only needed for validation + props extraction
+let _ts: typeof TS | undefined;
+function getTS(): typeof TS {
+  if (!_ts) _ts = require("typescript") as typeof TS;
+  return _ts;
+}
 
 // ─── Types ─────────────────────────────────────────────────────
 
@@ -65,6 +72,7 @@ export async function validateGeneratedCode(
     };
   }
 
+  const ts = getTS();
   const errors: ValidationError[] = [];
 
   // Phase 1: Parse syntax
@@ -78,7 +86,7 @@ export async function validateGeneratedCode(
 
   // Collect parse diagnostics from the source file
   const parseDiags = (
-    sourceFile as unknown as { parseDiagnostics?: ts.Diagnostic[] }
+    sourceFile as unknown as { parseDiagnostics?: TS.Diagnostic[] }
   ).parseDiagnostics;
   if (parseDiags && parseDiags.length > 0) {
     for (const diag of parseDiags) {
@@ -107,7 +115,7 @@ export async function validateGeneratedCode(
     "/src/lib/utils.ts": utilsModule,
   };
 
-  const compilerOptions: ts.CompilerOptions = {
+  const compilerOptions: TS.CompilerOptions = {
     strict: true,
     noEmit: true,
     jsx: ts.JsxEmit.ReactJSX,
@@ -157,14 +165,14 @@ export async function validateGeneratedCode(
         return {
           resolvedFileName: "/src/lib/utils.ts",
           isExternalLibraryImport: false,
-        } as ts.ResolvedModule;
+        } as TS.ResolvedModule;
       }
       // Handle class-variance-authority via ambient stub
       if (name === "class-variance-authority") {
         return {
           resolvedFileName: "/ambient.d.ts",
           isExternalLibraryImport: true,
-        } as ts.ResolvedModule;
+        } as TS.ResolvedModule;
       }
       // Resolve react and react/* from real @types/react
       if (name === "react" || name.startsWith("react/")) {
@@ -197,7 +205,7 @@ export async function validateGeneratedCode(
           return resolved.resolvedModule;
         }
       }
-      return undefined as unknown as ts.ResolvedModule;
+      return undefined as unknown as TS.ResolvedModule;
     });
   };
 
@@ -311,6 +319,7 @@ export function extractPropsInterface(
   code: string,
   componentName: string,
 ): string | null {
+  const ts = getTS();
   const targetName = `${componentName}Props`;
 
   const sourceFile = ts.createSourceFile(
