@@ -202,6 +202,19 @@ export async function compileAction(opts: any): Promise<void> {
 
     process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
   } catch (err: unknown) {
+    // Detect Anthropic SDK auth errors (status 401 or AuthenticationError)
+    const isAuthError =
+      err instanceof Error &&
+      ("status" in err && (err as { status: number }).status === 401);
+    if (isAuthError) {
+      const authMsg =
+        "error: ANTHROPIC_API_KEY not set. Get one at https://console.anthropic.com/settings/keys";
+      console.error(
+        opts.json ? JSON.stringify({ type: "error", message: authMsg }) : authMsg,
+      );
+      process.exit(EXIT.CONFIG);
+    }
+
     const message = err instanceof Error ? err.message : String(err);
     const errCode =
       err instanceof Error && "code" in err && typeof err.code === "string"
