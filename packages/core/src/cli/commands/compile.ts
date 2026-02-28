@@ -12,6 +12,7 @@ import type {
   CompileSummary,
   StitchConfig,
 } from "../../types.js";
+import { ExitCode } from "../exit-codes.js";
 import {
   formatCompileResult,
   formatEvent,
@@ -19,14 +20,6 @@ import {
   formatUsageSummary,
   isCI,
 } from "../format.js";
-
-const EXIT = {
-  OK: 0,
-  COMPILE: 1,
-  SPEC: 2,
-  CONFIG: 3,
-  INTERRUPTED: 130,
-} as const;
 
 export function registerCompileCommand(program: Command): void {
   program
@@ -42,8 +35,13 @@ export function registerCompileCommand(program: Command): void {
     .option("--no-validate", "skip post-generation typecheck")
     .option("--timeout <seconds>", "per-component AI timeout", "180")
     .action(async (opts) => {
+      const target = opts.target ?? "react";
+      if (!opts.target && !opts.json) {
+        console.error(`Compiling for ${target} (use --target to change)`);
+      }
+
       const request: CompileRequest = {
-        target: opts.target,
+        target,
         component: opts.component,
         force: opts.force ?? false,
         dryRun: opts.dryRun ?? false,
@@ -128,7 +126,7 @@ export function registerCompileCommand(program: Command): void {
             engine.stateManager.forceReleaseLock();
           };
 
-          cleanup().finally(() => process.exit(EXIT.INTERRUPTED));
+          cleanup().finally(() => process.exit(ExitCode.SIGINT));
         });
 
         compilePromise = engine.compile(request);
@@ -148,7 +146,9 @@ export function registerCompileCommand(program: Command): void {
           }
         }
 
-        process.exit(summary.totals.failed > 0 ? EXIT.COMPILE : EXIT.OK);
+        process.exit(
+          summary.totals.failed > 0 ? ExitCode.ERROR : ExitCode.SUCCESS,
+        );
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
         const isSpecError =
@@ -162,7 +162,7 @@ export function registerCompileCommand(program: Command): void {
           opts.json ? JSON.stringify({ type: "error", message }) : message,
         );
 
-        process.exit(isSpecError ? EXIT.SPEC : EXIT.CONFIG);
+        process.exit(isSpecError ? ExitCode.PARTIAL : ExitCode.VALIDATION);
       }
     });
 }
