@@ -173,6 +173,27 @@ export async function compileAction(opts: any): Promise<void> {
         console.log(formatUsageSummary(summary.usage, summary.totals));
       }
 
+      // Warn on unknown target or component filter with 0 results
+      const totalCompiled =
+        summary.totals.succeeded +
+        summary.totals.failed +
+        summary.totals.cached +
+        summary.totals.locked +
+        summary.totals.skipped;
+      if (totalCompiled === 0) {
+        if (opts.target && !config.targets[target]) {
+          const available = Object.keys(config.targets).join(", ");
+          console.error(
+            `warning: target '${target}' not recognized. Available: ${available}`,
+          );
+        }
+        if (opts.component) {
+          console.error(
+            `warning: component '${opts.component}' not found`,
+          );
+        }
+      }
+
       // Post-compile guidance on first successful compile
       if (summary.totals.succeeded > 0 && !request.dryRun) {
         printPostCompileHint(config, request.target ?? "react");
