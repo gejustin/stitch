@@ -5,7 +5,7 @@ description: |
   Hydrogen — element 1. Colors from physics: Void neutrals,
   Plasma accent, Emission spectral lines. Elemental clarity.
 
-prompt: stitch/hydrogen.md
+prompt: stitch/prompt.md
 
 targets:
   react:
