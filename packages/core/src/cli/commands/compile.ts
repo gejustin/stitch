@@ -209,7 +209,7 @@ export function registerCompileCommand(program: Command): void {
     .option("-t, --target <name>", "single target")
     .option("-c, --component <name>", "single component (enables streaming)")
     .option("-f, --force", "ignore cache + locks")
-    .option("-n, --dry-run", "show what would change")
+    .option("-n, --dry-run", "skip file writes (AI generation still runs to compute diffs)")
     .option("--concurrency <n>", "max parallel AI requests", "8")
     .option("-v, --verbose", "full component list even for large builds")
     .option("-j, --json", "NDJSON streaming events")
