@@ -7,7 +7,11 @@
 import type { Command } from "commander";
 import { loadConfig } from "../../core/config.js";
 import { StitchEngine, type EngineOptions } from "../../core/engine.js";
-import type { CompileRequest, StitchConfig } from "../../types.js";
+import type {
+  CompileRequest,
+  CompileSummary,
+  StitchConfig,
+} from "../../types.js";
 import {
   formatCompileResult,
   formatEvent,
@@ -50,7 +54,9 @@ export function registerCompileCommand(program: Command): void {
 
       try {
         const config = await loadConfig(process.cwd());
-        const engineOpts: EngineOptions = {};
+        // Wire AbortController through engine for graceful shutdown
+        const controller = new AbortController();
+        const engineOpts: EngineOptions = { signal: controller.signal };
         if (request.concurrency !== undefined)
           engineOpts.concurrency = request.concurrency;
         if (request.force !== undefined) engineOpts.force = request.force;
@@ -74,14 +80,29 @@ export function registerCompileCommand(program: Command): void {
           });
         }
 
-        // Handle Ctrl+C
-        const controller = new AbortController();
+        // Track in-flight compile for graceful shutdown
+        let compilePromise: Promise<CompileSummary> | null = null;
+
+        // Handle Ctrl+C — signal abort, wait for in-flight, release locks
         process.on("SIGINT", () => {
           controller.abort();
-          process.exit(EXIT.INTERRUPTED);
+
+          const cleanup = async () => {
+            if (compilePromise) {
+              // Wait up to 3s for in-flight operations to finish
+              await Promise.race([
+                compilePromise.catch(() => {}),
+                new Promise((r) => setTimeout(r, 3000)),
+              ]);
+            }
+            engine.stateManager.forceReleaseLock();
+          };
+
+          cleanup().finally(() => process.exit(EXIT.INTERRUPTED));
         });
 
-        const summary = await engine.compile(request);
+        compilePromise = engine.compile(request);
+        const summary = await compilePromise;
 
         if (!opts.json) {
           console.log("");
