@@ -9,26 +9,30 @@ import { loadConfig } from "../../core/config.js";
 import { StitchEngine } from "../../core/engine.js";
 import { formatStatusTable } from "../format.js";
 
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function statusAction(opts: any): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const engine = new StitchEngine(config);
+    const result = await engine.status();
+
+    if (opts.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(formatStatusTable(result));
+    }
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(3);
+  }
+}
+
 export function registerStatusCommand(program: Command): void {
   program
     .command("status")
     .description("Show component build status")
     .option("--target <name>", "filter by target")
     .option("--json", "output as JSON")
-    .action(async (opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const engine = new StitchEngine(config);
-        const result = await engine.status();
-
-        if (opts.json) {
-          console.log(JSON.stringify(result, null, 2));
-        } else {
-          console.log(formatStatusTable(result));
-        }
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(3);
-      }
-    });
+    .action(statusAction);
 }

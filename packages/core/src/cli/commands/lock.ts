@@ -22,6 +22,47 @@ function formatLockTarget(
   return msg;
 }
 
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function lockAction(component: string, opts: any): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const stateDir = join(config.rootDir, ".stitch");
+    const state = new StateManager(stateDir);
+    const artifact = opts.artifact as ArtifactKind | undefined;
+
+    await state.lockComponent(component, opts.target, artifact);
+    console.log(
+      `Locked ${formatLockTarget(component, opts.target, opts.artifact)}`,
+    );
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function unlockAction(
+  component: string,
+  opts: any,
+): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const stateDir = join(config.rootDir, ".stitch");
+    const state = new StateManager(stateDir);
+    const artifact = opts.artifact as ArtifactKind | undefined;
+
+    await state.unlockComponent(component, opts.target, artifact);
+    console.log(
+      `Unlocked ${formatLockTarget(component, opts.target, opts.artifact)}`,
+    );
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
 export function registerLockCommand(program: Command): void {
   program
     .command("lock <component>")
@@ -29,22 +70,7 @@ export function registerLockCommand(program: Command): void {
     .option("--target <name>", "lock for specific target only")
     .option("--artifact <kind>", "lock specific artifact: component | stories")
     .option("--all", "lock all targets")
-    .action(async (component: string, opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const stateDir = join(config.rootDir, ".stitch");
-        const state = new StateManager(stateDir);
-        const artifact = opts.artifact as ArtifactKind | undefined;
-
-        await state.lockComponent(component, opts.target, artifact);
-        console.log(
-          `Locked ${formatLockTarget(component, opts.target, opts.artifact)}`,
-        );
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-      }
-    });
+    .action(lockAction);
 }
 
 export function registerUnlockCommand(program: Command): void {
@@ -57,20 +83,5 @@ export function registerUnlockCommand(program: Command): void {
       "unlock specific artifact: component | stories",
     )
     .option("--all", "unlock all targets")
-    .action(async (component: string, opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const stateDir = join(config.rootDir, ".stitch");
-        const state = new StateManager(stateDir);
-        const artifact = opts.artifact as ArtifactKind | undefined;
-
-        await state.unlockComponent(component, opts.target, artifact);
-        console.log(
-          `Unlocked ${formatLockTarget(component, opts.target, opts.artifact)}`,
-        );
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-      }
-    });
+    .action(unlockAction);
 }

@@ -11,6 +11,72 @@ import { loadConfig } from "../../core/config.js";
 import { StateExporter } from "../../core/state-export.js";
 import { StateManager } from "../../core/state.js";
 
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function stateExportAction(opts: any): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const stateDir = join(config.rootDir, ".stitch");
+    const cacheDir = join(stateDir, "cache");
+
+    const exporter = new StateExporter(
+      new StateManager(stateDir),
+      new CacheStore(cacheDir),
+      config.name,
+    );
+
+    const bundle = await exporter.exportBundle({
+      component: opts.component,
+      output: opts.output,
+    });
+
+    const compCount = Object.keys(bundle.state.components).length;
+    console.log(`Exported ${compCount} component(s) to ${opts.output}`);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
+/** Exported action for lazy-loading from CLI entry point */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function stateImportAction(
+  path: string,
+  opts: any,
+): Promise<void> {
+  try {
+    const config = await loadConfig(process.cwd());
+    const stateDir = join(config.rootDir, ".stitch");
+    const cacheDir = join(stateDir, "cache");
+
+    const exporter = new StateExporter(
+      new StateManager(stateDir),
+      new CacheStore(cacheDir),
+      config.name,
+    );
+
+    const { imported, skipped } = await exporter.importBundle(path, {
+      component: opts.component,
+      force: opts.force,
+    });
+
+    if (imported.length > 0) {
+      console.log(`Imported: ${imported.join(", ")}`);
+    }
+    if (skipped.length > 0) {
+      console.log(
+        `Skipped (locked): ${skipped.join(", ")} — use --force to overwrite`,
+      );
+    }
+    if (imported.length === 0 && skipped.length === 0) {
+      console.log("Nothing to import.");
+    }
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
 export function registerStateCommand(program: Command): void {
   const stateCmd = program.command("state").description("Manage build state");
 
@@ -19,67 +85,12 @@ export function registerStateCommand(program: Command): void {
     .description("Export state + artifacts to a portable bundle")
     .option("--output <path>", "output file path", "stitch-export.json")
     .option("--component <name>", "export specific component only")
-    .action(async (opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const stateDir = join(config.rootDir, ".stitch");
-        const cacheDir = join(stateDir, "cache");
-
-        const exporter = new StateExporter(
-          new StateManager(stateDir),
-          new CacheStore(cacheDir),
-          config.name,
-        );
-
-        const bundle = await exporter.exportBundle({
-          component: opts.component,
-          output: opts.output,
-        });
-
-        const compCount = Object.keys(bundle.state.components).length;
-        console.log(`Exported ${compCount} component(s) to ${opts.output}`);
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-      }
-    });
+    .action(stateExportAction);
 
   stateCmd
     .command("import <path>")
     .description("Import state + artifacts from an export bundle")
     .option("--component <name>", "import specific component only")
     .option("--force", "overwrite locked components")
-    .action(async (path: string, opts) => {
-      try {
-        const config = await loadConfig(process.cwd());
-        const stateDir = join(config.rootDir, ".stitch");
-        const cacheDir = join(stateDir, "cache");
-
-        const exporter = new StateExporter(
-          new StateManager(stateDir),
-          new CacheStore(cacheDir),
-          config.name,
-        );
-
-        const { imported, skipped } = await exporter.importBundle(path, {
-          component: opts.component,
-          force: opts.force,
-        });
-
-        if (imported.length > 0) {
-          console.log(`Imported: ${imported.join(", ")}`);
-        }
-        if (skipped.length > 0) {
-          console.log(
-            `Skipped (locked): ${skipped.join(", ")} — use --force to overwrite`,
-          );
-        }
-        if (imported.length === 0 && skipped.length === 0) {
-          console.log("Nothing to import.");
-        }
-      } catch (err) {
-        console.error(err instanceof Error ? err.message : String(err));
-        process.exit(1);
-      }
-    });
+    .action(stateImportAction);
 }
