@@ -46,6 +46,7 @@ import type {
   StitchError,
   TargetConfig,
   TargetState,
+  TokenUsage,
   ValidationSummary,
 } from "../types.js";
 import { CacheStore, computeCacheKey } from "./cache.js";
@@ -274,6 +275,7 @@ export class StitchEngine {
         tokensCSSContent,
         tailwindCSSContent,
         components,
+        resolvedTokens,
       );
     }
 
@@ -286,8 +288,21 @@ export class StitchEngine {
       skipped: 0,
     };
 
+    const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 };
     for (const r of allResults) {
       totals[r.status]++;
+      if (r.usage) {
+        usage.inputTokens += r.usage.inputTokens;
+        usage.outputTokens += r.usage.outputTokens;
+        if (r.usage.cacheCreationTokens) {
+          usage.cacheCreationTokens =
+            (usage.cacheCreationTokens ?? 0) + r.usage.cacheCreationTokens;
+        }
+        if (r.usage.cacheReadTokens) {
+          usage.cacheReadTokens =
+            (usage.cacheReadTokens ?? 0) + r.usage.cacheReadTokens;
+        }
+      }
     }
 
     const duration = Date.now() - startTime;
@@ -295,7 +310,11 @@ export class StitchEngine {
     this.emit({ type: "build:done", results: allResults, duration });
 
     // 9. RETURN
-    return { results: allResults, duration, totals };
+    const summary: CompileSummary = { results: allResults, duration, totals };
+    if (usage.inputTokens > 0 || usage.outputTokens > 0) {
+      summary.usage = usage;
+    }
+    return summary;
   }
 
   /** Get current component status */
@@ -594,6 +613,7 @@ export class StitchEngine {
         files,
         retries: genResult.retries,
         duration: Date.now() - compStart,
+        usage: genResult.usage,
       };
 
       // g. Write to cache
@@ -724,6 +744,7 @@ export class StitchEngine {
     tokensCSSContent: string,
     tailwindCSSContent: string,
     _components: ParsedComponent[],
+    resolvedTokens: ResolvedTokens,
   ): Promise<void> {
     const outputDir = targetConfig.output;
 
@@ -795,11 +816,11 @@ export class StitchEngine {
       );
       await this.writeFileIfChanged(
         join(distRoot, ".storybook", "storybook.css"),
-        generateStorybookCSS(),
+        generateStorybookCSS(resolvedTokens),
       );
       await this.writeFileIfChanged(
         join(distRoot, ".storybook", "preview-head.html"),
-        generateStorybookPreviewHead(),
+        generateStorybookPreviewHead(resolvedTokens),
       );
       await this.writeFileIfChanged(
         join(distRoot, "package.json"),
