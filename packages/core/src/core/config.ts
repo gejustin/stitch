@@ -3,36 +3,13 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
-import type {
-  AIConfig,
-  ErrorSeverity,
-  StitchConfig,
-  StitchError,
-  StitchErrorCode,
-  TargetConfig,
-} from "../types.js";
+import type { AIConfig, StitchConfig, TargetConfig } from "../types.js";
+import { StitchDiagnostic, configError } from "./errors.js";
 
 const require = createRequire(import.meta.url);
 const configSchema = require("../../schemas/config.schema.json");
 
 const CONFIG_FILENAME = "stitch.config.yaml";
-
-function makeError(
-  code: StitchErrorCode,
-  severity: ErrorSeverity,
-  message: string,
-  opts?: {
-    suggestion?: string | undefined;
-    sourcePath?: string | undefined;
-    line?: number | undefined;
-  },
-): StitchError {
-  const error: StitchError = { code, severity, message };
-  if (opts?.sourcePath !== undefined) error.sourcePath = opts.sourcePath;
-  if (opts?.line !== undefined) error.line = opts.line;
-  if (opts?.suggestion !== undefined) error.suggestion = opts.suggestion;
-  return error;
-}
 
 export async function loadConfig(root: string): Promise<StitchConfig> {
   const absRoot = resolve(root);
@@ -40,9 +17,10 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
 
   // 1. Check file exists
   if (!existsSync(configPath)) {
-    throw makeError("S004", "fatal", `Config file not found: ${configPath}`, {
-      suggestion: "Create stitch.config.yaml in your project root",
-    });
+    throw configError(
+      `Config file not found: ${configPath}`,
+      "Create stitch.config.yaml in your project root",
+    );
   }
 
   // 2. Read + parse YAML
@@ -53,11 +31,12 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
   } catch (err) {
     const yamlErr = err as { message?: string; linePos?: [{ line: number }] };
     const line = yamlErr.linePos?.[0]?.line;
-    throw makeError(
+    throw new StitchDiagnostic(
       "S004",
       "fatal",
       `Invalid YAML in ${configPath}${line ? ` at line ${line}` : ""}: ${yamlErr.message ?? "parse error"}`,
-      { sourcePath: configPath, line },
+      configPath,
+      line,
     );
   }
 
@@ -69,13 +48,11 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     const details = errors
       .map((e) => `${e.instancePath || "/"}: ${e.message}`)
       .join("; ");
-    throw makeError(
+    throw new StitchDiagnostic(
       "S001",
       "fatal",
       `Config schema validation failed: ${details}`,
-      {
-        sourcePath: configPath,
-      },
+      configPath,
     );
   }
 

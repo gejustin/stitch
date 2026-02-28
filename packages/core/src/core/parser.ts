@@ -5,24 +5,11 @@ import { resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
 import type { ParsedComponent, StitchConfig, TokenFile } from "../types.js";
+import { StitchDiagnostic } from "./errors.js";
 
 const require = createRequire(import.meta.url);
 const componentSchema = require("../../schemas/component.schema.json");
 const tokenSchema = require("../../schemas/token.schema.json");
-
-// ─── Error Helpers ─────────────────────────────────────────────
-
-interface StitchParseError extends Error {
-  code: string;
-  sourcePath: string;
-}
-
-function parseError(message: string, sourcePath: string): StitchParseError {
-  const err = new Error(message) as StitchParseError;
-  err.code = "S001";
-  err.sourcePath = sourcePath;
-  return err;
-}
 
 // ─── Schema Validators ────────────────────────────────────────
 
@@ -58,7 +45,12 @@ function parseYamlSafe(content: string, filePath: string): unknown {
   try {
     return parseYaml(content);
   } catch {
-    throw parseError(`Invalid YAML in ${filePath}`, filePath);
+    throw new StitchDiagnostic(
+      "S001",
+      "fatal",
+      `Invalid YAML in ${filePath}`,
+      filePath,
+    );
   }
 }
 
@@ -75,7 +67,9 @@ export async function parseTokenFiles(dir: string): Promise<TokenFile[]> {
       const msg = validateToken.errors
         ?.map((e) => `${e.instancePath} ${e.message}`)
         .join("; ");
-      throw parseError(
+      throw new StitchDiagnostic(
+        "S001",
+        "fatal",
         `Token schema violation in ${filePath}: ${msg}`,
         filePath,
       );
@@ -84,7 +78,12 @@ export async function parseTokenFiles(dir: string): Promise<TokenFile[]> {
     const topKeys = Object.keys(data);
     const category = topKeys[0];
     if (!category) {
-      throw parseError(`Empty token file: ${filePath}`, filePath);
+      throw new StitchDiagnostic(
+        "S001",
+        "fatal",
+        `Empty token file: ${filePath}`,
+        filePath,
+      );
     }
     const categoryData = data[category] as Record<string, unknown>;
 
@@ -114,7 +113,9 @@ export async function parseComponentSpecs(
       const msg = validateComponent.errors
         ?.map((e) => `${e.instancePath} ${e.message}`)
         .join("; ");
-      throw parseError(
+      throw new StitchDiagnostic(
+        "S001",
+        "fatal",
         `Component schema violation in ${filePath}: ${msg}`,
         filePath,
       );
