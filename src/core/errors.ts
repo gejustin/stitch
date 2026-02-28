@@ -5,7 +5,7 @@
  * consistent codes, severities, and actionable suggestions.
  */
 
-import type { ErrorSeverity, StitchErrorCode } from "../types";
+import type { ErrorSeverity, StitchErrorCode } from "../types.js";
 
 // ─── Core Class ────────────────────────────────────────────────
 

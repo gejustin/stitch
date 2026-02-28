@@ -1,9 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
-import Ajv2020 from "ajv/dist/2020";
+import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
-import configSchema from "../../schemas/config.schema.json";
-import type { ErrorSeverity, StitchConfig, StitchError, StitchErrorCode } from "../types";
+import type { ErrorSeverity, StitchConfig, StitchError, StitchErrorCode } from "../types.js";
+
+const require = createRequire(import.meta.url);
+const configSchema = require("../../schemas/config.schema.json");
 
 const CONFIG_FILENAME = "stitch.config.yaml";
 

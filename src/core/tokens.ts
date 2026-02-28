@@ -6,9 +6,9 @@
  * CSS custom properties + Tailwind @theme blocks.
  */
 
-import type { CompositeToken, ResolvedTokens, TokenFile, TokenValue } from "../types";
-import { circularRef, unknownTokenRef } from "./errors";
-import { hashObject } from "./hasher";
+import type { CompositeToken, ResolvedTokens, TokenFile, TokenValue } from "../types.js";
+import { circularRef, unknownTokenRef } from "./errors.js";
+import { hashObject } from "./hasher.js";
 
 // ─── Category Mapping ──────────────────────────────────────────
 

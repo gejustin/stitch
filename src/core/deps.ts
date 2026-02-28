@@ -6,8 +6,8 @@
  * Components within the same level can compile in parallel.
  */
 
-import type { ParsedComponent } from "../types";
-import { circularRef } from "./errors";
+import type { ParsedComponent } from "../types.js";
+import { circularRef } from "./errors.js";
 
 // ─── Public Types ──────────────────────────────────────────────
 

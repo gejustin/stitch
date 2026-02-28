@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import Ajv2020 from "ajv/dist/2020";
+import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
-import componentSchema from "../../schemas/component.schema.json";
-import tokenSchema from "../../schemas/token.schema.json";
-import type { ParsedComponent, StitchConfig, TokenFile } from "../types";
+import type { ParsedComponent, StitchConfig, TokenFile } from "../types.js";
+
+const require = createRequire(import.meta.url);
+const componentSchema = require("../../schemas/component.schema.json");
+const tokenSchema = require("../../schemas/token.schema.json");
 
 // ─── Error Helpers ─────────────────────────────────────────────
 

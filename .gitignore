@@ -3,3 +3,4 @@ dist/
 .stitch/
 *.tsbuildinfo
 .DS_Store
+.claude/worktrees/

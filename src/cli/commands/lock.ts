@@ -6,8 +6,8 @@
 
 import { join } from "node:path";
 import type { Command } from "commander";
-import { loadConfig } from "../../core/config";
-import { StateManager } from "../../core/state";
+import { loadConfig } from "../../core/config.js";
+import { StateManager } from "../../core/state.js";
 
 export function registerLockCommand(program: Command): void {
 	program
