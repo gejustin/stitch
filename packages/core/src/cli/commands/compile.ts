@@ -73,6 +73,13 @@ export async function compileAction(opts: any): Promise<void> {
     if (request.force !== undefined) engineOpts.force = request.force;
     if (request.dryRun !== undefined) engineOpts.dryRun = request.dryRun;
     if (request.timeout !== undefined) engineOpts.timeout = request.timeout;
+
+    // E2E test hook: deterministic mock AI when STITCH_TEST_AI=1
+    if (process.env["STITCH_TEST_AI"] === "1") {
+      const { MockAIService } = await import("../../ai/mock-service.js");
+      engineOpts.aiService = new MockAIService();
+    }
+
     const engine = new StitchEngine(config, engineOpts);
 
     // Subscribe to events
