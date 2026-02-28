@@ -238,6 +238,27 @@ YAML specs --> Parser --> Token Resolver --> CSS + @theme (deterministic)
 
 Token compilation (YAML to CSS) works without any API key. Component generation requires a configured provider.
 
+## Error Codes
+
+| Code | Category   | Description                  | Common Fix                                                                      |
+| ---- | ---------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| S001 | Schema     | Schema violation             | Fix the YAML field flagged in the error message                                 |
+| S002 | Schema     | Unknown token reference      | Check token name spelling; error suggests closest match                         |
+| S003 | Schema     | Circular token reference     | Break the reference cycle shown in the error                                    |
+| S004 | Schema     | Config error                 | Ensure `stitch.config.yaml` exists and is valid YAML                            |
+| V001 | Validation | TypeScript validation failed | Fix type errors in generated code, or retry with `--force`                      |
+| V002 | Validation | Props mismatch               | Ensure exported props match spec variants                                       |
+| V003 | Validation | Missing variant in output    | Generated code must include all spec-defined variants                           |
+| A001 | AI         | AI generation timeout        | Increase `--timeout` or simplify the component spec                             |
+| A002 | AI         | AI API error                 | Check API key and network; see provider env vars above                          |
+| A003 | AI         | Retry exhausted              | Component failed after 3 attempts; simplify spec or check prompt                |
+| A004 | AI         | Batch timeout                | Batch job exceeded time limit                                                   |
+| X001 | State      | State file lock conflict     | Another stitch process may be running; wait or remove `.stitch/state.json.lock` |
+| X002 | State      | State corrupted              | Delete `.stitch/state.json` and recompile                                       |
+| X003 | State      | Output write failed          | Check file permissions and disk space                                           |
+| X004 | State      | Rollback not found           | Compile at least twice before rolling back, or use `stitch state import`        |
+| X005 | State      | Export bundle corrupted      | Re-export from a working state                                                  |
+
 ## Contributing
 
 ```bash
