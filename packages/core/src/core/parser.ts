@@ -11,11 +11,29 @@ const require = createRequire(import.meta.url);
 const componentSchema = require("../../schemas/component.schema.json");
 const tokenSchema = require("../../schemas/token.schema.json");
 
-// ─── Schema Validators ────────────────────────────────────────
+// ─── Schema Validators (lazy-init on first use) ───────────────
 
-const ajv = new Ajv2020({ allErrors: true });
-const validateComponent = ajv.compile(componentSchema);
-const validateToken = ajv.compile(tokenSchema);
+type AjvValidator = ReturnType<InstanceType<typeof Ajv2020>["compile"]>;
+let _validateComponent: AjvValidator | undefined;
+let _validateToken: AjvValidator | undefined;
+
+function getComponentValidator(): AjvValidator {
+  if (!_validateComponent) {
+    const ajv = new Ajv2020({ allErrors: true });
+    _validateComponent = ajv.compile(componentSchema);
+    // Compile token validator on same instance while we're at it
+    _validateToken = ajv.compile(tokenSchema);
+  }
+  return _validateComponent;
+}
+
+function getTokenValidator(): AjvValidator {
+  if (!_validateToken) {
+    // Triggers both validators via shared init
+    getComponentValidator();
+  }
+  return _validateToken!;
+}
 
 // ─── Helpers ───────────────────────────────────────────────────
 
@@ -63,8 +81,9 @@ export async function parseTokenFiles(dir: string): Promise<TokenFile[]> {
   for (const { path: filePath, content } of files) {
     const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
 
-    if (!validateToken(data)) {
-      const msg = validateToken.errors
+    const tokenValidator = getTokenValidator();
+    if (!tokenValidator(data)) {
+      const msg = tokenValidator.errors
         ?.map((e) => `${e.instancePath} ${e.message}`)
         .join("; ");
       throw new StitchDiagnostic(
@@ -109,8 +128,9 @@ export async function parseComponentSpecs(
   for (const { path: filePath, content } of files) {
     const data = parseYamlSafe(content, filePath) as Record<string, unknown>;
 
-    if (!validateComponent(data)) {
-      const msg = validateComponent.errors
+    const componentValidator = getComponentValidator();
+    if (!componentValidator(data)) {
+      const msg = componentValidator.errors
         ?.map((e) => `${e.instancePath} ${e.message}`)
         .join("; ");
       throw new StitchDiagnostic(
