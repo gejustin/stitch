@@ -7,11 +7,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  createBareContext,
-  parseJSON,
-  type TestContext,
-} from "./helpers";
+import { createBareContext, parseJSON, type TestContext } from "./helpers";
 
 interface StatusResult {
   components: Array<{
@@ -54,7 +50,9 @@ describe("e2e: full lifecycle", () => {
     const compile1 = await ctx.run(["compile"]);
     expect(compile1.exitCode).toBe(0);
     expect(compile1.stdout).toContain("succeeded");
-    expect(existsSync(join(ctx.dir, "dist/react/tokens/tokens.css"))).toBe(true);
+    expect(existsSync(join(ctx.dir, "dist/react/tokens/tokens.css"))).toBe(
+      true,
+    );
 
     // 4. STATUS — should show compiled components
     const status1 = await ctx.run(["status", "--json"]);
@@ -77,7 +75,13 @@ describe("e2e: full lifecycle", () => {
       .trim()
       .split("\n")
       .filter((l) => l.trim())
-      .map((l) => JSON.parse(l) as { type: string; result?: { component: string; status: string } });
+      .map(
+        (l) =>
+          JSON.parse(l) as {
+            type: string;
+            result?: { component: string; status: string };
+          },
+      );
     const buttonDone = events2.find(
       (e) => e.type === "component:done" && e.result?.component === "Button",
     );
@@ -95,7 +99,13 @@ describe("e2e: full lifecycle", () => {
       .trim()
       .split("\n")
       .filter((l) => l.trim())
-      .map((l) => JSON.parse(l) as { type: string; result?: { component: string; status: string } });
+      .map(
+        (l) =>
+          JSON.parse(l) as {
+            type: string;
+            result?: { component: string; status: string };
+          },
+      );
     const buttonDone3 = events3.find(
       (e) => e.type === "component:done" && e.result?.component === "Button",
     );
@@ -104,12 +114,7 @@ describe("e2e: full lifecycle", () => {
 
     // 9. EXPORT state
     const exportPath = join(ctx.dir, "test-export.json");
-    const stateExport = await ctx.run([
-      "state",
-      "export",
-      "-o",
-      exportPath,
-    ]);
+    const stateExport = await ctx.run(["state", "export", "-o", exportPath]);
     expect(stateExport.exitCode).toBe(0);
     expect(stateExport.stdout).toContain("Exported");
     expect(existsSync(exportPath)).toBe(true);

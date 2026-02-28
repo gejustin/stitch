@@ -3,11 +3,7 @@
  */
 
 import { afterEach, describe, expect, test } from "bun:test";
-import {
-  createTestContext,
-  parseJSON,
-  type TestContext,
-} from "./helpers";
+import { createTestContext, parseJSON, type TestContext } from "./helpers";
 
 interface StatusResult {
   components: Array<{

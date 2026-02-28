@@ -5,10 +5,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import {
-  createBareContext,
-  type TestContext,
-} from "./helpers";
+import { createBareContext, type TestContext } from "./helpers";
 
 describe("e2e: init", () => {
   let ctx: TestContext;
@@ -19,13 +16,19 @@ describe("e2e: init", () => {
 
   test("init with name creates scaffolding", async () => {
     ctx = await createBareContext();
-    const result = await ctx.run(["init", "my-design-system", "--no-interactive"]);
+    const result = await ctx.run([
+      "init",
+      "my-design-system",
+      "--no-interactive",
+    ]);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("my-design-system");
     expect(existsSync(join(ctx.dir, "stitch.config.yaml"))).toBe(true);
     expect(existsSync(join(ctx.dir, "stitch/tokens/colors.yaml"))).toBe(true);
-    expect(existsSync(join(ctx.dir, "stitch/components/button.yaml"))).toBe(true);
+    expect(existsSync(join(ctx.dir, "stitch/components/button.yaml"))).toBe(
+      true,
+    );
     expect(existsSync(join(ctx.dir, "stitch/prompt.md"))).toBe(true);
   });
 
@@ -53,7 +56,12 @@ describe("e2e: init", () => {
   test("init --force overwrites existing", async () => {
     ctx = await createBareContext();
     await ctx.run(["init", "test-ds", "--no-interactive"]);
-    const result = await ctx.run(["init", "test-ds", "--no-interactive", "--force"]);
+    const result = await ctx.run([
+      "init",
+      "test-ds",
+      "--no-interactive",
+      "--force",
+    ]);
 
     expect(result.exitCode).toBe(0);
     expect(existsSync(join(ctx.dir, "stitch.config.yaml"))).toBe(true);

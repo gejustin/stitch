@@ -109,8 +109,7 @@ export async function createTestContext(
   const run = (
     args: string[],
     opts?: Omit<RunOptions, "args">,
-  ): Promise<CLIResult> =>
-    runCLI({ cwd: dir, args, ...opts });
+  ): Promise<CLIResult> => runCLI({ cwd: dir, args, ...opts });
 
   const cleanup = async (): Promise<void> => {
     await rm(dir, { recursive: true, force: true });
