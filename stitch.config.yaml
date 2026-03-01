@@ -15,6 +15,11 @@ targets:
       styling: cva+tailwind
       typescript: strict
       storybook: true
+  figma:
+    output: dist/figma/
+    options:
+      mode: tokens-only
+      remBase: 16
 
 ai:
   provider: vertex

@@ -672,4 +672,99 @@ describe("StitchEngine", () => {
       expect(result.specs.components).toBe(0);
     });
   });
+
+  // ─── target registry ────────────────────────────────────────
+
+  describe("target registry", () => {
+    test("deterministic target (figma) skips AI, produces token files", async () => {
+      const figmaOutputDir = join(tmpDir, "dist", "figma");
+      const figmaConfig: StitchConfig = {
+        ...config,
+        targets: {
+          figma: {
+            output: figmaOutputDir,
+            options: { mode: "tokens-only" as const, remBase: 16 },
+          },
+        },
+      };
+
+      const ai = new MockAIService({});
+      const engine = new StitchEngine(figmaConfig, {
+        aiService: ai,
+        stateDir,
+        cacheDir,
+        promptPath: PROMPT_PATH,
+      });
+
+      const summary = await engine.compile({ target: "figma" });
+
+      // No AI calls made
+      expect(ai.callCount).toBe(0);
+      // No component results (deterministic targets skip component loop)
+      expect(summary.results).toHaveLength(0);
+
+      // Token files written
+      const pluginScript = join(figmaOutputDir, "import-tokens.ts");
+      const variablesJson = join(figmaOutputDir, "variables.json");
+      expect(existsSync(pluginScript)).toBe(true);
+      expect(existsSync(variablesJson)).toBe(true);
+
+      // Plugin script contains Figma API calls
+      const scriptContent = await readFile(pluginScript, "utf-8");
+      expect(scriptContent).toContain("figma.variables.createVariable");
+
+      // Variables JSON is valid
+      const jsonContent = await readFile(variablesJson, "utf-8");
+      const parsed = JSON.parse(jsonContent);
+      expect(Array.isArray(parsed)).toBe(true);
+      expect(parsed.length).toBeGreaterThan(0);
+    });
+
+    test("deterministic target dryRun produces no files", async () => {
+      const figmaOutputDir = join(tmpDir, "dist", "figma");
+      const figmaConfig: StitchConfig = {
+        ...config,
+        targets: {
+          figma: {
+            output: figmaOutputDir,
+            options: { mode: "tokens-only" as const, remBase: 16 },
+          },
+        },
+      };
+
+      const ai = new MockAIService({});
+      const engine = new StitchEngine(figmaConfig, {
+        aiService: ai,
+        stateDir,
+        cacheDir,
+        promptPath: PROMPT_PATH,
+      });
+
+      await engine.compile({ target: "figma", dryRun: true });
+
+      expect(existsSync(join(figmaOutputDir, "import-tokens.ts"))).toBe(false);
+      expect(existsSync(join(figmaOutputDir, "variables.json"))).toBe(false);
+    });
+
+    test("unknown target returns empty summary", async () => {
+      const ai = new MockAIService({});
+      const unknownConfig: StitchConfig = {
+        ...config,
+        targets: {
+          ...config.targets,
+          unknown: { output: join(tmpDir, "dist", "unknown") },
+        },
+      };
+
+      const engine = new StitchEngine(unknownConfig, {
+        aiService: ai,
+        stateDir,
+        cacheDir,
+        promptPath: PROMPT_PATH,
+      });
+
+      const summary = await engine.compile({ target: "unknown" });
+      expect(summary.results).toHaveLength(0);
+    });
+  });
 });

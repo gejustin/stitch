@@ -99,6 +99,16 @@
             "storybook": {
               "type": "boolean",
               "description": "Generate CSF3 Storybook stories alongside components"
+            },
+            "remBase": {
+              "type": "number",
+              "minimum": 1,
+              "description": "Pixels per rem for unit conversion (default 16)"
+            },
+            "mode": {
+              "type": "string",
+              "enum": ["tokens-only", "full"],
+              "description": "Figma target mode — tokens-only skips AI component generation"
             }
           },
           "additionalProperties": false
