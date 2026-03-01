@@ -137,4 +137,14 @@ program
     await validateAction(opts);
   });
 
+program
+  .command("playground")
+  .description("Launch visual spec review workbench")
+  .option("-p, --port <number>", "dev server port", "4400")
+  .option("--no-open", "don't auto-open browser")
+  .action(async (opts) => {
+    const { playgroundAction } = await import("./commands/playground.js");
+    await playgroundAction(opts);
+  });
+
 program.parse();

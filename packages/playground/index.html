@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stitch Playground</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+      crossorigin="anonymous"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --pg-font: "DM Sans", system-ui, sans-serif;
+        --pg-mono: "DM Mono", ui-monospace, monospace;
+        --pg-bg: #0a0a0c;
+        --pg-surface: #131316;
+        --pg-surface-hover: #1a1a1f;
+        --pg-border: #27272a;
+        --pg-text: #fafafa;
+        --pg-text-muted: #a1a1aa;
+        --pg-accent: #4d9eff;
+        --pg-accent-hover: #3b8ef0;
+        --pg-success: #34d399;
+        --pg-warning: #fbbf24;
+        --pg-error: #f87171;
+        --pg-sidebar-w: 280px;
+      }
+      html {
+        color-scheme: dark;
+      }
+      body {
+        font-family: var(--pg-font);
+        background: var(--pg-bg);
+        color: var(--pg-text);
+        -webkit-font-smoothing: antialiased;
+      }
+      code,
+      pre {
+        font-family: var(--pg-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
