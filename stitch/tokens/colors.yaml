@@ -12,15 +12,34 @@ colors:
     primary-text: "#E8E8F0"
     white: "#F4F4FA"
 
+    # Mid-tones
+    void-400: "#8888A0"
+    void-200: "#B8B8CC"
+    void-100: "#D5D5E2"
+    void-50: "#EAEAF0"
+
     # Accent — plasma blue
     plasma: "#4D9EFF"
     plasma-hover: "#6BB1FF"
+    plasma-600: "#3A8AFF"
+    plasma-300: "#99CAFF"
+    plasma-200: "#BFE0FF"
+    plasma-muted: "rgba(77, 158, 255, 0.12)"
+    plasma-glow: "rgba(77, 158, 255, 0.25)"
 
     # Signal
     green: "#34D399"
     amber: "#FBBF24"
     red: "#F87171"
     blue: "#60A5FA"
+
+    # Signal backgrounds
+    green-bg: "rgba(52, 211, 153, 0.1)"
+    green-border: "rgba(52, 211, 153, 0.2)"
+    amber-bg: "rgba(251, 191, 36, 0.1)"
+    amber-border: "rgba(251, 191, 36, 0.2)"
+    red-bg: "rgba(248, 113, 113, 0.1)"
+    red-border: "rgba(248, 113, 113, 0.2)"
 
   semantic:
     background: "{colors.primitive.void}"
@@ -39,3 +58,11 @@ colors:
     surface-hover: "{colors.primitive.elevated}"
     border: "{colors.primitive.line}"
     border-subtle: "{colors.primitive.line-dim}"
+    primary-muted: "{colors.primitive.plasma-muted}"
+    primary-glow: "{colors.primitive.plasma-glow}"
+    success-bg: "{colors.primitive.green-bg}"
+    success-border: "{colors.primitive.green-border}"
+    warning-bg: "{colors.primitive.amber-bg}"
+    warning-border: "{colors.primitive.amber-border}"
+    error-bg: "{colors.primitive.red-bg}"
+    error-border: "{colors.primitive.red-border}"

@@ -1,0 +1,50 @@
+name: Tooltip
+description: >
+  Small floating label that surfaces additional context on hover or focus.
+
+category: Feedback
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.heading
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius
+    - shadows.element
+    - motion.hover
+    - motion.easing-out
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Floating panel: surface-elevated bg, 1px border, radius, element shadow"
+  - "Padding 6px 10px, font 12px DM Sans weight 500, heading color"
+  - "Max-width 200px, text-center"
+  - "6px arrow/caret pointing toward trigger, same bg and border"
+  - "Show after delayMs on hover, instant hide on leave"
+  - "Enter animation: fade in + scale from 0.96, 100ms ease-out"
+  - "Portal-based rendering to avoid overflow clipping"
+  - "Auto-flip if overflowing viewport"
+
+defaults: {}
+
+props:
+  content:
+    type: string
+    required: true
+    description: "Tooltip text"
+  side:
+    type: '"top" | "bottom" | "left" | "right"'
+    default: "top"
+    description: "Preferred side relative to trigger"
+  delayMs:
+    type: number
+    default: 400
+    description: "Hover delay before showing"
+
+accessibility:
+  pattern: "Tooltip"
+  aria: "role=tooltip on floating element. Trigger has aria-describedby pointing to tooltip id. Shown on focus in addition to hover."

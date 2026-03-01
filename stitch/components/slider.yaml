@@ -1,0 +1,79 @@
+name: Slider
+description: >
+  Horizontal range slider for numeric value selection. 4px track with
+  plasma fill for the active portion and surface-elevated for the
+  unfilled portion. 18px white circular thumb with element shadow that
+  grows to 20px on hover. Optional label and value display.
+
+category: Forms
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-muted
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius-pill
+    - shadows.focus
+    - shadows.element
+    - motion.hover
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Track: 4px height, radius-pill, full width of container"
+  - "Filled portion: plasma (primary) background from left edge to thumb position"
+  - "Unfilled portion: surface-elevated background from thumb to right edge"
+  - "Thumb: 18px white circle, element shadow, centered vertically on track"
+  - "Thumb hover: transitions to 20px with motion.hover timing"
+  - "Thumb active (dragging): 20px, plasma focus ring"
+  - "Label: 13px weight 500 DM Sans, heading color, above track with 8px margin-bottom"
+  - "Value display: 13px DM Sans, muted-foreground, right-aligned next to label"
+  - "Snap to step increments during drag and keyboard input"
+  - "Focus: 3px muted plasma ring around thumb"
+  - "Disabled: 0.4 opacity, pointer-events none"
+  - "Track click: thumb jumps to clicked position"
+
+props:
+  min:
+    type: number
+    description: "Minimum value of the slider range"
+    default: 0
+  max:
+    type: number
+    description: "Maximum value of the slider range"
+    default: 100
+  value:
+    type: number
+    description: "Current slider value (controlled)"
+  onChange:
+    type: "(value: number) => void"
+    description: "Callback fired with new value on change"
+  label:
+    type: string
+    description: "Label text displayed above the slider"
+  step:
+    type: number
+    description: "Step increment between values"
+    default: 1
+
+accessibility:
+  touch-target: "Minimum 44x44px tap area around 18px thumb"
+  contrast: "4.5:1 label text on void background; plasma fill meets 3:1 against unfilled track"
+  keyboard:
+    ArrowRight: "Increase value by one step"
+    ArrowLeft: "Decrease value by one step"
+    ArrowUp: "Increase value by one step"
+    ArrowDown: "Decrease value by one step"
+    Home: "Set to minimum value"
+    End: "Set to maximum value"
+    PageUp: "Increase value by 10 steps"
+    PageDown: "Decrease value by 10 steps"
+    Tab: "Focus slider thumb"
+  aria: "Uses role slider with aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext. Label associated via aria-labelledby."

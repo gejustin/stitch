@@ -321,6 +321,40 @@ export function extractStoryCode(response: string): string | null {
   return longest;
 }
 
+// ─── normalizeImports ──────────────────────────────────────────
+
+/**
+ * Rewrite relative import paths from PascalCase to kebab-case.
+ * AI often generates `import { CodeBlock } from "./CodeBlock"` but files
+ * are saved as `code-block.tsx`. This deterministic post-processing catches it.
+ */
+export function normalizeImports(code: string): string {
+  // Match: from "./SomeThing" or from '../SomeThing'
+  return code.replace(
+    /(from\s+['"])(\.\.?\/)((?:[A-Za-z0-9][-A-Za-z0-9]*\/)*[A-Za-z][-A-Za-z0-9]*)(['"])/g,
+    (
+      _match,
+      prefix: string,
+      dotSlash: string,
+      importPath: string,
+      quote: string,
+    ) => {
+      // Split on / to handle paths like "../code-block/CodeBlock"
+      const segments = importPath.split("/");
+      const normalized = segments.map((seg) => toKebab(seg)).join("/");
+      return `${prefix}${dotSlash}${normalized}${quote}`;
+    },
+  );
+}
+
+/** PascalCase/camelCase → kebab-case. Lightweight version for imports. */
+function toKebab(s: string): string {
+  return s
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase();
+}
+
 // ─── extractPropsInterface ─────────────────────────────────────
 
 export function extractPropsInterface(

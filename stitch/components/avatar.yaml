@@ -1,0 +1,66 @@
+name: Avatar
+description: >
+  Circular user representation showing image, initials, or fallback icon.
+  Supports status indicators and group stacking with overlap.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-muted
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius-pill
+    - shadows.element
+
+variants: {}
+
+sizes:
+  xs: "24px circle, text 10px"
+  sm: "32px circle, text 12px"
+  md: "40px circle, text 14px"
+  lg: "48px circle, text 16px"
+  xl: "64px circle, text 20px"
+
+behavior:
+  - "Circle shape using radius-pill with overflow hidden"
+  - "Shows image filling container if src provided, object-fit cover"
+  - "Falls back to initials on primary-muted bg with primary text, font DM Sans weight 600"
+  - "Falls back to generic user icon SVG when no src or initials"
+  - "Status dot: 10px circle, absolute positioned bottom-right"
+  - "Status colors: green for online, muted-foreground for offline, amber for busy"
+  - "Status dot has 2px border ring in background color for separation"
+
+slots: {}
+
+composition:
+  structure: "AvatarGroup > Avatar"
+  components:
+    uses:
+      - AvatarGroup
+  state: {}
+
+defaults:
+  size: md
+
+props:
+  initials:
+    type: string
+    description: "1-2 character initials displayed when no image"
+  src:
+    type: string
+    description: "Image URL for the avatar"
+  alt:
+    type: string
+    description: "Alt text for the avatar image"
+  status:
+    type: '"online" | "offline" | "busy"'
+    description: "Status indicator dot displayed at bottom-right"
+
+accessibility:
+  contrast: "4.5:1 initials text on primary-muted background"
+  aria: "img role when image is shown. aria-label with alt text. Status conveyed via sr-only text, not color alone."

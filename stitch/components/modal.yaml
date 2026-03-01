@@ -1,0 +1,76 @@
+name: Modal
+description: >
+  Overlay dialog for focused interactions. Dark backdrop with blur, centered
+  panel with header, body, and footer sections. Focus-trapped and portal-based.
+
+category: Overlays
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.surface-elevated
+    - colors.border
+    - colors.background
+    - borders.radius-card
+    - shadows.overlay
+    - motion.lift
+    - motion.easing-out
+
+variants: {}
+
+sizes:
+  sm: "max-width 400px"
+  md: "max-width 560px"
+  lg: "max-width 720px"
+
+behavior:
+  - "Backdrop: fixed inset-0, rgba(0,0,0,0.6), backdrop-blur 4px"
+  - "Panel: surface-elevated bg, 1px border, radius-card, overlay shadow, centered in viewport"
+  - "Enter: fade in backdrop 200ms, panel scale 0.96 to 1.0 + fade in 250ms ease-out"
+  - "Exit: reverse, 150ms"
+  - "ModalHeader: padding 24px 24px 0, flex between"
+  - "Title: 18px Instrument Serif weight 400, heading color"
+  - "Close button: 20px X icon, muted-foreground, hover to foreground, top-right"
+  - "ModalBody: padding 16px 24px, overflow-y auto, max-height 60vh"
+  - "ModalFooter: padding 16px 24px, flex justify-end gap-12, border-top 1px border-subtle"
+  - "Portal-based rendering"
+  - "Scroll lock on body when open"
+
+composition:
+  structure: "Modal > ModalHeader + ModalBody + ModalFooter"
+  components:
+    uses:
+      - ModalHeader
+      - ModalBody
+      - ModalFooter
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: "Modal visibility"
+
+defaults:
+  size: md
+
+props:
+  open:
+    type: boolean
+    required: true
+    description: "Controls modal visibility"
+  onClose:
+    type: "() => void"
+    required: true
+    description: "Callback when modal requests close"
+  title:
+    type: string
+    description: "Modal heading text rendered in ModalHeader"
+
+accessibility:
+  pattern: "Dialog"
+  keyboard:
+    Escape: "Close modal"
+    Tab: "Cycle focus within modal (focus trap)"
+  aria: "role=dialog, aria-modal=true, aria-labelledby pointing to title element. Focus trap cycles Tab within modal boundaries."

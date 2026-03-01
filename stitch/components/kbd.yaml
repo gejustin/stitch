@@ -1,0 +1,39 @@
+name: Kbd
+description: >
+  Keyboard key indicator rendered as an inline element with a pressed-key
+  visual style. JetBrains Mono typography with subtle depth from bottom border.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius
+    - shadows.element
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Inline-flex, min-width 24px, height 22px, padding 2px 6px, center alignment"
+  - "Surface-elevated bg, 1px border, border-bottom 2px for depth effect"
+  - "Font JetBrains Mono, 11px, weight 500, foreground color"
+  - "Border-radius using radius token"
+  - "Vertical-align middle for inline use with surrounding text"
+
+slots: {}
+
+defaults: {}
+
+props:
+  children:
+    type: string
+    required: true
+    description: "Key text to display (e.g. '⌘', 'Shift', 'K')"
+
+accessibility:
+  aria: "Uses native kbd element. Presentational styling only, no additional ARIA needed."

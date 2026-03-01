@@ -1,0 +1,72 @@
+name: Dropdown
+description: >
+  Context menu triggered by a button or element. Supports items, separators,
+  group labels, keyboard shortcuts, and destructive actions. Portal-based
+  with auto-flip positioning.
+
+category: Overlays
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - colors.border-subtle
+    - colors.destructive
+    - borders.radius
+    - borders.radius-card
+    - shadows.dropdown
+    - motion.hover
+    - motion.easing-out
+    - spacing.sm
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "DropdownMenu: surface-elevated bg, 1px border, radius-card, dropdown shadow, min-width 180px, padding 4px"
+  - "DropdownItem: flex row, padding 8px 12px, radius, gap 8px, 14px DM Sans, foreground color"
+  - "Item hover: surface-hover background"
+  - "Item icon: 16px, muted-foreground, leading"
+  - "Item shortcut text: 12px JetBrains Mono, muted-foreground, margin-left auto"
+  - "DropdownSeparator: 1px border-subtle, margin 4px 0"
+  - "DropdownLabel: 11px JetBrains Mono uppercase, muted-foreground, padding 8px 12px 4px, letter-spacing 0.05em"
+  - "Destructive items: destructive color text and icon"
+  - "Enter animation: scale 0.96 to 1 + fade in, 100ms ease-out"
+  - "Portal-based, auto-flip position"
+
+composition:
+  structure: "Dropdown > DropdownTrigger + DropdownMenu > DropdownItem*"
+  components:
+    uses:
+      - DropdownTrigger
+      - DropdownMenu
+      - DropdownItem
+      - DropdownSeparator
+      - DropdownLabel
+  state:
+    open:
+      type: boolean
+      initial: false
+      description: "Menu visibility"
+
+defaults: {}
+
+props:
+  onSelect:
+    type: "(value: string) => void"
+    description: "Callback when an item is selected"
+
+accessibility:
+  pattern: "Menu"
+  keyboard:
+    ArrowDown: "Move to next item"
+    ArrowUp: "Move to previous item"
+    Enter: "Select focused item"
+    Escape: "Close menu"
+  aria: "role=menu on DropdownMenu, role=menuitem on items, aria-expanded on trigger."

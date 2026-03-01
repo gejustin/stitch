@@ -1,0 +1,50 @@
+name: Skeleton
+description: >
+  Placeholder loading indicator that mimics content shape. Pulse animation
+  provides visual feedback while content loads. Variants match common content shapes.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.surface-elevated
+    - colors.surface-hover
+    - borders.radius
+    - borders.radius-pill
+    - motion.lift
+
+variants:
+  text: "Single line, height 16px, width 100%."
+  heading: "Single line, height 24px, width 60%."
+  avatar: "Circle, 40px diameter, uses radius-pill."
+  rect: "Rectangle with configurable width and height."
+
+sizes: {}
+
+behavior:
+  - "Surface-elevated background color as base"
+  - "Pulse animation: opacity oscillates 0.5 to 1.0, infinite loop, motion.lift duration"
+  - "Avatar variant uses radius-pill for circular shape"
+  - "Text, heading, rect variants use radius token for rounded corners"
+  - "No text content rendered inside skeleton"
+  - "Width and height props override variant defaults when provided"
+
+slots: {}
+
+defaults:
+  variant: text
+
+props:
+  width:
+    type: string
+    description: "Custom width, overrides variant default (e.g. '200px', '50%')"
+  height:
+    type: string
+    description: "Custom height, overrides variant default (e.g. '40px')"
+  animated:
+    type: boolean
+    default: true
+    description: "Enable or disable the pulse animation"
+
+accessibility:
+  aria: "aria-hidden true on skeleton element. Parent container should use aria-busy=true while loading."

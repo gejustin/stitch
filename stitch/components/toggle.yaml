@@ -1,0 +1,68 @@
+name: Toggle
+description: >
+  Toggle switch for binary on/off settings. Pill-shaped track with a
+  sliding circle knob. Unchecked shows surface background with border,
+  checked shows plasma fill. White knob slides with spring animation.
+  Optional label and description text to the right.
+
+category: Forms
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface
+    - colors.border
+    - borders.radius-pill
+    - shadows.element
+    - motion.toggle
+    - motion.easing-spring
+
+variants: {}
+
+sizes:
+  sm: "Track 36x20px, knob 16px diameter."
+  md: "Track 44x24px, knob 20px diameter."
+
+behavior:
+  - "Track: pill-shaped (radius-pill), transition background on toggle"
+  - "Unchecked: surface background with border on track"
+  - "Checked: plasma (primary) background on track, border hidden"
+  - "Knob: white circle with element shadow, slides left/right within track"
+  - "Knob position: 2px inset from track edge, translateX to opposite side on toggle"
+  - "Toggle animation: spring easing on knob position and track background"
+  - "Label: 14px DM Sans, weight 500, heading color, right of toggle with 10px gap"
+  - "Description: 13px DM Sans, muted-foreground, below label with 2px gap"
+  - "Focus: 3px muted plasma ring around track"
+  - "Disabled: 0.4 opacity, pointer-events none"
+
+defaults:
+  size: md
+
+props:
+  checked:
+    type: boolean
+    description: "Controlled toggle state"
+  onChange:
+    type: "(checked: boolean) => void"
+    description: "Callback fired when toggle state changes"
+  label:
+    type: string
+    description: "Label text displayed right of the toggle"
+  description:
+    type: string
+    description: "Secondary description text below the label"
+  disabled:
+    type: boolean
+    description: "Disables interaction"
+    default: false
+
+accessibility:
+  touch-target: "Minimum 44x44px tap area around toggle track"
+  contrast: "4.5:1 label text on void background; white knob on plasma meets 3:1"
+  keyboard:
+    Space: "Toggle state"
+    Enter: "Toggle state"
+    Tab: "Focus toggle"
+  aria: "Uses role switch with aria-checked. Label associated via aria-labelledby. Description associated via aria-describedby."

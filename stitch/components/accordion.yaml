@@ -1,0 +1,58 @@
+name: Accordion
+description: >
+  Vertically stacked sections that expand and collapse to reveal content.
+
+category: Navigation
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.border
+    - colors.border-subtle
+    - borders.radius-card
+    - motion.toggle
+    - motion.easing-out
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "AccordionItem: border-bottom 1px border-subtle"
+  - "AccordionTrigger: flex between, width 100%, padding 16px 0, cursor pointer"
+  - "Trigger text: 15px DM Sans weight 500, heading color"
+  - "Chevron icon: 16px muted-foreground, rotates 180deg when open, transition 200ms ease-out"
+  - "AccordionContent: overflow hidden, animate height 0 to auto on open"
+  - "Content padding: 0 0 16px 0"
+  - "Content text: 14px DM Sans, foreground color"
+  - "Single mode: opening one closes others"
+
+composition:
+  structure: "Accordion > AccordionItem* > AccordionTrigger + AccordionContent"
+  components:
+    uses:
+      - AccordionItem
+      - AccordionTrigger
+      - AccordionContent
+  state:
+    openItems:
+      type: "string[]"
+      initial: "[]"
+      description: "Currently expanded item values"
+
+defaults: {}
+
+props:
+  type:
+    type: '"single" | "multiple"'
+    default: "single"
+    description: "single allows one open, multiple allows many"
+  defaultValue:
+    type: string
+    description: "Initially open item value"
+
+accessibility:
+  pattern: "Disclosure"
+  aria: "Each trigger is a button with aria-expanded and aria-controls pointing to content id. Content region has role=region with aria-labelledby pointing to trigger."

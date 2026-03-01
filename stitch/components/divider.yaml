@@ -1,0 +1,43 @@
+name: Divider
+description: >
+  Visual separator line, horizontal or vertical. Labeled variant breaks the
+  line with centered text. Consumers control surrounding spacing.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.border
+    - colors.border-subtle
+    - colors.muted-foreground
+    - colors.surface
+    - spacing.md
+
+variants:
+  default: "Simple horizontal or vertical line in border-subtle color."
+  labeled: "Line with centered text label breaking the line, surface bg behind text."
+
+sizes: {}
+
+behavior:
+  - "Horizontal: 1px height, width 100%, border-subtle color"
+  - "Vertical: 1px width, height 100%, border-subtle color"
+  - "Labeled: flex with pseudo-elements as lines, text centered with 16px horizontal padding, 12px DM Sans muted-foreground, surface bg behind text"
+  - "Margin: 0 — consumers control spacing"
+
+slots: {}
+
+defaults:
+  variant: default
+
+props:
+  label:
+    type: string
+    description: "Text label for labeled variant, displayed centered on the line"
+  orientation:
+    type: '"horizontal" | "vertical"'
+    default: '"horizontal"'
+    description: "Line direction"
+
+accessibility:
+  aria: "role separator with aria-orientation matching orientation prop."

@@ -1,0 +1,45 @@
+name: Breadcrumb
+description: >
+  Horizontal trail showing the user's location within a page hierarchy.
+
+category: Navigation
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - spacing.sm
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Nav element wrapping an ordered list (ol)"
+  - "Inline-flex items with separator between each"
+  - "Separator: 14px muted-foreground, padding 0 8px"
+  - "Items: 14px DM Sans, muted-foreground, hover to foreground"
+  - "Current (last) item: heading color, no link, font-weight 500"
+  - "Truncation: ellipsis on long items, max-width optional"
+
+composition:
+  structure: "Breadcrumb > BreadcrumbItem* + BreadcrumbSeparator*"
+  components:
+    uses:
+      - BreadcrumbItem
+      - BreadcrumbSeparator
+  state: {}
+
+defaults: {}
+
+props:
+  separator:
+    type: string
+    default: "/"
+    description: "Separator character between items"
+
+accessibility:
+  pattern: "Breadcrumb"
+  aria: "nav landmark with aria-label='Breadcrumb'. Ordered list (ol) element. Current (last) item has aria-current=page."

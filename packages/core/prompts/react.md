@@ -25,6 +25,7 @@ Generated code may only import from:
 - `class-variance-authority`
 - `../../lib/utils` (cn utility)
 - Sibling components in the same design system (for compound components)
+  - **Sibling import paths MUST be kebab-case** (e.g., `import { CodeBlock } from "../code-block"`, NOT `"../CodeBlock"`)
 
 No other imports. No runtime dependencies.
 
@@ -130,6 +131,16 @@ Wrong patterns:
 className = "bg-[#536dfe] text-[#121820] rounded-[8px]";
 ```
 
+## Visual & Layout Quality
+
+Components must look polished in isolation. Follow these rules:
+
+1. **Full-width by default.** Block-level components (cards, inputs, accordions, tables) should be `w-full`. Never constrain width inside the component itself — consumers control layout.
+2. **No hardcoded font sizes.** Use token references (`var(--typography-body-size)`, `var(--typography-label-size)`) or Tailwind's `text-sm`/`text-base` classes. Never use `[font-size:0.875rem]` or similar arbitrary overrides when a token or Tailwind class exists.
+3. **Smooth transitions for state changes.** Expand/collapse, show/hide, open/close — all must animate. Use CSS transitions (`transition-all`, `duration-[var(--motion-toggle)]`) or CSS `@keyframes`. Never use `hidden` attribute for animated visibility — use `overflow-hidden` with `max-h-0`/`max-h-[value]` or `grid-rows-[0fr]`/`grid-rows-[1fr]` for height animation.
+4. **Consistent spacing.** Use token-based spacing (`gap-[var(--spacing-sm)]`, `p-[var(--spacing-md)]`). When tokens don't map directly, use Tailwind's spacing scale (`gap-2`, `p-4`).
+5. **Border and shadow tokens.** Container components must use the design system's border colors and shadow tokens, not raw values.
+
 ## Quality Checklist
 
 Before returning code, verify:
@@ -145,3 +156,5 @@ Before returning code, verify:
 - [ ] All spec `props` exist in component props type with correct types
 - [ ] No unused imports
 - [ ] TypeScript strict mode compatible
+- [ ] No hardcoded pixel values or hex colors — use tokens or Tailwind classes
+- [ ] State transitions are animated, not instant show/hide

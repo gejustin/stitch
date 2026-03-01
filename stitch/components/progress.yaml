@@ -1,0 +1,55 @@
+name: Progress
+description: >
+  Horizontal progress bar with track and fill. Supports label and value display.
+  Smooth animated fill transitions with variant colors for semantic meaning.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.success
+    - colors.warning
+    - colors.destructive
+    - colors.foreground
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - borders.radius-pill
+    - motion.toggle
+
+variants:
+  plasma: "Plasma blue fill using primary color."
+  success: "Green fill using success color."
+  warning: "Amber fill using warning color."
+  error: "Red fill using destructive color."
+
+sizes: {}
+
+behavior:
+  - "Track: 6px height, surface-elevated background, radius-pill, overflow hidden"
+  - "Fill: variant color background, width as percentage of value, border-radius inherits from track"
+  - "Smooth transition on width change using motion.toggle duration"
+  - "Label: above track, left-aligned, 13px DM Sans, muted-foreground"
+  - "Value display: above track, right-aligned, 13px JetBrains Mono, muted-foreground, shows percentage"
+
+slots: {}
+
+defaults:
+  variant: plasma
+
+props:
+  value:
+    type: number
+    default: 0
+    description: "Progress 0-100"
+  label:
+    type: string
+    description: "Text label displayed above the progress bar"
+  showValue:
+    type: boolean
+    default: false
+    description: "Show the numeric percentage value"
+
+accessibility:
+  contrast: "Fill color meets 3:1 against track background"
+  aria: "role progressbar with aria-valuenow, aria-valuemin 0, aria-valuemax 100, aria-label from label prop."

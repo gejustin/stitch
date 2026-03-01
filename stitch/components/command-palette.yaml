@@ -1,0 +1,92 @@
+name: CommandPalette
+description: >
+  Searchable command launcher overlay. Groups commands with icons and keyboard
+  shortcuts, filters by query, and supports keyboard navigation. Combobox
+  pattern with dialog container.
+
+category: Overlays
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-muted
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.surface-elevated
+    - colors.surface-hover
+    - colors.border
+    - colors.border-subtle
+    - borders.radius-card
+    - borders.radius-input
+    - shadows.overlay
+    - motion.hover
+    - motion.easing-out
+    - spacing.md
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Backdrop: same as Modal (rgba(0,0,0,0.6), backdrop-blur)"
+  - "Panel: surface bg, 1px border, radius-card, overlay shadow, max-width 560px, centered top-third of viewport"
+  - "CommandInput: full width, no border, padding 16px, 16px DM Sans, heading color, surface bg"
+  - "Input bottom border: 1px border-subtle"
+  - "Search icon: 18px muted-foreground, leading in input"
+  - "CommandGroup: padding 4px, label 11px JetBrains Mono uppercase muted-foreground padding 8px 12px 4px"
+  - "CommandItem: flex row, padding 10px 12px, radius, gap 10px, 14px DM Sans"
+  - "Item icon: 16px muted-foreground"
+  - "Item shortcut: trailing, 12px JetBrains Mono muted-foreground"
+  - "Highlighted item: surface-hover background, foreground text"
+  - "CommandEmpty: padding 32px, center text, 14px muted-foreground, 'No results found'"
+  - "Max-height 360px with overflow-y auto on results area"
+  - "Filter items by query string match"
+  - "Enter animation: scale 0.98 to 1 + fade in, 150ms ease-out"
+
+composition:
+  structure: "CommandPalette > CommandInput + CommandGroup* > CommandItem*"
+  components:
+    uses:
+      - CommandInput
+      - CommandGroup
+      - CommandItem
+      - CommandEmpty
+  state:
+    query:
+      type: string
+      initial: ""
+      description: "Search filter text"
+    highlighted:
+      type: number
+      initial: 0
+      description: "Index of highlighted item"
+
+defaults: {}
+
+props:
+  open:
+    type: boolean
+    required: true
+    description: "Controls palette visibility"
+  onClose:
+    type: "() => void"
+    required: true
+    description: "Callback when palette requests close"
+  onSelect:
+    type: "(value: string) => void"
+    description: "Callback when a command is selected"
+  placeholder:
+    type: string
+    default: "Type a command..."
+    description: "Input placeholder text"
+
+accessibility:
+  pattern: "Combobox"
+  keyboard:
+    ArrowDown: "Move to next item"
+    ArrowUp: "Move to previous item"
+    Enter: "Select highlighted item"
+    Escape: "Close palette"
+  aria: "role=dialog on container. Input has role=combobox with aria-expanded. Results list has role=listbox. aria-activedescendant tracks highlighted item."

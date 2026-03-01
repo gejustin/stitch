@@ -1,0 +1,79 @@
+name: Toast
+description: >
+  Non-blocking notification that appears briefly to confirm actions or surface alerts.
+
+category: Feedback
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.success
+    - colors.warning
+    - colors.destructive
+    - colors.info
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border
+    - colors.success-bg
+    - colors.success-border
+    - colors.warning-bg
+    - colors.warning-border
+    - colors.error-bg
+    - colors.error-border
+    - borders.radius-card
+    - shadows.dropdown
+    - motion.lift
+    - motion.easing-out
+
+variants:
+  info: "Plasma blue icon, surface-elevated bg."
+  success: "Green icon, success-bg background, success-border border."
+  warning: "Amber icon, warning-bg background, warning-border border."
+  error: "Red icon, error-bg background, error-border border."
+
+sizes: {}
+
+behavior:
+  - "Toast container: fixed bottom-right, 16px from edges, stacks vertically with 8px gap, max-width 420px"
+  - "Toast card: surface-elevated bg, 1px border, radius-card, padding 16px, dropdown shadow"
+  - "Layout: flex, icon 20px left (variant color), content flex-1 center, close X 16px right"
+  - "Title: 14px DM Sans weight 600, heading color"
+  - "Description: 13px DM Sans, muted-foreground, margin-top 4px"
+  - "Enter animation: slide up 16px + fade in, 350ms ease-out"
+  - "Exit animation: fade out + slide right, 200ms"
+  - "Auto-dismiss after duration ms, pauses on hover"
+  - "Close button: muted-foreground, hover to foreground"
+
+composition:
+  structure: "ToastProvider > Toast*"
+  components:
+    uses:
+      - ToastProvider
+      - ToastTitle
+      - ToastDescription
+      - ToastClose
+  state: {}
+
+defaults:
+  variant: info
+
+props:
+  title:
+    type: string
+    description: "Toast heading text"
+  description:
+    type: string
+    description: "Toast body text"
+  duration:
+    type: number
+    default: 5000
+    description: "Auto-dismiss in ms, 0 for persistent"
+  onDismiss:
+    type: "() => void"
+    description: "Callback when toast is dismissed"
+
+accessibility:
+  pattern: "Alert"
+  aria: "role=alert, aria-live=polite for non-error toasts. Close button has aria-label='Dismiss'."

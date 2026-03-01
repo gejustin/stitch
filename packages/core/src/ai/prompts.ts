@@ -95,7 +95,9 @@ Rules:
 - Include: Default story, one story per variant (if any), one Sizes story showing all sizes (if any)
 - For compound components (Dialog, Popover, Tooltip, Tabs, etc.): import all sub-components, use render functions with realistic composition, use \`defaultOpen\` for overlay components so they render visibly
 - No \`@storybook/addon-*\` imports — just core CSF3
-- Keep stories concise — minimal realistic content, not lorem ipsum`;
+- Keep stories concise — minimal realistic content, not lorem ipsum
+- Do NOT wrap stories in narrow containers (no max-w-sm, max-w-md). Use max-w-xl at minimum for block-level components, or omit width constraints entirely
+- Avoid redeclaring functions or components that are already imported — if you import DropdownKeyframes, do not redeclare it`;
 
 /** Build system blocks: role, design prompt (optional), template, tokens+theme, target config (cached). */
 export function buildSystemBlocks(
