@@ -56,7 +56,7 @@ export function hexToFigmaColor(hex: string): FigmaColor {
   };
 }
 
-/** Parse rem/px string to pixel float. */
+/** Parse rem/px string to pixel float. Returns NaN for unparseable values. */
 function toPixels(value: string | number, remBase: number): number {
   if (typeof value === "number") return value;
   const str = value.trim();
@@ -87,12 +87,14 @@ export function classifyToken(
 
   // Spacing → FLOAT (rem to px)
   if (category === "spacing") {
-    return { type: "FLOAT", figmaValue: toPixels(value, remBase) };
+    const px = toPixels(value, remBase);
+    return Number.isNaN(px) ? null : { type: "FLOAT", figmaValue: px };
   }
 
   // Borders → FLOAT (rem or px to float)
   if (category === "borders") {
-    return { type: "FLOAT", figmaValue: toPixels(value, remBase) };
+    const px = toPixels(value, remBase);
+    return Number.isNaN(px) ? null : { type: "FLOAT", figmaValue: px };
   }
 
   // Typography — context-dependent
@@ -108,7 +110,8 @@ export function classifyToken(
         subProp === "weight" ||
         subProp === "line-height"
       ) {
-        return { type: "FLOAT", figmaValue: toPixels(value, remBase) };
+        const px = toPixels(value, remBase);
+        return Number.isNaN(px) ? null : { type: "FLOAT", figmaValue: px };
       }
       if (subProp === "letter-spacing") {
         return { type: "STRING", figmaValue: String(value) };
@@ -118,7 +121,8 @@ export function classifyToken(
     // Flat primitives: typography.inter, typography.size-base, etc.
     if (typeof value === "string") {
       if (value.endsWith("rem") || value.endsWith("px")) {
-        return { type: "FLOAT", figmaValue: toPixels(value, remBase) };
+        const px = toPixels(value, remBase);
+        return Number.isNaN(px) ? null : { type: "FLOAT", figmaValue: px };
       }
       if (value.endsWith("em")) {
         return { type: "STRING", figmaValue: value };

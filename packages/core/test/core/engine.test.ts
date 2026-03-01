@@ -746,7 +746,7 @@ describe("StitchEngine", () => {
       expect(existsSync(join(figmaOutputDir, "variables.json"))).toBe(false);
     });
 
-    test("unknown target returns empty summary", async () => {
+    test("unknown target throws config error", async () => {
       const ai = new MockAIService({});
       const unknownConfig: StitchConfig = {
         ...config,
@@ -763,8 +763,9 @@ describe("StitchEngine", () => {
         promptPath: PROMPT_PATH,
       });
 
-      const summary = await engine.compile({ target: "unknown" });
-      expect(summary.results).toHaveLength(0);
+      await expect(engine.compile({ target: "unknown" })).rejects.toThrow(
+        /Unknown target "unknown"/,
+      );
     });
   });
 });

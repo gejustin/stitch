@@ -143,6 +143,14 @@ describe("classifyToken", () => {
     expect(result).toBeNull();
   });
 
+  test("malformed value (NaN) → null", () => {
+    expect(classifyToken("spacing.md", "auto", remBase)).toBeNull();
+    expect(classifyToken("borders.width", "none", remBase)).toBeNull();
+    expect(
+      classifyToken("typography.body.size", "inherit", remBase),
+    ).toBeNull();
+  });
+
   test("custom remBase", () => {
     const result = classifyToken("spacing.md", "1rem", 10);
     expect(result?.figmaValue).toBe(10);

@@ -220,15 +220,14 @@ export class StitchEngine {
     // 2b. TARGET RESOLUTION
     const target = this.targets.get(targetName);
 
-    // Unknown target — config exists but no registered generator
     if (!target) {
-      const duration = Date.now() - startTime;
-      this.emit({ type: "build:done", results: [], duration });
-      return {
-        results: [],
-        duration,
-        totals: { succeeded: 0, failed: 0, cached: 0, locked: 0, skipped: 0 },
-      };
+      const known = [...this.targets.keys()].join(", ");
+      throw Object.assign(
+        new Error(
+          `Unknown target "${targetName}". Registered targets: ${known}`,
+        ),
+        { code: "S004", severity: "fatal" },
+      );
     }
 
     // DETERMINISTIC TARGET FAST PATH — skip AI pipeline entirely
