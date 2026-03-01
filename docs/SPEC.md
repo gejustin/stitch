@@ -154,16 +154,34 @@ slots:
     required: true
     description: Label text.
 
+defaults:
+  variant: primary
+  size: md
+
+props:
+  isLoading:
+    type: boolean
+    default: false
+    description: "Shows spinner, maintains width, disables interaction"
+
 accessibility:
+  pattern: "Button"
   touch-target: "44x44"
   contrast: "4.5:1"
-  keyboard: |
-    Tab focuses. Enter and Space activate.
-    Focus ring clearly visible.
+  keyboard:
+    Enter: "Activate button"
+    Space: "Activate button"
   aria: |
     Native <button>. Loading → aria-busy.
     Disabled → aria-disabled (stays focusable).
 ```
+
+**New fields (v0.2):**
+
+- **`defaults`** — `{ variant?, size? }`. Maps directly to CVA `defaultVariants`. Eliminates ambiguity about which variant/size is the "default."
+- **`props`** — `Record<string, PropDef>`. Typed component API surface. Each prop has `type` (string), `description` (string), optional `default` and `required`. Boolean flags (`isLoading`), callbacks (`onDismiss`), controlled props (`value`/`onValueChange`) belong here. Keep prop mentions in `behavior` too — behavior explains _what happens_, props define _the API surface_.
+- **`accessibility.pattern`** — WAI-ARIA design pattern name (e.g., `"Combobox"`, `"Tablist"`, `"Button"`). Gives the AI the full pattern contract in one word.
+- **`accessibility.keyboard`** — `Record<string, string>` mapping keys to actions (e.g., `Enter: "Activate button"`). Translates directly to `onKeyDown` handlers. NOT prose.
 
 ### 3.3 Compound Component Specs
 
@@ -249,13 +267,31 @@ behavior:
   - Highlighted item scrolls into view
   - Dropdown animates with motion.expand timing
 
+defaults:
+  variant: default
+  size: md
+
+props:
+  onSelect:
+    type: "(value: string) => void"
+    description: "Callback when an option is selected"
+  placeholder:
+    type: string
+    default: "Search..."
+    description: "Placeholder text in the input"
+
 accessibility:
+  pattern: "Combobox"
   touch-target: "44x44"
   contrast: "4.5:1"
-  keyboard: |
-    Full keyboard operation. Arrow Down/Up navigates.
-    Enter selects. Escape dismisses. Tab exits.
-    Home/End jump to first/last option.
+  keyboard:
+    ArrowDown: "Open dropdown or move highlight down"
+    ArrowUp: "Move highlight up"
+    Enter: "Select highlighted option"
+    Escape: "Close dropdown, second press clears input"
+    Home: "Jump to first option"
+    End: "Jump to last option"
+    Tab: "Exit component"
   aria: |
     Input has role="combobox", aria-expanded, aria-controls.
     Listbox with role="listbox". Options with role="option".
@@ -294,7 +330,7 @@ Three schema files ship with core: `token.json`, `component.json`, `config.json`
 - Pre-compilation validation via `stitch validate`
 - Clear error messages with location + suggestion
 
-Schema files define: required fields, PascalCase name pattern, token reference pattern (`category.name`), composition state types, accessibility sub-fields.
+Schema files define: required fields, PascalCase name pattern, token reference pattern (`category.name`), composition state types, accessibility sub-fields, prop definitions (`propDef`), and defaults.
 
 ---
 
@@ -342,6 +378,8 @@ interface ParsedComponent {
   slots?: Record<string, SlotDef>;
   composition?: CompositionDef;
   accessibility?: AccessibilityDef;
+  defaults?: DefaultsDef; // CVA defaultVariants
+  props?: Record<string, PropDef>; // typed component API surface
   specHash: string; // content hash of source YAML
   sourcePath: string; // file path for error reporting
 }
@@ -367,8 +405,21 @@ interface StateDef {
 interface AccessibilityDef {
   "touch-target"?: string; // "44x44"
   contrast?: string; // "4.5:1"
-  keyboard?: string; // prose
+  keyboard?: Record<string, string>; // key → action mapping
+  pattern?: string; // WAI-ARIA pattern name
   aria?: string; // prose
+}
+
+interface DefaultsDef {
+  variant?: string;
+  size?: string;
+}
+
+interface PropDef {
+  type: string; // TypeScript type as string
+  description: string;
+  default?: unknown;
+  required?: boolean;
 }
 
 // --- Token Types ---
@@ -898,6 +949,8 @@ export type { ButtonProps };
 | ------------------------- | ---------------------------------------------- |
 | `variants.*`              | CVA `VariantProps<typeof xVariants>`           |
 | `sizes.*`                 | CVA `size` variant                             |
+| `defaults`                | CVA `defaultVariants` object                   |
+| `props.*`                 | Named props with types from `PropDef.type`     |
 | `slots.children`          | `React.ReactNode` (from ComponentProps)        |
 | `slots.icon`              | `icon?: React.ReactNode`                       |
 | behavior-driven (loading) | `loading?: boolean`                            |
