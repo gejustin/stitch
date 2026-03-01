@@ -16,6 +16,7 @@ export interface ServerContext {
   engine: StitchEngine;
   sseClients: Set<SSEClient>;
   compiling: boolean;
+  listenersRegistered: boolean;
 }
 
 export function createContext(
@@ -27,5 +28,6 @@ export function createContext(
     engine,
     sseClients: new Set(),
     compiling: false,
+    listenersRegistered: false,
   };
 }

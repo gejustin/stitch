@@ -39,11 +39,13 @@ export async function handleCompile(
     force: true,
   };
 
-  // Subscribe to engine events and broadcast via SSE
-  ctx.engine.on("build:start", (e) => broadcast(ctx, e));
-  ctx.engine.on("component:start", (e) => broadcast(ctx, e));
-  ctx.engine.on("component:done", (e) => broadcast(ctx, e));
-  ctx.engine.on("build:done", (e) => broadcast(ctx, e));
+  if (!ctx.listenersRegistered) {
+    ctx.engine.on("build:start", (e) => broadcast(ctx, e));
+    ctx.engine.on("component:start", (e) => broadcast(ctx, e));
+    ctx.engine.on("component:done", (e) => broadcast(ctx, e));
+    ctx.engine.on("build:done", (e) => broadcast(ctx, e));
+    ctx.listenersRegistered = true;
+  }
 
   ctx.engine
     .compile(request)

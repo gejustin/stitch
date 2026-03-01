@@ -4,11 +4,14 @@ import { A11yPanel } from "../components/A11yPanel";
 import { ActionBar } from "../components/ActionBar";
 import { BehaviorList } from "../components/BehaviorList";
 import { CompTree } from "../components/CompTree";
+import { ComponentPreview } from "../components/ComponentPreview";
 import { PropTable } from "../components/PropTable";
 import { SlotDiagram } from "../components/SlotDiagram";
+import { SpecEditor } from "../components/SpecEditor";
 import { StatusBadge } from "../components/StatusBadge";
 import { TokenSwatches } from "../components/TokenSwatches";
 import { useApi } from "../hooks/useApi";
+import { useSSE } from "../hooks/useSSE";
 
 interface ComponentDetailProps {
   name: string;
@@ -146,6 +149,21 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
     detail.refetch();
   }, [detail.refetch]);
 
+  useSSE(
+    useCallback(
+      (event) => {
+        if (
+          event.type === "status:changed" ||
+          event.type === "build:done" ||
+          event.type === "component:done"
+        ) {
+          detail.refetch();
+        }
+      },
+      [detail.refetch],
+    ),
+  );
+
   if (detail.loading && !detail.data) {
     return (
       <div
@@ -228,6 +246,11 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
           onRefresh={refetch}
         />
       </div>
+
+      {/* Preview */}
+      <Section title="Preview">
+        <ComponentPreview name={name} />
+      </Section>
 
       {/* Content sections */}
       <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -323,6 +346,11 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
             </div>
           </Section>
         )}
+
+        {/* Spec Source */}
+        <Section title="Spec Source" defaultOpen={false}>
+          <SpecEditor name={name} onSave={refetch} />
+        </Section>
       </div>
     </div>
   );

@@ -18,12 +18,29 @@ export async function handleApiRequest(
     return handleGetConfig(ctx);
   }
 
-  // GET /api/components or /api/components/:name
   if (method === "GET" && path.startsWith("/api/components")) {
-    const { handleGetComponents, handleGetComponent } =
-      await import("../handlers/components");
-    const name = path.replace("/api/components", "").replace(/^\//, "");
-    return name ? handleGetComponent(ctx, name) : handleGetComponents(ctx);
+    const segments = path
+      .replace("/api/components", "")
+      .replace(/^\//, "")
+      .split("/");
+    const name = segments[0];
+    const sub = segments[1];
+
+    if (name && sub === "spec") {
+      const { handleGetComponentSpec } = await import("../handlers/components");
+      return handleGetComponentSpec(ctx, name);
+    }
+    if (name && sub === "preview") {
+      const { handleGetComponentPreview } =
+        await import("../handlers/components");
+      return handleGetComponentPreview(ctx, name);
+    }
+    if (name && !sub) {
+      const { handleGetComponent } = await import("../handlers/components");
+      return handleGetComponent(ctx, name);
+    }
+    const { handleGetComponents } = await import("../handlers/components");
+    return handleGetComponents(ctx);
   }
 
   // GET /api/tokens
@@ -50,7 +67,18 @@ export async function handleApiRequest(
     return handleSSE(ctx);
   }
 
-  // POST /api/compile or /api/compile/:name
+  if (method === "POST" && path.startsWith("/api/components/")) {
+    const segments = path.replace("/api/components/", "").split("/");
+    const name = segments[0];
+    const sub = segments[1];
+
+    if (name && sub === "spec") {
+      const { handleSaveComponentSpec } =
+        await import("../handlers/components");
+      return handleSaveComponentSpec(ctx, name, req);
+    }
+  }
+
   if (method === "POST" && path.startsWith("/api/compile")) {
     const { handleCompile } = await import("../handlers/compile");
     const name = path.replace("/api/compile", "").replace(/^\//, "");

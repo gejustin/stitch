@@ -125,4 +125,17 @@ export const api = {
     fetchJSON<{ ok: boolean }>(`/unlock/${name}`, { method: "POST" }),
   rollback: (name: string) =>
     fetchJSON<{ ok: boolean }>(`/rollback/${name}`, { method: "POST" }),
+
+  getComponentSpec: (name: string) =>
+    fetchJSON<{ sourcePath: string; content: string }>(
+      `/components/${name}/spec`,
+    ),
+  saveComponentSpec: (name: string, content: string) =>
+    fetchJSON<{ ok: boolean }>(`/components/${name}/spec`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    }),
+  getComponentPreview: (name: string) =>
+    fetchJSON<{ compiled: boolean }>(`/components/${name}/preview`),
 };

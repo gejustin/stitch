@@ -15,7 +15,9 @@ async function toggleLock(
     await stateManager.withLock(async (state) => {
       const comp = state.components[name];
       if (!comp) {
-        throw new Error(`Component '${name}' not found in state`);
+        throw new Error(
+          `Component '${name}' must be compiled before it can be ${lock ? "locked" : "unlocked"}`,
+        );
       }
 
       for (const ts of Object.values(comp.targets)) {
@@ -31,7 +33,7 @@ async function toggleLock(
     return Response.json({ ok: true, component: name, locked: lock });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const status = message.includes("not found") ? 404 : 500;
+    const status = message.includes("must be compiled") ? 400 : 500;
     return Response.json({ error: message }, { status });
   }
 }

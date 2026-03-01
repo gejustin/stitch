@@ -65,14 +65,16 @@ export function ActionBar({
   onRefresh,
 }: ActionBarProps) {
   const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const doAction = async (action: string, fn: () => Promise<unknown>) => {
     setBusy(action);
+    setError(null);
     try {
       await fn();
       onRefresh();
     } catch (err) {
-      console.error(`${action} failed:`, err);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(null);
     }
@@ -81,33 +83,50 @@ export function ActionBar({
   const isLocked = displayStatus === "locked";
 
   return (
-    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      <ActionButton
-        label={busy === "compile" ? "Compiling..." : "Compile"}
-        onClick={() => doAction("compile", () => api.compile(name))}
-        disabled={busy !== null || !hasAIKey}
-        variant="primary"
-        title={!hasAIKey ? "No AI key configured" : undefined}
-      />
-      {isLocked ? (
+    <>
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
         <ActionButton
-          label={busy === "unlock" ? "Unlocking..." : "Unlock"}
-          onClick={() => doAction("unlock", () => api.unlock(name))}
-          disabled={busy !== null}
+          label={busy === "compile" ? "Compiling..." : "Compile"}
+          onClick={() => doAction("compile", () => api.compile(name))}
+          disabled={busy !== null || !hasAIKey}
+          variant="primary"
+          title={!hasAIKey ? "No AI key configured" : undefined}
         />
-      ) : (
+        {isLocked ? (
+          <ActionButton
+            label={busy === "unlock" ? "Unlocking..." : "Unlock"}
+            onClick={() => doAction("unlock", () => api.unlock(name))}
+            disabled={busy !== null}
+          />
+        ) : (
+          <ActionButton
+            label={busy === "lock" ? "Locking..." : "Lock"}
+            onClick={() => doAction("lock", () => api.lock(name))}
+            disabled={busy !== null}
+          />
+        )}
         <ActionButton
-          label={busy === "lock" ? "Locking..." : "Lock"}
-          onClick={() => doAction("lock", () => api.lock(name))}
-          disabled={busy !== null}
+          label={busy === "rollback" ? "Rolling back..." : "Rollback"}
+          onClick={() => doAction("rollback", () => api.rollback(name))}
+          disabled={busy !== null || displayStatus === "new"}
+          variant="danger"
         />
+      </div>
+      {error && (
+        <div
+          style={{
+            marginTop: "0.5rem",
+            padding: "0.5rem 0.75rem",
+            background: "rgba(248, 113, 113, 0.1)",
+            border: "1px solid rgba(248, 113, 113, 0.2)",
+            borderRadius: 6,
+            fontSize: "0.8125rem",
+            color: "var(--pg-error)",
+          }}
+        >
+          {error}
+        </div>
       )}
-      <ActionButton
-        label={busy === "rollback" ? "Rolling back..." : "Rollback"}
-        onClick={() => doAction("rollback", () => api.rollback(name))}
-        disabled={busy !== null || displayStatus === "new"}
-        variant="danger"
-      />
-    </div>
+    </>
   );
 }
