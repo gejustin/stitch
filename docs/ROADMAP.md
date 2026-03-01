@@ -190,7 +190,7 @@ Not scheduled. Tracked for architectural awareness.
 | Biome formatting of output | Scratched                          | Consumer's formatter handles it.                                      |
 | Storybook approach         | Target option, not separate target | `options.storybook: true` on react target. Stories beside components. |
 | Cache architecture         | Local-only, remote-ready           | Cache key extractable. Storage backend swappable.                     |
-| npm publish                | Only @stitch-ds/core               | Monorepo is cosmetic, for dev isolation.                              |
+| npm publish                | Only @gejustin/stitch              | Monorepo is cosmetic, for dev isolation.                              |
 | Default components         | Universal tier (31→~25 specs)      | shadcn/Radix/Ark/Mantine/Chakra research. Ship floor, expand later.   |
 | Typography components      | Skip                               | Token-level. CSS handles Text/Heading/Link/Code.                      |
 | Layout primitives          | Skip                               | Tailwind classes. No spec for Flex/Grid/Stack.                        |

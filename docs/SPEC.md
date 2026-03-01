@@ -75,7 +75,7 @@ Two-tier architecture: **primitive** (raw values) → **semantic** (references t
 
 ```yaml
 # specs/tokens/colors.yaml
-# yaml-language-server: $schema=./node_modules/@stitch-ds/core/schemas/token.json
+# yaml-language-server: $schema=./node_modules/@gejustin/stitch/schemas/token.json
 
 colors:
   primitive:
@@ -109,7 +109,7 @@ colors:
 
 ```yaml
 # specs/components/button.yaml
-# yaml-language-server: $schema=./node_modules/@stitch-ds/core/schemas/component.json
+# yaml-language-server: $schema=./node_modules/@gejustin/stitch/schemas/component.json
 
 name: Button
 
