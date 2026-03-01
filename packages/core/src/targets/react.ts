@@ -83,10 +83,10 @@ export function generateMasterBarrel(componentNames: string[]): string {
 }
 
 /** Generate dist/react/package.json. */
-export function generatePackageJson(): string {
+export function generatePackageJson(configName: string): string {
   return JSON.stringify(
     {
-      name: "@stitch-ds/react",
+      name: `${configName}-react`,
       version: "0.1.0",
       type: "module",
       main: "index.ts",

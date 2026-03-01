@@ -171,10 +171,10 @@ export function generateStorybookPreviewHead(tokens?: ResolvedTokens): string {
 // ─── package.json ────────────────────────────────────────────────
 
 /** Generate dist/package.json with Storybook + React + Tailwind deps. */
-export function generateStorybookPackageJson(): string {
+export function generateStorybookPackageJson(configName: string): string {
   return JSON.stringify(
     {
-      name: "@stitch-ds/preview",
+      name: `${configName}-preview`,
       version: "0.1.0",
       private: true,
       type: "module",

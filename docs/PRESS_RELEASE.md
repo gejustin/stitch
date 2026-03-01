@@ -88,7 +88,7 @@ The generated Button component uses CVA for variants, Tailwind v4 tokens via `@t
 
 ```bash
 # Install
-npm install -g @stitch-ds/core
+npm install -g @gejustin/stitch
 
 # Create project config
 cat > stitch.config.yaml << 'EOF'

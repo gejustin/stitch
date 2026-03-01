@@ -241,9 +241,9 @@ describe("generateMasterBarrel", () => {
 
 describe("generatePackageJson", () => {
   test("valid JSON with correct peer deps", () => {
-    const result = generatePackageJson();
+    const result = generatePackageJson("my-ds");
     const parsed = JSON.parse(result);
-    expect(parsed.name).toBe("@stitch-ds/react");
+    expect(parsed.name).toBe("my-ds-react");
     expect(parsed.version).toBe("0.1.0");
     expect(parsed.type).toBe("module");
     expect(parsed.main).toBe("index.ts");

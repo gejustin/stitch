@@ -862,7 +862,7 @@ export class StitchEngine {
       ),
       this.writeFileIfChanged(
         join(outputDir, "package.json"),
-        generatePackageJson(),
+        generatePackageJson(this.config.name),
       ),
     );
 
@@ -891,7 +891,7 @@ export class StitchEngine {
         ),
         this.writeFileIfChanged(
           join(distRoot, "package.json"),
-          generateStorybookPackageJson(),
+          generateStorybookPackageJson(this.config.name),
         ),
       );
     }

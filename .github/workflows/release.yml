@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/core
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.4"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lockb') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
+      - run: bun install --frozen-lockfile
+        working-directory: .
+
+      - run: bun run typecheck
+        working-directory: .
+
+      - run: bun run build
+        working-directory: .
+
+      - run: bun test
+        working-directory: .
+
+      - name: Determine publish type
+        id: publish-type
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          PUBLISHED=$(npm view @gejustin/stitch version 2>/dev/null || echo "none")
+          if [ "$PKG_VERSION" != "$PUBLISHED" ]; then
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+            echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            CANARY="${PKG_VERSION}-canary.$(git rev-parse --short HEAD)"
+            echo "tag=canary" >> "$GITHUB_OUTPUT"
+            echo "version=$CANARY" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set canary version
+        if: steps.publish-type.outputs.tag == 'canary'
+        run: npm version ${{ steps.publish-type.outputs.version }} --no-git-tag-version
+
+      - name: Publish
+        run: npm publish --tag ${{ steps.publish-type.outputs.tag }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
