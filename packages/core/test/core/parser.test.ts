@@ -106,6 +106,16 @@ describe("parseComponentSpecs", () => {
     expect(btn?.slots?.["icon"]!.position).toBe("leading");
     expect(btn?.accessibility).toBeDefined();
     expect(btn?.accessibility?.["touch-target"]).toBe("44x44");
+    // New fields
+    expect(btn?.defaults).toEqual({ variant: "primary", size: "md" });
+    expect(btn?.props?.["isLoading"]).toBeDefined();
+    expect(btn?.props?.["isLoading"]?.type).toBe("boolean");
+    expect(btn?.props?.["isLoading"]?.default).toBe(false);
+    expect(btn?.accessibility?.pattern).toBe("Button");
+    expect(btn?.accessibility?.keyboard).toEqual({
+      Enter: "Activate button",
+      Space: "Activate button",
+    });
   });
 
   test("parses card.yaml — slots parsed correctly", async () => {
@@ -135,6 +145,14 @@ describe("parseComponentSpecs", () => {
     expect(combo?.composition?.state?.["open"]!.initial).toBe(false);
     expect(combo?.composition?.state?.["value"]!.type).toBe(
       "string | string[] | null",
+    );
+    // New fields
+    expect(combo?.defaults).toEqual({ variant: "default", size: "md" });
+    expect(combo?.props?.["onSelect"]?.type).toBe("(value: string) => void");
+    expect(combo?.props?.["placeholder"]?.default).toBe("Search...");
+    expect(combo?.accessibility?.pattern).toBe("Combobox");
+    expect(combo?.accessibility?.keyboard?.["ArrowDown"]).toBe(
+      "Open dropdown or move highlight down",
     );
   });
 

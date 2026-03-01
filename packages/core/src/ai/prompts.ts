@@ -210,10 +210,32 @@ export function buildUserMessage(
     sections.push(`## Sizes\n${sizeLines}`);
   }
 
+  // Defaults
+  if (component.defaults) {
+    const defaultLines = Object.entries(component.defaults)
+      .map(([key, value]) => `- **${key}**: ${value}`)
+      .join("\n");
+    sections.push(`## Defaults\n${defaultLines}`);
+  }
+
   // Behavior
   if (component.behavior?.length) {
     const behaviorLines = component.behavior.map((b) => `- ${b}`).join("\n");
     sections.push(`## Behavior\n${behaviorLines}`);
+  }
+
+  // Props
+  if (component.props) {
+    const propLines = Object.entries(component.props)
+      .map(([name, def]) => {
+        let line = `- **${name}** (\`${def.type}\`): ${def.description}`;
+        if (def.default !== undefined)
+          line += ` [default: \`${String(def.default)}\`]`;
+        if (def.required) line += " [required]";
+        return line;
+      })
+      .join("\n");
+    sections.push(`## Props\n${propLines}`);
   }
 
   // Slots
@@ -249,10 +271,16 @@ export function buildUserMessage(
   if (component.accessibility) {
     const a11y = component.accessibility;
     const lines: string[] = [];
+    if (a11y.pattern) lines.push(`- WAI-ARIA pattern: **${a11y.pattern}**`);
     if (a11y["touch-target"])
       lines.push(`- Touch target: ${a11y["touch-target"]}`);
     if (a11y.contrast) lines.push(`- Contrast: ${a11y.contrast}`);
-    if (a11y.keyboard) lines.push(`- Keyboard: ${a11y.keyboard}`);
+    if (a11y.keyboard) {
+      const keyLines = Object.entries(a11y.keyboard)
+        .map(([key, action]) => `  - **${key}**: ${action}`)
+        .join("\n");
+      lines.push(`- Keyboard:\n${keyLines}`);
+    }
     if (a11y.aria) lines.push(`- ARIA: ${a11y.aria}`);
     sections.push(`## Accessibility\n${lines.join("\n")}`);
   }

@@ -51,7 +51,18 @@ composition:
       - CardDescription
   state: {}
 
+defaults:
+  variant: default
+
+props:
+  onClick:
+    type: "() => void"
+    description: "Click handler — makes card interactive with hover lift and focus ring"
+
 accessibility:
   contrast: "4.5:1 text on dark surface background"
-  keyboard: "When interactive (onClick), focusable with Enter/Space activation"
+  keyboard:
+    Enter: "Activate interactive card"
+    Space: "Activate interactive card"
+    Tab: "Focus card when interactive"
   aria: "Uses article element. CardTitle uses heading element. Interactive cards use role=button."

@@ -76,13 +76,31 @@ behavior:
   - Highlighted item scrolls into view
   - Dropdown animates with motion.expand timing
 
+defaults:
+  variant: default
+  size: md
+
+props:
+  onSelect:
+    type: "(value: string) => void"
+    description: "Callback when an option is selected"
+  placeholder:
+    type: string
+    default: "Search..."
+    description: "Placeholder text in the input"
+
 accessibility:
+  pattern: "Combobox"
   touch-target: "44x44"
   contrast: "4.5:1"
-  keyboard: |
-    Full keyboard operation. Arrow Down/Up navigates.
-    Enter selects. Escape dismisses. Tab exits.
-    Home/End jump to first/last option.
+  keyboard:
+    ArrowDown: "Open dropdown or move highlight down"
+    ArrowUp: "Move highlight up"
+    Enter: "Select highlighted option"
+    Escape: "Close dropdown, second press clears input"
+    Home: "Jump to first option"
+    End: "Jump to last option"
+    Tab: "Exit component"
   aria: |
     Input has role="combobox", aria-expanded, aria-controls.
     Listbox with role="listbox". Options with role="option".

@@ -50,7 +50,9 @@ slots:
 accessibility:
   touch-target: "Minimum 44px touch target"
   contrast: "4.5:1 text contrast on all variant backgrounds"
-  keyboard: "Enter and Space trigger click. Focus-visible shows focus ring."
+  keyboard:
+    Enter: "Trigger click"
+    Space: "Trigger click"
   aria: "Uses native button element. Loading state adds aria-busy."
 `;
 
@@ -185,7 +187,8 @@ slots:
     position: trailing
 
 accessibility:
-  keyboard: "Tab to focus, standard text input keyboard interactions"
+  keyboard:
+    Tab: "Focus input"
   aria: "Associates label via htmlFor/id. Error message linked with aria-describedby."
   contrast: "4.5:1 for input text, 3:1 for placeholder"
 `;
@@ -244,7 +247,13 @@ composition:
       description: "Currently active tab value"
 
 accessibility:
-  keyboard: "Arrow keys navigate between tabs. Home/End jump to first/last. Enter/Space activate."
+  keyboard:
+    ArrowLeft: "Move to previous tab"
+    ArrowRight: "Move to next tab"
+    Home: "Move to first tab"
+    End: "Move to last tab"
+    Enter: "Activate focused tab"
+    Space: "Activate focused tab"
   aria: "TabList has role=tablist. Tab has role=tab with aria-selected. TabPanel has role=tabpanel with aria-labelledby."
 `;
 
@@ -295,6 +304,8 @@ slots:
 
 accessibility:
   contrast: "4.5:1 text on translucent backgrounds"
-  keyboard: "Close button focusable, activated by Enter/Space"
+  keyboard:
+    Enter: "Activate close button"
+    Space: "Activate close button"
   aria: "role=alert for error/warning, role=status for info/success. Close button has aria-label."
 `;

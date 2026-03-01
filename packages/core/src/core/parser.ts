@@ -168,6 +168,10 @@ export async function parseComponentSpecs(
       parsed.accessibility = comp[
         "accessibility"
       ] as ParsedComponent["accessibility"];
+    if (comp["defaults"] !== undefined)
+      parsed.defaults = comp["defaults"] as ParsedComponent["defaults"];
+    if (comp["props"] !== undefined)
+      parsed.props = comp["props"] as ParsedComponent["props"];
     components.push(parsed);
   }
 

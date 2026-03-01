@@ -71,11 +71,12 @@ export type { ComponentProps };
 3. **ref flows through props.** React 19 — no forwardRef wrapper.
 4. **Native element props.** Use `React.ComponentProps<"element">` intersection.
 5. **CVA for variants.** Every spec variant and size maps to a CVA variant.
-6. **defaultVariants required.** Always set sensible defaults in CVA config.
+6. **defaultVariants from spec.** Use `defaults` from the spec if present. Otherwise set sensible defaults in CVA config.
 7. **Use CSS custom properties for ALL token values.** NEVER hardcode hex colors, spacing values, or font families. Use `bg-[var(--color-primary)]`, `text-[var(--color-foreground)]`, `rounded-[var(--border-radius)]`, etc. For Tailwind semantic classes that match token names (e.g., `bg-primary`), use those. For everything else, use arbitrary value syntax with `var()`. The design system MUST be themeable — hardcoded values break theming.
-8. **Accessibility first.** Follow the spec's accessibility section exactly. ARIA attributes, keyboard handling, focus management.
-9. **No inline styles.** Everything via Tailwind or CSS custom properties.
-10. **Export named.** Export the component function, the variants constant, and the props type. No default exports.
+8. **Accessibility first.** Follow the spec's accessibility section exactly. ARIA attributes, keyboard handling, focus management. If a WAI-ARIA pattern is specified, implement the full pattern contract.
+9. **Props section.** If the spec includes a `props` section, include all listed props in the component's props type with correct TypeScript types.
+10. **No inline styles.** Everything via Tailwind or CSS custom properties.
+11. **Export named.** Export the component function, the variants constant, and the props type. No default exports.
 
 ## Compound Component Pattern
 
@@ -140,5 +141,7 @@ Before returning code, verify:
 - [ ] Props type is correctly intersected with native element props
 - [ ] className is accepted and merged via cn()
 - [ ] Named exports only (component, variants, props type)
+- [ ] Defaults match spec `defaults` if present
+- [ ] All spec `props` exist in component props type with correct types
 - [ ] No unused imports
 - [ ] TypeScript strict mode compatible

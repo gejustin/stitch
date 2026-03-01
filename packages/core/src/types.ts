@@ -29,6 +29,10 @@ export interface ParsedComponent {
   composition?: CompositionDef | undefined;
   /** Accessibility requirements */
   accessibility?: AccessibilityDef | undefined;
+  /** Default variant and size selections */
+  defaults?: DefaultsDef | undefined;
+  /** Typed prop definitions for the component API surface */
+  props?: Record<string, PropDef> | undefined;
   /** SHA-256 of normalized source YAML */
   specHash: string;
   /** Absolute file path for error reporting */
@@ -60,10 +64,24 @@ export interface StateDef {
 export interface AccessibilityDef {
   "touch-target"?: string;
   contrast?: string;
-  /** Prose — keyboard interaction pattern */
-  keyboard?: string;
+  /** Key→action mappings for keyboard interaction */
+  keyboard?: Record<string, string>;
+  /** WAI-ARIA design pattern name (e.g., "Combobox", "Tablist") */
+  pattern?: string;
   /** Prose — ARIA implementation guidance */
   aria?: string;
+}
+
+export interface DefaultsDef {
+  variant?: string;
+  size?: string;
+}
+
+export interface PropDef {
+  type: string;
+  description: string;
+  default?: unknown;
+  required?: boolean;
 }
 
 // ─── Token Types ───────────────────────────────────────────────

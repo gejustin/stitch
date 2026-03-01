@@ -39,7 +39,21 @@ behavior:
 
 slots: {}
 
+defaults:
+  variant: default
+
+props:
+  dot:
+    type: boolean
+    default: false
+    description: "Renders a 6px status dot in currentColor before text"
+  onRemove:
+    type: "() => void"
+    description: "Callback when remove button clicked — renders close X when present"
+
 accessibility:
   contrast: "4.5:1 text on translucent backgrounds"
-  keyboard: "Removable badge close button focusable and triggered by Enter/Space"
+  keyboard:
+    Enter: "Activate remove button"
+    Space: "Activate remove button"
   aria: "Removable badge close button has aria-label. Badge itself is presentational unless interactive."

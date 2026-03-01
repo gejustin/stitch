@@ -53,8 +53,22 @@ slots:
     description: "Icon element rendered before or after text content"
     position: leading
 
+defaults:
+  variant: primary
+  size: md
+
+props:
+  isLoading:
+    type: boolean
+    default: false
+    description: "Shows spinner, maintains width, disables interaction"
+
 accessibility:
+  pattern: "Button"
   touch-target: "Minimum 36px touch target on smallest size"
   contrast: "4.5:1 text contrast on all variant backgrounds"
-  keyboard: "Enter and Space trigger click. Focus-visible shows plasma focus ring."
+  keyboard:
+    Enter: "Trigger click"
+    Space: "Trigger click"
+    Tab: "Focus-visible shows plasma focus ring"
   aria: "Uses native button element. Disabled via disabled attribute, not aria-disabled. Loading state should add aria-busy."
