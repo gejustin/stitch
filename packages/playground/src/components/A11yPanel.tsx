@@ -1,3 +1,5 @@
+import { HKbd } from "../hydrogen";
+
 interface A11yDef {
   "touch-target"?: string;
   contrast?: string;
@@ -41,20 +43,24 @@ export function A11yPanel({ accessibility }: A11yPanelProps) {
                   fontSize: "0.8125rem",
                 }}
               >
-                <kbd
-                  style={{
-                    padding: "2px 6px",
-                    background: "var(--pg-surface)",
-                    border: "1px solid var(--pg-border)",
-                    borderRadius: 4,
-                    fontFamily: "var(--pg-mono)",
-                    fontSize: "0.75rem",
-                    minWidth: 40,
-                    textAlign: "center",
-                  }}
-                >
-                  {key}
-                </kbd>
+                {HKbd ? (
+                  <HKbd>{key}</HKbd>
+                ) : (
+                  <kbd
+                    style={{
+                      padding: "2px 6px",
+                      background: "var(--pg-surface)",
+                      border: "1px solid var(--pg-border)",
+                      borderRadius: 4,
+                      fontFamily: "var(--pg-mono)",
+                      fontSize: "0.75rem",
+                      minWidth: 40,
+                      textAlign: "center",
+                    }}
+                  >
+                    {key}
+                  </kbd>
+                )}
                 <span style={{ color: "var(--pg-text-muted)" }}>{action}</span>
               </div>
             ))}

@@ -9,7 +9,7 @@ import {
   eventToLogEntry,
   type LogEntry,
 } from "../components/CompileLog";
-import { ComponentPreview } from "../components/ComponentPreview";
+import { StoryPreview } from "../components/StoryPreview";
 import { PropTable } from "../components/PropTable";
 import { SlotDiagram } from "../components/SlotDiagram";
 import { SpecEditor } from "../components/SpecEditor";
@@ -275,9 +275,12 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
         <CompileLog entries={logEntries} compiling={compiling} />
       </div>
 
-      {/* Preview */}
+      {/* Preview — Storybook iframe when available */}
       <Section title="Preview">
-        <ComponentPreview name={name} />
+        <StoryPreview
+          name={name}
+          storybookEnabled={config.data?.hasStorybook ?? false}
+        />
       </Section>
 
       {/* Content sections */}
@@ -376,7 +379,7 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
         )}
 
         {/* Spec Source */}
-        <Section title="Spec Source" defaultOpen={false}>
+        <Section title="Spec Source">
           <SpecEditor name={name} onSave={refetch} />
         </Section>
       </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { DisplayStatus } from "../api/client";
 import { api } from "../api/client";
+import { HButton } from "../hydrogen";
 
 interface ActionBarProps {
   name: string;
@@ -13,15 +14,28 @@ function ActionButton({
   label,
   onClick,
   disabled,
-  variant = "default",
+  variant = "secondary",
   title,
 }: {
   label: string;
   onClick: () => void;
   disabled?: boolean;
-  variant?: "default" | "primary" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
   title?: string;
 }) {
+  if (HButton) {
+    return (
+      <HButton
+        variant={variant}
+        size="sm"
+        onClick={onClick}
+        disabled={disabled}
+      >
+        {label}
+      </HButton>
+    );
+  }
+
   const bg =
     variant === "primary"
       ? "var(--pg-accent)"

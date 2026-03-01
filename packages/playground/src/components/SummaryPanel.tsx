@@ -3,6 +3,7 @@ import type {
   ConfigResponse,
   ValidationResponse,
 } from "../api/client";
+import { HButton } from "../hydrogen";
 
 interface SummaryPanelProps {
   config: ConfigResponse | null;
@@ -108,25 +109,36 @@ export function SummaryPanel({
             </p>
           )}
         </div>
-        <button
-          onClick={onCompileAll}
-          disabled={compiling || !config?.hasAIKey}
-          title={!config?.hasAIKey ? "No AI key configured" : undefined}
-          style={{
-            padding: "0.5rem 1rem",
-            background: compiling ? "var(--pg-surface)" : "var(--pg-accent)",
-            color: compiling ? "var(--pg-text-muted)" : "#fff",
-            border: "1px solid var(--pg-border)",
-            borderRadius: "6px",
-            fontSize: "0.8125rem",
-            fontWeight: 500,
-            cursor: compiling || !config?.hasAIKey ? "not-allowed" : "pointer",
-            fontFamily: "inherit",
-            opacity: !config?.hasAIKey ? 0.5 : 1,
-          }}
-        >
-          {compiling ? "Compiling..." : "Compile All"}
-        </button>
+        {HButton ? (
+          <HButton
+            variant="primary"
+            onClick={onCompileAll}
+            disabled={compiling || !config?.hasAIKey}
+          >
+            {compiling ? "Compiling..." : "Compile All"}
+          </HButton>
+        ) : (
+          <button
+            onClick={onCompileAll}
+            disabled={compiling || !config?.hasAIKey}
+            title={!config?.hasAIKey ? "No AI key configured" : undefined}
+            style={{
+              padding: "0.5rem 1rem",
+              background: compiling ? "var(--pg-surface)" : "var(--pg-accent)",
+              color: compiling ? "var(--pg-text-muted)" : "#fff",
+              border: "1px solid var(--pg-border)",
+              borderRadius: "6px",
+              fontSize: "0.8125rem",
+              fontWeight: 500,
+              cursor:
+                compiling || !config?.hasAIKey ? "not-allowed" : "pointer",
+              fontFamily: "inherit",
+              opacity: !config?.hasAIKey ? 0.5 : 1,
+            }}
+          >
+            {compiling ? "Compiling..." : "Compile All"}
+          </button>
+        )}
       </div>
 
       {/* Stats */}

@@ -23,6 +23,7 @@ export interface ConfigResponse {
   description?: string;
   targets: string[];
   hasAIKey: boolean;
+  hasStorybook: boolean;
 }
 
 export interface ComponentListItem {
