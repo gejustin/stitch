@@ -17,6 +17,7 @@ import { buildSystemBlocks, buildUserMessage } from "./prompts.js";
 import {
   extractCode,
   extractStoryCode,
+  normalizeImports,
   validateGeneratedCode,
 } from "./validate.js";
 
@@ -217,13 +218,14 @@ export class AIService implements IAIGenerationService {
         };
       }
 
-      // Extract code
-      const code = extractCode(responseText);
+      // Extract code + normalize import paths (PascalCase → kebab-case)
+      const code = normalizeImports(extractCode(responseText));
 
       // Extract story code (if storybook enabled)
-      const storyCode = request.targetConfig.options?.storybook
+      const rawStory = request.targetConfig.options?.storybook
         ? extractStoryCode(responseText)
         : null;
+      const storyCode = rawStory ? normalizeImports(rawStory) : null;
 
       // Validate
       reporter.update("Validating...");

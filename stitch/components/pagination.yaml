@@ -1,0 +1,55 @@
+name: Pagination
+description: >
+  Page navigation control for splitting content across numbered pages.
+
+category: Navigation
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-muted
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius
+    - motion.hover
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Flex row with gap 4px, center aligned"
+  - "Page buttons: 36px square, radius, 14px DM Sans, muted-foreground"
+  - "Active page: primary-muted bg, primary text, font-weight 500"
+  - "Hover: surface-elevated bg"
+  - "Previous/Next arrows: same 36px buttons with chevron icons"
+  - "Disabled prev/next at bounds: 0.4 opacity, pointer-events none"
+  - "Ellipsis: 36px square, muted-foreground dots, no interaction"
+  - "Show: prev, first, ...sibling pages...current...sibling pages..., last, next"
+
+defaults: {}
+
+props:
+  total:
+    type: number
+    required: true
+    description: "Total number of pages"
+  current:
+    type: number
+    required: true
+    description: "Current active page"
+  onPageChange:
+    type: "(page: number) => void"
+    required: true
+    description: "Callback when page changes"
+  siblingCount:
+    type: number
+    default: 1
+    description: "Pages shown on each side of current"
+
+accessibility:
+  pattern: "Navigation"
+  aria: "nav landmark with aria-label='Pagination'. Active page button has aria-current=page. Previous and Next buttons have descriptive aria-labels."

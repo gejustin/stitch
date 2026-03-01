@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   extractCode,
   extractPropsInterface,
+  normalizeImports,
   validateGeneratedCode,
 } from "../../src/ai/validate";
 
@@ -247,5 +248,43 @@ function Card(props: CardProps) { return <div />; }
 `;
     const result = extractPropsInterface(code, "Button");
     expect(result).toBeNull();
+  });
+});
+
+// ─── normalizeImports ──────────────────────────────────────────
+
+describe("normalizeImports", () => {
+  test("rewrites PascalCase relative imports to kebab-case", () => {
+    const code = `import { CodeBlock } from "./CodeBlock";`;
+    expect(normalizeImports(code)).toBe(
+      `import { CodeBlock } from "./code-block";`,
+    );
+  });
+
+  test("rewrites multi-segment PascalCase paths", () => {
+    const code = `import { Foo } from "../SomeDir/MyComponent";`;
+    expect(normalizeImports(code)).toBe(
+      `import { Foo } from "../some-dir/my-component";`,
+    );
+  });
+
+  test("leaves already-kebab imports unchanged", () => {
+    const code = `import { Button } from "./button";`;
+    expect(normalizeImports(code)).toBe(code);
+  });
+
+  test("leaves package imports unchanged", () => {
+    const code = `import { cva } from "class-variance-authority";`;
+    expect(normalizeImports(code)).toBe(code);
+  });
+
+  test("handles single-quoted imports", () => {
+    const code = `import { Nav } from '../NavList';`;
+    expect(normalizeImports(code)).toBe(`import { Nav } from '../nav-list';`);
+  });
+
+  test("handles consecutive uppercase (e.g. HTMLElement)", () => {
+    const code = `import { X } from "./HTMLParser";`;
+    expect(normalizeImports(code)).toBe(`import { X } from "./html-parser";`);
   });
 });

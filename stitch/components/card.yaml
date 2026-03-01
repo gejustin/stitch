@@ -26,6 +26,7 @@ variants:
   default: "Dark surface (#111118) with 1px border and element shadow."
   accent: "Same as default plus a 3px left border in plasma blue."
   elevated: "Slightly lighter surface-elevated background for layered contexts."
+  image: "Header area with full-bleed image above card content. Image has overflow hidden clipped to top border radius."
 
 sizes: {}
 
@@ -41,9 +42,10 @@ behavior:
   - "Overflow hidden to clip child content to border radius"
 
 composition:
-  structure: "Card > CardHeader? > CardBody > CardFooter?"
+  structure: "Card > CardImage? > CardHeader? > CardBody > CardFooter?"
   components:
     uses:
+      - CardImage
       - CardHeader
       - CardBody
       - CardFooter

@@ -1,0 +1,50 @@
+name: NavList
+description: >
+  Vertical list of navigation links for sidebars and menus.
+
+category: Navigation
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.primary-muted
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface-hover
+    - borders.radius
+    - spacing.sm
+    - spacing.md
+    - motion.hover
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "NavList: flex column, gap 2px"
+  - "NavItem: flex row, align center, padding 8px 12px, radius, gap 10px"
+  - "NavItem text: 14px DM Sans weight 500, muted-foreground"
+  - "NavItem hover: surface-hover background, foreground text"
+  - "NavItem active: primary-muted background, primary text"
+  - "NavItem icon slot: 16px, leading position, currentColor"
+  - "NavItem badge slot: trailing position, auto margin-left"
+  - "Transition: background and color 100ms ease"
+
+composition:
+  structure: "NavList > NavItem*"
+  components:
+    uses:
+      - NavItem
+  state: {}
+
+defaults: {}
+
+props:
+  activeItem:
+    type: string
+    description: "Currently active item identifier"
+
+accessibility:
+  pattern: "Navigation"
+  aria: "nav landmark element. Current item has aria-current=page."

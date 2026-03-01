@@ -1,0 +1,60 @@
+name: Checkbox
+description: >
+  Checkbox control with label. 18px box that toggles between unchecked,
+  checked, and indeterminate states. Void background when unchecked with
+  border, plasma fill when checked with white checkmark SVG. Spring
+  animation on toggle for tactile feel.
+
+category: Forms
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.border
+    - borders.radius
+    - borders.width
+    - shadows.focus
+    - motion.toggle
+    - motion.easing-spring
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Box: 18px square, border-radius from radius token, border from width token"
+  - "Unchecked: void (surface) background with border"
+  - "Checked: plasma (primary) background, white checkmark SVG centered, border hidden"
+  - "Indeterminate: plasma background, white horizontal dash SVG centered"
+  - "Toggle animation: spring easing on background color and scale (1.0 → 0.9 → 1.0)"
+  - "Label: 14px DM Sans, heading color, positioned right of box with 8px gap"
+  - "Focus: 3px muted plasma ring around box"
+  - "Disabled: 0.4 opacity, pointer-events none"
+  - "Hover: border-color transitions to primary when unchecked"
+
+props:
+  checked:
+    type: boolean
+    description: "Controlled checked state"
+  onChange:
+    type: "(checked: boolean) => void"
+    description: "Callback fired when checked state changes"
+  label:
+    type: string
+    description: "Label text displayed right of the checkbox"
+  disabled:
+    type: boolean
+    description: "Disables interaction"
+    default: false
+
+accessibility:
+  touch-target: "Minimum 44x44px tap area around 18px box"
+  contrast: "4.5:1 label text on void background; white checkmark on plasma meets 3:1"
+  keyboard:
+    Space: "Toggle checked state"
+    Tab: "Focus checkbox"
+  aria: "Uses role checkbox with aria-checked (true, false, or mixed for indeterminate). Label associated via wrapping label element or aria-labelledby."

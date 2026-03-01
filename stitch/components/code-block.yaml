@@ -1,0 +1,59 @@
+name: CodeBlock
+description: >
+  Syntax-highlighted code display with optional header, copy button, and line numbers.
+  JetBrains Mono typography on a dark surface background. Header shows language label
+  and actions.
+
+category: DataDisplay
+
+tokens:
+  uses:
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.surface-elevated
+    - colors.border
+    - borders.radius-card
+    - shadows.element
+    - spacing.md
+
+variants: {}
+
+sizes: {}
+
+behavior:
+  - "Container: surface background, 1px border, radius-card, overflow hidden"
+  - "Header: surface-elevated bg, padding 8px 16px, flex between, 12px JetBrains Mono muted-foreground for language label"
+  - "Code area: padding 16px, overflow-x auto, font JetBrains Mono 13px, line-height 1.6"
+  - "Copy button: ghost style, 14px icon, muted-foreground hover to foreground, shows 'Copied!' feedback for 2s"
+  - "Line numbers: muted-foreground, right-aligned, padding-right 16px, border-right 1px border-subtle, user-select none"
+
+slots:
+  header:
+    description: "Header area with language label left, copy button right"
+    position: trailing
+
+defaults: {}
+
+props:
+  language:
+    type: string
+    description: "Language identifier displayed in header and used for syntax highlighting"
+  code:
+    type: string
+    required: true
+    description: "Code string to display"
+  showCopy:
+    type: boolean
+    default: true
+    description: "Show the copy-to-clipboard button in header"
+  showLineNumbers:
+    type: boolean
+    default: false
+    description: "Show line numbers in left gutter"
+
+accessibility:
+  aria: "Code wrapped in pre > code elements for semantic markup. Copy button has aria-label. Live region announces copy confirmation."
+  keyboard:
+    Enter: "Activate copy button"

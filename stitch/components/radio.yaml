@@ -1,0 +1,78 @@
+name: RadioGroup
+description: >
+  Radio button group for single-selection from a set of options.
+  RadioGroup wraps multiple RadioItem entries stacked vertically. Each radio
+  is an 18px circle — void background when unselected with border,
+  plasma fill when selected with 6px white inner dot. Spring animation
+  on selection for tactile feel.
+
+category: Forms
+
+tokens:
+  uses:
+    - colors.primary
+    - colors.foreground
+    - colors.heading
+    - colors.muted-foreground
+    - colors.surface
+    - colors.border
+    - borders.width
+    - shadows.focus
+    - motion.toggle
+    - motion.easing-spring
+
+variants: {}
+
+sizes: {}
+
+composition:
+  structure: "RadioGroup > RadioItem*. RadioGroup manages selection state and wraps children. RadioItem is the individual option with circle indicator and label."
+  components:
+    uses:
+      - RadioItem
+  state:
+    selectedValue:
+      type: string
+      initial: ""
+      description: "Currently selected radio value within the group"
+
+behavior:
+  - "Circle: 18px diameter, border from width token"
+  - "Unselected: void (surface) background with border"
+  - "Selected: plasma (primary) background with 6px white inner dot centered"
+  - "Selection animation: spring easing on background color and inner dot scale (0 → 1)"
+  - "Label: 14px DM Sans, heading color, positioned right of circle with 8px gap"
+  - "RadioGroup: stacks children vertically with 12px gap"
+  - "Focus: 3px muted plasma ring around circle"
+  - "Disabled: 0.4 opacity, pointer-events none"
+  - "Hover: border-color transitions to primary when unselected"
+
+props:
+  value:
+    type: string
+    description: "Value of the currently selected radio option (controlled, on RadioGroup)"
+  onChange:
+    type: "(value: string) => void"
+    description: "Callback fired with the selected radio value (on RadioGroup)"
+  name:
+    type: string
+    description: "HTML name attribute shared by all radios in the group"
+  label:
+    type: string
+    description: "Label text displayed right of the radio circle (on Radio)"
+  disabled:
+    type: boolean
+    description: "Disables interaction for individual Radio or entire RadioGroup"
+    default: false
+
+accessibility:
+  touch-target: "Minimum 44x44px tap area around 18px circle"
+  contrast: "4.5:1 label text on void background; white dot on plasma meets 3:1"
+  keyboard:
+    ArrowDown: "Move selection to next radio in group"
+    ArrowUp: "Move selection to previous radio in group"
+    ArrowRight: "Move selection to next radio in group"
+    ArrowLeft: "Move selection to previous radio in group"
+    Tab: "Focus into / out of radio group (does not move between radios)"
+    Space: "Select the focused radio"
+  aria: "RadioGroup uses role radiogroup with aria-labelledby. Each Radio uses role radio with aria-checked. Only selected radio or first radio in group is in tab order."
