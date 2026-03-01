@@ -5,16 +5,21 @@
  * Barrel exports, utils, package.json — all pure string functions.
  */
 
+import { hash } from "../core/hasher.js";
 import type {
   AIGenerationService,
   DependencyInterface,
+  FileOutput,
+  GenerationContext,
   GenerationRequest,
   GenerationResult,
   ParsedComponent,
   ProgressReporter,
   PromptTemplate,
   ResolvedTokens,
+  StitchConfig,
   TargetConfig,
+  TargetGenerator,
 } from "../types.js";
 
 // ─── AI-Delegated Generation ───────────────────────────────────
@@ -169,3 +174,99 @@ export function toKebabCase(name: string): string {
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .toLowerCase();
 }
+
+// ─── TargetGenerator Implementation ─────────────────────────────
+
+/** React target — wraps existing functions into TargetGenerator interface. */
+export const ReactTarget: TargetGenerator = {
+  name: "react",
+  requiresAI: true,
+
+  async generate(ctx: GenerationContext): Promise<GenerationResult> {
+    const genResult = await generateReactComponent(
+      ctx.component,
+      ctx.resolvedTokens,
+      ctx.themeBlock,
+      ctx.promptTemplate,
+      ctx.targetConfig,
+      ctx.dependencies,
+      ctx.aiService,
+      ctx.cacheKey,
+      ctx.signal,
+      ctx.reporter,
+      ctx.designPrompt,
+    );
+
+    if (genResult.status === "failed") return genResult;
+
+    // Guard: reject empty code
+    const code = genResult.code ?? "";
+    if (code.trim().length === 0) {
+      return {
+        component: ctx.component.name,
+        status: "failed",
+        error: {
+          code: "A002",
+          severity: "component",
+          message: `AI returned empty code for ${ctx.component.name}`,
+        },
+        retries: genResult.retries,
+        usage: genResult.usage,
+      };
+    }
+
+    // Build file outputs with React-specific paths
+    const kebab = toKebabCase(ctx.component.name);
+    const barrelContent = generateBarrelExport(ctx.component.name);
+    const files: FileOutput[] = [
+      {
+        path: `components/${kebab}/${kebab}.tsx`,
+        content: code,
+        hash: hash(code),
+      },
+      {
+        path: `components/${kebab}/index.ts`,
+        content: barrelContent,
+        hash: hash(barrelContent),
+      },
+    ];
+
+    if (ctx.targetConfig.options?.storybook && genResult.storyCode) {
+      files.push({
+        path: `components/${kebab}/${kebab}.stories.tsx`,
+        content: genResult.storyCode,
+        hash: hash(genResult.storyCode),
+      });
+    }
+
+    return { ...genResult, files };
+  },
+
+  scaffold(
+    succeededNames: string[],
+    _config: StitchConfig,
+    _targetConfig: TargetConfig,
+  ): FileOutput[] {
+    return [
+      { path: "lib/utils.ts", content: generateUtilsFile(), hash: "" },
+      {
+        path: "components/index.ts",
+        content: generateMasterBarrel(succeededNames),
+        hash: "",
+      },
+      {
+        path: "index.ts",
+        content: generateRootBarrel(succeededNames),
+        hash: "",
+      },
+    ];
+  },
+
+  generateTokenOutput(
+    _tokens: ResolvedTokens,
+    _config: StitchConfig,
+    _targetConfig: TargetConfig,
+  ): FileOutput[] {
+    return []; // Engine handles React token CSS for now
+  },
+};

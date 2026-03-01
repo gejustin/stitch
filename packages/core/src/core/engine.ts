@@ -13,15 +13,8 @@ import { fileURLToPath } from "node:url";
 import { loadPromptTemplate } from "../ai/prompts.js";
 import { AIService, type AIServiceConfig } from "../ai/service.js";
 import { extractPropsInterface } from "../ai/validate.js";
-import {
-  generateBarrelExport,
-  generateMasterBarrel,
-  generateReactComponent,
-  generateRootBarrel,
-  generateUnifiedPackageJson,
-  generateUtilsFile,
-  toKebabCase,
-} from "../targets/react.js";
+import { FigmaTarget } from "../targets/figma.js";
+import { ReactTarget, generateUnifiedPackageJson } from "../targets/react.js";
 import {
   generateStorybookCSS,
   generateStorybookMain,
@@ -44,6 +37,7 @@ import type {
   StitchConfig,
   StitchError,
   TargetConfig,
+  TargetGenerator,
   TargetState,
   TokenUsage,
   ValidationSummary,
@@ -94,6 +88,11 @@ export class StitchEngine {
   private readonly cacheStore: CacheStore;
   private readonly promptPath: string;
   private readonly signal?: AbortSignal | undefined;
+
+  private readonly targets = new Map<string, TargetGenerator>([
+    ["react", ReactTarget],
+    ["figma", FigmaTarget],
+  ]);
 
   private readonly handlers = new Map<string, EventHandler[]>();
 
@@ -217,6 +216,42 @@ export class StitchEngine {
       count: Object.keys(resolvedTokens.flat).length,
       duration: tokensDuration,
     });
+
+    // 2b. TARGET RESOLUTION
+    const target = this.targets.get(targetName);
+
+    if (!target) {
+      const known = [...this.targets.keys()].join(", ");
+      throw Object.assign(
+        new Error(
+          `Unknown target "${targetName}". Registered targets: ${known}`,
+        ),
+        { code: "S004", severity: "fatal" },
+      );
+    }
+
+    // DETERMINISTIC TARGET FAST PATH — skip AI pipeline entirely
+    if (!target.requiresAI) {
+      const targetTokenFiles = target.generateTokenOutput(
+        resolvedTokens,
+        this.config,
+        targetConfig,
+      );
+      const scaffoldFiles = target.scaffold([], this.config, targetConfig);
+      if (!isDryRun) {
+        await this.writeDeterministicOutput(targetConfig, [
+          ...targetTokenFiles,
+          ...scaffoldFiles,
+        ]);
+      }
+      const duration = Date.now() - startTime;
+      this.emit({ type: "build:done", results: [], duration });
+      return {
+        results: [],
+        duration,
+        totals: { succeeded: 0, failed: 0, cached: 0, locked: 0, skipped: 0 },
+      };
+    }
 
     // 3. GENERATE TOKEN OUTPUT
     const tokensCSSContent = generateCSS(resolvedTokens);
@@ -547,31 +582,54 @@ export class StitchEngine {
       }
     }
 
-    // d/e. Generate via React target
+    // d/e. Generate via target registry
     const deps = this.resolveDependencies(component, dependencyInterfaces);
 
     const controller = new AbortController();
     const timeoutMs = this.timeout * 1000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+    const registeredTarget = this.targets.get(targetName);
+    if (!registeredTarget) {
+      clearTimeout(timer);
+      const result: CompileResult = {
+        component: component.name,
+        target: targetName,
+        status: "failed",
+        error: {
+          code: "A002",
+          severity: "component",
+          message: `Unknown target: ${targetName}`,
+        },
+        duration: Date.now() - compStart,
+      };
+      this.emit({
+        type: "component:done",
+        component: component.name,
+        target: targetName,
+        result,
+      });
+      return result;
+    }
+
     try {
-      const genResult = await generateReactComponent(
+      const genResult = await registeredTarget.generate({
         component,
         resolvedTokens,
         themeBlock,
         promptTemplate,
         targetConfig,
-        deps,
-        this.aiService,
+        dependencies: deps,
+        aiService: this.aiService,
         cacheKey,
-        controller.signal,
-        {
+        signal: controller.signal,
+        reporter: {
           update: () => {},
           streaming: () => {},
           warn: () => {},
         },
         designPrompt,
-      );
+      });
 
       clearTimeout(timer);
 
@@ -593,15 +651,11 @@ export class StitchEngine {
         return result;
       }
 
-      // f. Build file outputs
-      const kebab = toKebabCase(component.name);
-      const componentPath = `components/${kebab}/${kebab}.tsx`;
-      const barrelPath = `components/${kebab}/index.ts`;
+      // f. Use target-provided file outputs
+      const files = genResult.files ?? [];
 
-      const componentContent = genResult.code ?? "";
-
-      // Guard: reject empty generated code — don't cache or write silent empties
-      if (componentContent.trim().length === 0) {
+      // Guard: no files produced
+      if (files.length === 0) {
         const result: CompileResult = {
           component: component.name,
           target: targetName,
@@ -609,7 +663,7 @@ export class StitchEngine {
           error: {
             code: "A002",
             severity: "component",
-            message: `AI returned empty code for ${component.name}`,
+            message: `No files produced for ${component.name}`,
           },
           duration: Date.now() - compStart,
         };
@@ -620,30 +674,6 @@ export class StitchEngine {
           result,
         });
         return result;
-      }
-      const barrelContent = generateBarrelExport(component.name);
-
-      const files: FileOutput[] = [
-        {
-          path: componentPath,
-          content: componentContent,
-          hash: hash(componentContent),
-        },
-        {
-          path: barrelPath,
-          content: barrelContent,
-          hash: hash(barrelContent),
-        },
-      ];
-
-      // AI-generated story file (when storybook enabled and AI produced one)
-      if (targetConfig.options?.storybook && genResult.storyCode) {
-        const storyPath = `components/${kebab}/${kebab}.stories.tsx`;
-        files.push({
-          path: storyPath,
-          content: genResult.storyCode,
-          hash: hash(genResult.storyCode),
-        });
       }
 
       // Partial lock merge: replace newly generated locked artifacts
@@ -715,7 +745,7 @@ export class StitchEngine {
           const existingArtifacts = existingTarget?.artifacts;
 
           const compArt: TargetState["artifacts"]["component"] = {
-            hash: componentArtifact?.hash ?? hash(componentContent),
+            hash: componentArtifact?.hash ?? "",
             locked: existingArtifacts?.component?.locked ?? false,
           };
           if (existingArtifacts?.component?.lockedAt) {
@@ -813,13 +843,14 @@ export class StitchEngine {
   ): Promise<void> {
     const configName = this.config.name;
     const outputDir = targetConfig.output;
+    const registeredTarget = this.targets.get(targetName);
     const packageRoot = targetConfig.package ?? dirname(outputDir);
     const hasStorybook = !!targetConfig.options?.storybook;
 
     // Relative path from package root to output dir (e.g., "src" or "react")
     const srcRelative = relative(packageRoot, outputDir);
 
-    // Collect component files for parallel write
+    // 1. Collect component files for parallel write
     const succeededNames: string[] = [];
     const writes: Promise<void>[] = [];
 
@@ -837,7 +868,7 @@ export class StitchEngine {
       }
     }
 
-    // Token files
+    // 2. Token files (engine-computed CSS)
     writes.push(
       this.writeFileIfChanged(
         join(outputDir, "tokens", "tokens.css"),
@@ -847,25 +878,35 @@ export class StitchEngine {
         join(outputDir, "tokens", "tailwind.css"),
         tailwindCSSContent,
       ),
-      this.writeFileIfChanged(
-        join(outputDir, "lib", "utils.ts"),
-        generateUtilsFile(),
-      ),
     );
 
-    // Barrel files
-    writes.push(
-      this.writeFileIfChanged(
-        join(outputDir, "components", "index.ts"),
-        generateMasterBarrel(succeededNames),
-      ),
-      this.writeFileIfChanged(
-        join(outputDir, "index.ts"),
-        generateRootBarrel(succeededNames),
-      ),
-    );
+    // Target-specific token output
+    if (registeredTarget) {
+      for (const file of registeredTarget.generateTokenOutput(
+        resolvedTokens,
+        this.config,
+        targetConfig,
+      )) {
+        writes.push(
+          this.writeFileIfChanged(join(outputDir, file.path), file.content),
+        );
+      }
+    }
 
-    // Package.json at package root
+    // 3. Scaffold files (from target — barrels, utils)
+    if (registeredTarget) {
+      for (const file of registeredTarget.scaffold(
+        succeededNames,
+        this.config,
+        targetConfig,
+      )) {
+        writes.push(
+          this.writeFileIfChanged(join(outputDir, file.path), file.content),
+        );
+      }
+    }
+
+    // 4. Package.json at package root
     const pkgName = targetConfig.packageName ?? `${configName}-${targetName}`;
     writes.push(
       this.writeFileIfChanged(
@@ -874,7 +915,7 @@ export class StitchEngine {
       ),
     );
 
-    // Storybook config at package root
+    // 5. Storybook config at package root
     if (hasStorybook) {
       writes.push(
         this.writeFileIfChanged(
@@ -897,6 +938,19 @@ export class StitchEngine {
     }
 
     await Promise.all(writes);
+  }
+
+  /** Write deterministic target output (token + scaffold files). */
+  private async writeDeterministicOutput(
+    targetConfig: TargetConfig,
+    files: FileOutput[],
+  ): Promise<void> {
+    const outputDir = targetConfig.output;
+    await Promise.all(
+      files.map((file) =>
+        this.writeFileIfChanged(join(outputDir, file.path), file.content),
+      ),
+    );
   }
 
   private async writeFileIfChanged(

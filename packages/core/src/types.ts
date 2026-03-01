@@ -163,8 +163,51 @@ export interface TargetConfig {
         styling?: "cva+tailwind";
         typescript?: "strict";
         storybook?: boolean;
+        /** Pixels per rem for unit conversion (default: 16) — Figma target */
+        remBase?: number;
+        /** Figma target mode */
+        mode?: "tokens-only" | "full";
       }
     | undefined;
+}
+
+// ─── Target Generator Types ────────────────────────────────────
+
+/** Context passed to a target's generate() method */
+export interface GenerationContext {
+  component: ParsedComponent;
+  resolvedTokens: ResolvedTokens;
+  themeBlock: string;
+  promptTemplate: PromptTemplate;
+  targetConfig: TargetConfig;
+  dependencies: DependencyInterface[];
+  aiService: AIGenerationService;
+  cacheKey: string;
+  signal: AbortSignal;
+  reporter: ProgressReporter;
+  designPrompt?: string | undefined;
+}
+
+/** A compilation target. Registered in engine, not dynamically loaded. */
+export interface TargetGenerator {
+  /** Target identifier */
+  name: string;
+  /** Whether this target uses AI generation (false = deterministic only) */
+  requiresAI: boolean;
+  /** Generate a single component. Called per-component in dependency order. */
+  generate(ctx: GenerationContext): Promise<GenerationResult>;
+  /** Deterministic scaffold files (barrels, package.json, config). Called once after all components. */
+  scaffold(
+    succeededNames: string[],
+    config: StitchConfig,
+    targetConfig: TargetConfig,
+  ): FileOutput[];
+  /** Token output files (CSS, Tailwind, Figma variables). Called once after token resolution. */
+  generateTokenOutput(
+    tokens: ResolvedTokens,
+    config: StitchConfig,
+    targetConfig: TargetConfig,
+  ): FileOutput[];
 }
 
 // ─── Build Types ───────────────────────────────────────────────
@@ -407,6 +450,8 @@ export interface GenerationResult {
   error?: StitchError;
   retries: number;
   usage: TokenUsage;
+  /** Target-specific file outputs. If provided, engine uses these directly. */
+  files?: FileOutput[];
 }
 
 export interface DependencyInterface {
