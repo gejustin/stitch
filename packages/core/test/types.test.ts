@@ -4,9 +4,11 @@ import type {
   CacheKeyInputs,
   ComponentStatus,
   CompositeToken,
+  DefaultsDef,
   EngineEvent,
   ErrorSeverity,
   ParsedComponent,
+  PropDef,
   StitchConfig,
   StitchErrorCode,
   TokenFile,
@@ -51,13 +53,49 @@ describe("types", () => {
       accessibility: {
         "touch-target": "44x44",
         contrast: "4.5:1",
-        keyboard: "Tab focuses",
+        keyboard: { "Enter/Space": "Select", Tab: "Exit" },
+        pattern: "Combobox",
         aria: "role=combobox",
+      },
+      defaults: { variant: "default", size: "md" },
+      props: {
+        onSelect: {
+          type: "(value: string) => void",
+          description: "Selection callback",
+        },
+        placeholder: {
+          type: "string",
+          default: "Search...",
+          description: "Placeholder text",
+        },
       },
       specHash: "def456",
       sourcePath: "/path/to/combobox.yaml",
     };
     expect(component.composition?.components.uses).toEqual(["Input", "Tag"]);
+    expect(component.defaults?.variant).toBe("default");
+    expect(component.defaults?.size).toBe("md");
+    expect(component.props?.["onSelect"]?.type).toBe("(value: string) => void");
+    expect(component.props?.["placeholder"]?.default).toBe("Search...");
+    expect(component.accessibility?.pattern).toBe("Combobox");
+    expect(component.accessibility?.keyboard?.["Enter/Space"]).toBe("Select");
+  });
+
+  test("DefaultsDef shape", () => {
+    const defaults: DefaultsDef = { variant: "primary", size: "md" };
+    expect(defaults.variant).toBe("primary");
+    expect(defaults.size).toBe("md");
+  });
+
+  test("PropDef shape", () => {
+    const prop: PropDef = {
+      type: "boolean",
+      description: "Loading state",
+      default: false,
+      required: false,
+    };
+    expect(prop.type).toBe("boolean");
+    expect(prop.default).toBe(false);
   });
 
   test("TokenFile with primitive and semantic", () => {

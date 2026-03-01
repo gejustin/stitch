@@ -43,10 +43,15 @@ slots:
     position: trailing
     description: Optional footer — actions, links, metadata.
 
+defaults:
+  variant: default
+  size: md
+
 accessibility:
   contrast: "4.5:1"
-  keyboard: |
-    When clickable, Tab focuses and Enter activates.
+  keyboard:
+    Enter: "Activate clickable card"
+    Tab: "Focus card when clickable"
   aria: |
     Semantic <article> or <div> depending on content.
     Clickable cards get role="button".

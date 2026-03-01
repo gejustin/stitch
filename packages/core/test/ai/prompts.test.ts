@@ -58,8 +58,25 @@ const fullComponent: ParsedComponent = {
   accessibility: {
     "touch-target": "44x44",
     contrast: "4.5:1",
-    keyboard: "Tab focuses trigger, Enter/Space opens, Escape closes",
+    keyboard: {
+      "Enter/Space": "Select option",
+      Escape: "Close dropdown",
+      Tab: "Exit component",
+    },
+    pattern: "Combobox",
     aria: "role=combobox, aria-expanded, aria-activedescendant",
+  },
+  defaults: { variant: "default", size: "md" },
+  props: {
+    onSelect: {
+      type: "(value: string) => void",
+      description: "Selection callback",
+    },
+    placeholder: {
+      type: "string",
+      default: "Search...",
+      description: "Placeholder text",
+    },
   },
   specHash: "def456",
   sourcePath: "/specs/combobox.yaml",
@@ -282,7 +299,34 @@ describe("buildUserMessage", () => {
     const msg = buildUserMessage(fullComponent);
     expect(msg).toContain("44x44");
     expect(msg).toContain("role=combobox");
-    expect(msg).toContain("Tab focuses trigger");
+  });
+
+  test("includes WAI-ARIA pattern", () => {
+    const msg = buildUserMessage(fullComponent);
+    expect(msg).toContain("WAI-ARIA pattern");
+    expect(msg).toContain("**Combobox**");
+  });
+
+  test("serializes keyboard as key→action Record", () => {
+    const msg = buildUserMessage(fullComponent);
+    expect(msg).toContain("**Enter/Space**: Select option");
+    expect(msg).toContain("**Escape**: Close dropdown");
+    expect(msg).toContain("**Tab**: Exit component");
+  });
+
+  test("includes defaults when present", () => {
+    const msg = buildUserMessage(fullComponent);
+    expect(msg).toContain("## Defaults");
+    expect(msg).toContain("**variant**: default");
+    expect(msg).toContain("**size**: md");
+  });
+
+  test("includes props with types and defaults", () => {
+    const msg = buildUserMessage(fullComponent);
+    expect(msg).toContain("## Props");
+    expect(msg).toContain("**onSelect** (`(value: string) => void`)");
+    expect(msg).toContain("**placeholder** (`string`)");
+    expect(msg).toContain("[default: `Search...`]");
   });
 
   test("includes dependency interfaces when provided", () => {

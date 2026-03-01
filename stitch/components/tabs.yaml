@@ -52,6 +52,28 @@ composition:
       initial: ""
       description: "Currently active tab value"
 
+defaults:
+  variant: underline
+  size: md
+
+props:
+  value:
+    type: string
+    description: "Controlled active tab value"
+  onValueChange:
+    type: "(value: string) => void"
+    description: "Callback when active tab changes"
+  defaultValue:
+    type: string
+    description: "Initial active tab for uncontrolled mode"
+
 accessibility:
-  keyboard: "Arrow keys navigate between tabs. Home/End jump to first/last. Enter/Space activate."
+  pattern: "Tablist"
+  keyboard:
+    ArrowLeft: "Move to previous tab"
+    ArrowRight: "Move to next tab"
+    Home: "Move to first tab"
+    End: "Move to last tab"
+    Enter: "Activate focused tab"
+    Space: "Activate focused tab"
   aria: "TabList has role=tablist. Tab has role=tab with aria-selected. TabPanel has role=tabpanel with aria-labelledby."

@@ -49,7 +49,25 @@ slots:
     description: "Icon or button rendered inside the input on the right"
     position: trailing
 
+defaults:
+  variant: default
+  size: md
+
+props:
+  label:
+    type: string
+    description: "Label text displayed above the input"
+    required: true
+  error:
+    type: string
+    description: "Error message — replaces hint, triggers error variant"
+  hint:
+    type: string
+    description: "Help text displayed below the input"
+
 accessibility:
   contrast: "4.5:1 label and input text on void background"
-  keyboard: "Native input keyboard behavior. Focus ring visible on keyboard focus."
+  keyboard:
+    Tab: "Focus input"
+    Escape: "Blur input"
   aria: "Label linked via htmlFor/id. Error state uses aria-invalid and aria-describedby pointing to error message."

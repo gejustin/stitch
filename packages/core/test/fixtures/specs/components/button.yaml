@@ -41,12 +41,23 @@ slots:
     required: true
     description: Label text.
 
+defaults:
+  variant: primary
+  size: md
+
+props:
+  isLoading:
+    type: boolean
+    default: false
+    description: "Shows spinner, maintains width, disables interaction"
+
 accessibility:
+  pattern: "Button"
   touch-target: "44x44"
   contrast: "4.5:1"
-  keyboard: |
-    Tab focuses. Enter and Space activate.
-    Focus ring clearly visible.
+  keyboard:
+    Enter: "Activate button"
+    Space: "Activate button"
   aria: |
     Native <button>. Loading → aria-busy.
     Disabled → aria-disabled (stays focusable).

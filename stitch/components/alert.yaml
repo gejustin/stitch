@@ -44,7 +44,18 @@ slots:
     description: "Custom icon overriding the default variant icon"
     position: leading
 
+defaults:
+  variant: info
+
+props:
+  onDismiss:
+    type: "() => void"
+    description: "Callback when close button clicked — controls close button visibility"
+
 accessibility:
+  pattern: "Alert"
   contrast: "4.5:1 text on translucent backgrounds"
-  keyboard: "Close button focusable, activated by Enter/Space"
+  keyboard:
+    Enter: "Activate close button"
+    Space: "Activate close button"
   aria: "role=alert for error/warning, role=status for info/success. Close button has aria-label."

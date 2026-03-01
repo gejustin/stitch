@@ -55,7 +55,19 @@
       "additionalProperties": { "$ref": "#/$defs/slotDef" }
     },
     "composition": { "$ref": "#/$defs/compositionDef" },
-    "accessibility": { "$ref": "#/$defs/accessibilityDef" }
+    "accessibility": { "$ref": "#/$defs/accessibilityDef" },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "variant": { "type": "string" },
+        "size": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/propDef" }
+    }
   },
   "additionalProperties": false,
   "$defs": {
@@ -117,8 +129,23 @@
       "properties": {
         "touch-target": { "type": "string" },
         "contrast": { "type": "string" },
-        "keyboard": { "type": "string" },
+        "keyboard": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "pattern": { "type": "string" },
         "aria": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "propDef": {
+      "type": "object",
+      "required": ["type", "description"],
+      "properties": {
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "default": {},
+        "required": { "type": "boolean" }
       },
       "additionalProperties": false
     }
