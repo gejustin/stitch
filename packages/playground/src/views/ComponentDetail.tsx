@@ -4,6 +4,11 @@ import { A11yPanel } from "../components/A11yPanel";
 import { ActionBar } from "../components/ActionBar";
 import { BehaviorList } from "../components/BehaviorList";
 import { CompTree } from "../components/CompTree";
+import {
+  CompileLog,
+  eventToLogEntry,
+  type LogEntry,
+} from "../components/CompileLog";
 import { ComponentPreview } from "../components/ComponentPreview";
 import { PropTable } from "../components/PropTable";
 import { SlotDiagram } from "../components/SlotDiagram";
@@ -144,6 +149,8 @@ function VariantSelector({
 export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
   const config = useApi(() => api.getConfig(), []);
   const detail = useApi(() => api.getComponent(name), [name]);
+  const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
+  const [compiling, setCompiling] = useState(false);
 
   const refetch = useCallback(() => {
     detail.refetch();
@@ -152,12 +159,25 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
   useSSE(
     useCallback(
       (event) => {
+        // Append to compile log
+        const entry = eventToLogEntry(event);
+        if (entry) {
+          setLogEntries((prev) => [...prev, entry]);
+        }
+
+        if (event.type === "build:start") {
+          setCompiling(true);
+          setLogEntries([]);
+        }
         if (
           event.type === "status:changed" ||
           event.type === "build:done" ||
           event.type === "component:done"
         ) {
           detail.refetch();
+        }
+        if (event.type === "build:done" || event.type === "compile:error") {
+          setCompiling(false);
         }
       },
       [detail.refetch],
@@ -238,13 +258,21 @@ export function ComponentDetail({ name, navigate }: ComponentDetailProps) {
       </p>
 
       {/* Actions */}
-      <div style={{ marginBottom: "1.5rem" }}>
+      <div
+        style={{
+          marginBottom: "1.5rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.75rem",
+        }}
+      >
         <ActionBar
           name={name}
           displayStatus={status?.displayStatus ?? "new"}
           hasAIKey={config.data?.hasAIKey ?? false}
           onRefresh={refetch}
         />
+        <CompileLog entries={logEntries} compiling={compiling} />
       </div>
 
       {/* Preview */}

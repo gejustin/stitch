@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
+import {
+  CompileLog,
+  eventToLogEntry,
+  type LogEntry,
+} from "../components/CompileLog";
 import { Sidebar } from "../components/Sidebar";
 import { SummaryPanel } from "../components/SummaryPanel";
 import { useApi } from "../hooks/useApi";
@@ -14,17 +19,25 @@ export function Dashboard({ navigate }: DashboardProps) {
   const components = useApi(() => api.getComponents(), []);
   const validation = useApi(() => api.getValidate(), []);
   const [compiling, setCompiling] = useState(false);
+  const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
 
-  // SSE: refresh component list on status changes
   useSSE(
     useCallback(
       (event) => {
-        if (event.type === "status:changed" || event.type === "build:done") {
-          components.refetch();
-          setCompiling(false);
+        const entry = eventToLogEntry(event);
+        if (entry) {
+          setLogEntries((prev) => [...prev, entry]);
         }
+
         if (event.type === "build:start") {
           setCompiling(true);
+          setLogEntries([]);
+        }
+        if (event.type === "status:changed" || event.type === "build:done") {
+          components.refetch();
+        }
+        if (event.type === "build:done" || event.type === "compile:error") {
+          setCompiling(false);
         }
       },
       [components.refetch],
@@ -107,6 +120,9 @@ export function Dashboard({ navigate }: DashboardProps) {
           onCompileAll={handleCompileAll}
           compiling={compiling}
         />
+        <div style={{ marginTop: "1.5rem" }}>
+          <CompileLog entries={logEntries} compiling={compiling} />
+        </div>
       </main>
     </div>
   );
