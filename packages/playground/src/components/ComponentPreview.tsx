@@ -1,11 +1,68 @@
-import { useState, useEffect, type ComponentType } from "react";
+import { useState, useEffect, type ComponentType, type ReactNode } from "react";
 
 interface ComponentPreviewProps {
   name: string;
 }
 
+// Vite glob — lazily discovers all compiled component .tsx files.
+const componentModules = import.meta.glob<Record<string, unknown>>(
+  "../../../../dist/react/components/**/*.tsx",
+  { eager: false },
+);
+
+function toKebab(name: string): string {
+  return name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+function findModule(name: string) {
+  const kebab = toKebab(name);
+  for (const [path, loader] of Object.entries(componentModules)) {
+    if (path.endsWith(`/${kebab}/${kebab}.tsx`)) {
+      return loader;
+    }
+  }
+  return null;
+}
+
+// Sample props so components render something visible
+function getSampleProps(name: string): Record<string, unknown> {
+  const samples: Record<string, Record<string, unknown>> = {
+    Button: { children: "Click me" },
+    Kbd: { children: "Ctrl+K" },
+    Badge: { children: "Status" },
+    Input: { placeholder: "Type something..." },
+    Divider: {},
+    Alert: { children: "Something happened." },
+    Tooltip: { content: "Tooltip text", children: "Hover me" },
+    Checkbox: { label: "Accept terms" },
+    Toggle: { label: "Dark mode" },
+    Radio: { label: "Option A" },
+    Select: { placeholder: "Choose..." },
+    Textarea: { placeholder: "Write something..." },
+    Slider: { min: 0, max: 100, defaultValue: 50 },
+    Progress: { value: 65 },
+    Skeleton: {},
+    Avatar: { fallback: "GJ" },
+    Accordion: {},
+    Table: {},
+    Modal: {},
+    Pagination: { total: 100 },
+    Breadcrumb: {},
+    Toast: {},
+    CodeBlock: { children: "const x = 42;" },
+    EmptyState: { title: "Nothing here yet" },
+    NavList: {},
+    Dropdown: {},
+    CommandPalette: {},
+    Card: { children: "Card content" },
+  };
+  return samples[name] ?? { children: name };
+}
+
 export function ComponentPreview({ name }: ComponentPreviewProps) {
-  const [Component, setComponent] = useState<ComponentType | null>(null);
+  const [Component, setComponent] = useState<ComponentType<
+    Record<string, unknown>
+  > | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -14,33 +71,30 @@ export function ComponentPreview({ name }: ComponentPreviewProps) {
     setError(null);
     setComponent(null);
 
-    fetch(`/api/components/${name}/preview`)
-      .then((r) => r.json())
-      .then(async (data: { compiled: boolean }) => {
-        if (!data.compiled) {
-          setError("Not compiled yet. Click Compile to generate.");
-          return;
-        }
-        const kebab = name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-        try {
-          const mod = await import(
-            `@hydrogen/components/${kebab}/${kebab}.tsx`
-          );
-          const Comp = mod[name] || mod.default;
-          if (Comp) {
-            setComponent(() => Comp);
-          } else {
-            setError(`Component "${name}" not found in module exports`);
-          }
-        } catch (importErr) {
-          setError(
-            `Import failed: ${importErr instanceof Error ? importErr.message : String(importErr)}`,
-          );
+    const loader = findModule(name);
+    if (!loader) {
+      setError("Not compiled yet. Click Compile to generate.");
+      setLoading(false);
+      return;
+    }
+
+    loader()
+      .then((mod: Record<string, unknown>) => {
+        const Comp = (mod[name] ?? mod.default) as
+          | ComponentType<Record<string, unknown>>
+          | undefined;
+        if (Comp) {
+          setComponent(() => Comp);
+        } else {
+          const exports = Object.keys(mod).join(", ");
+          setError(`Export "${name}" not found. Available: ${exports}`);
         }
       })
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : String(err)),
-      )
+      .catch((err: unknown) => {
+        setError(
+          `Import failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      })
       .finally(() => setLoading(false));
   }, [name]);
 
@@ -54,7 +108,7 @@ export function ComponentPreview({ name }: ComponentPreviewProps) {
           fontSize: "0.8125rem",
         }}
       >
-        Checking for compiled component...
+        Loading component...
       </div>
     );
   }
@@ -78,6 +132,8 @@ export function ComponentPreview({ name }: ComponentPreviewProps) {
   }
 
   if (!Component) return null;
+
+  const sampleProps = getSampleProps(name);
 
   return (
     <div
@@ -108,7 +164,7 @@ export function ComponentPreview({ name }: ComponentPreviewProps) {
           alignItems: "center",
         }}
       >
-        <Component />
+        <Component {...sampleProps} />
       </div>
     </div>
   );
