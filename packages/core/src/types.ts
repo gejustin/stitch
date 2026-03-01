@@ -152,8 +152,12 @@ export interface StitchConfig {
 }
 
 export interface TargetConfig {
-  /** Output directory (relative to root) */
+  /** Output directory — library source (components, tokens, barrels) */
   output: string;
+  /** Package root (package.json, .storybook/). Defaults to dirname(output). */
+  package?: string | undefined;
+  /** Published package name. Defaults to {configName}-{targetName}. */
+  packageName?: string | undefined;
   options?:
     | {
         styling?: "cva+tailwind";

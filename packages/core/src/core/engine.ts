@@ -8,7 +8,7 @@
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPromptTemplate } from "../ai/prompts.js";
 import { AIService, type AIServiceConfig } from "../ai/service.js";
@@ -19,13 +19,13 @@ import {
   generatePackageJson,
   generateReactComponent,
   generateRootBarrel,
+  generateUnifiedPackageJson,
   generateUtilsFile,
   toKebabCase,
 } from "../targets/react.js";
 import {
   generateStorybookCSS,
   generateStorybookMain,
-  generateStorybookPackageJson,
   generateStorybookPreview,
   generateStorybookPreviewHead,
 } from "../targets/storybook-config.js";
@@ -289,6 +289,7 @@ export class StitchEngine {
         tailwindCSSContent,
         components,
         resolvedTokens,
+        this.config.name,
       );
     }
 
@@ -808,13 +809,20 @@ export class StitchEngine {
   private async writeOutputFiles(
     results: CompileResult[],
     targetConfig: TargetConfig,
-    _targetName: string,
+    targetName: string,
     tokensCSSContent: string,
     tailwindCSSContent: string,
     _components: ParsedComponent[],
     resolvedTokens: ResolvedTokens,
+    configName: string,
   ): Promise<void> {
     const outputDir = targetConfig.output;
+    const packageRoot = targetConfig.package ?? dirname(outputDir);
+    const hasPackageField = !!targetConfig.package;
+    const hasStorybook = !!targetConfig.options?.storybook;
+
+    // Relative path from package root to output dir (e.g., "src" or "react")
+    const srcRelative = relative(packageRoot, outputDir);
 
     // Collect component files for parallel write
     const succeededNames: string[] = [];
@@ -850,7 +858,7 @@ export class StitchEngine {
       ),
     );
 
-    // Barrel + package files (depend on succeededNames already collected)
+    // Barrel files
     writes.push(
       this.writeFileIfChanged(
         join(outputDir, "components", "index.ts"),
@@ -860,40 +868,84 @@ export class StitchEngine {
         join(outputDir, "index.ts"),
         generateRootBarrel(succeededNames),
       ),
-      this.writeFileIfChanged(
-        join(outputDir, "package.json"),
-        generatePackageJson(this.config.name),
-      ),
     );
 
-    // Storybook config at dist root (parent of target output)
-    if (targetConfig.options?.storybook) {
-      const distRoot = dirname(outputDir);
-      const targetDir =
-        outputDir.replace(/\/+$/, "").split("/").pop() || "react";
+    // Package.json + storybook config
+    const pkgName = targetConfig.packageName ?? `${configName}-${targetName}`;
 
+    if (hasPackageField) {
+      // Unified mode: single package.json at package root
       writes.push(
         this.writeFileIfChanged(
-          join(distRoot, ".storybook", "main.ts"),
-          generateStorybookMain([targetDir]),
-        ),
-        this.writeFileIfChanged(
-          join(distRoot, ".storybook", "preview.ts"),
-          generateStorybookPreview(targetDir),
-        ),
-        this.writeFileIfChanged(
-          join(distRoot, ".storybook", "storybook.css"),
-          generateStorybookCSS(resolvedTokens),
-        ),
-        this.writeFileIfChanged(
-          join(distRoot, ".storybook", "preview-head.html"),
-          generateStorybookPreviewHead(resolvedTokens),
-        ),
-        this.writeFileIfChanged(
-          join(distRoot, "package.json"),
-          generateStorybookPackageJson(this.config.name),
+          join(packageRoot, "package.json"),
+          generateUnifiedPackageJson(pkgName, srcRelative, hasStorybook),
         ),
       );
+    } else {
+      // Legacy mode: library package.json in output dir
+      writes.push(
+        this.writeFileIfChanged(
+          join(outputDir, "package.json"),
+          generatePackageJson(configName),
+        ),
+      );
+    }
+
+    // Storybook config
+    if (hasStorybook) {
+      if (hasPackageField) {
+        // Unified: .storybook/ at package root, stories point into srcRelative
+        writes.push(
+          this.writeFileIfChanged(
+            join(packageRoot, ".storybook", "main.ts"),
+            generateStorybookMain([srcRelative]),
+          ),
+          this.writeFileIfChanged(
+            join(packageRoot, ".storybook", "preview.ts"),
+            generateStorybookPreview(srcRelative),
+          ),
+          this.writeFileIfChanged(
+            join(packageRoot, ".storybook", "storybook.css"),
+            generateStorybookCSS(resolvedTokens),
+          ),
+          this.writeFileIfChanged(
+            join(packageRoot, ".storybook", "preview-head.html"),
+            generateStorybookPreviewHead(resolvedTokens),
+          ),
+        );
+      } else {
+        // Legacy: .storybook/ + storybook package.json at parent of output dir
+        const distRoot = dirname(outputDir);
+        const targetDir =
+          outputDir.replace(/\/+$/, "").split("/").pop() || "react";
+
+        writes.push(
+          this.writeFileIfChanged(
+            join(distRoot, ".storybook", "main.ts"),
+            generateStorybookMain([targetDir]),
+          ),
+          this.writeFileIfChanged(
+            join(distRoot, ".storybook", "preview.ts"),
+            generateStorybookPreview(targetDir),
+          ),
+          this.writeFileIfChanged(
+            join(distRoot, ".storybook", "storybook.css"),
+            generateStorybookCSS(resolvedTokens),
+          ),
+          this.writeFileIfChanged(
+            join(distRoot, ".storybook", "preview-head.html"),
+            generateStorybookPreviewHead(resolvedTokens),
+          ),
+          this.writeFileIfChanged(
+            join(distRoot, "package.json"),
+            generateUnifiedPackageJson(
+              `${configName}-preview`,
+              targetDir,
+              true,
+            ),
+          ),
+        );
+      }
     }
 
     await Promise.all(writes);

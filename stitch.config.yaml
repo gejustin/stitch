@@ -9,7 +9,8 @@ prompt: stitch/prompt.md
 
 targets:
   react:
-    output: dist/react/
+    output: packages/hydrogen/src
+    package: packages/hydrogen
     options:
       styling: cva+tailwind
       typescript: strict

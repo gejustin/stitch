@@ -70,7 +70,12 @@ export function sanitizeCSSValue(value: string): string {
 
 // ─── .storybook/main.ts ─────────────────────────────────────────
 
-/** Generate .storybook/main.ts with Tailwind vite plugin + stories glob. */
+/**
+ * Generate .storybook/main.ts with Tailwind vite plugin + stories glob.
+ *
+ * Accepts either old-style `targetDirs` (array of sibling dir names like ["react"])
+ * or a single `srcRelative` string (relative path from package root to src, like "src").
+ */
 export function generateStorybookMain(targetDirs: string[]): string {
   const globs = targetDirs
     .map((dir) => `"../${dir}/components/**/*.stories.tsx"`)
@@ -166,42 +171,4 @@ export function generateStorybookPreviewHead(tokens?: ResolvedTokens): string {
   const primary = t.fontFamily.split(",")[0]!.trim().replace(/"/g, "");
   const encoded = encodeURIComponent(primary);
   return `<link href="https://fonts.googleapis.com/css2?family=${encoded}:wght@300;400;500;600;700&display=swap" rel="stylesheet">\n`;
-}
-
-// ─── package.json ────────────────────────────────────────────────
-
-/** Generate dist/package.json with Storybook + React + Tailwind deps. */
-export function generateStorybookPackageJson(configName: string): string {
-  return JSON.stringify(
-    {
-      name: `${configName}-preview`,
-      version: "0.1.0",
-      private: true,
-      type: "module",
-      scripts: {
-        storybook: "storybook dev -p 6006",
-        "build-storybook": "storybook build",
-      },
-      dependencies: {
-        react: "^19.0.0",
-        "react-dom": "^19.0.0",
-        "class-variance-authority": "^0.7.0",
-        clsx: "^2.1.0",
-        "tailwind-merge": "^3.0.0",
-      },
-      devDependencies: {
-        "@storybook/react": "^10.2.0",
-        "@storybook/react-vite": "^10.2.0",
-        storybook: "^10.2.0",
-        tailwindcss: "^4.0.0",
-        "@tailwindcss/vite": "^4.0.0",
-        typescript: "^5.7.0",
-        "@types/react": "^19.0.0",
-        "@types/react-dom": "^19.0.0",
-        vite: "^6.0.0",
-      },
-    },
-    null,
-    "\t",
-  );
 }

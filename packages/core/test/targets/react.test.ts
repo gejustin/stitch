@@ -5,6 +5,7 @@ import {
   generatePackageJson,
   generateReactComponent,
   generateRootBarrel,
+  generateUnifiedPackageJson,
   generateUtilsFile,
   toKebabCase,
 } from "../../src/targets/react";
@@ -251,6 +252,31 @@ describe("generatePackageJson", () => {
     expect(parsed.peerDependencies["class-variance-authority"]).toBe("^0.7.0");
     expect(parsed.peerDependencies.clsx).toBe("^2.1.0");
     expect(parsed.peerDependencies["tailwind-merge"]).toBe("^3.0.0");
+  });
+});
+
+// ─── generateUnifiedPackageJson ─────────────────────────────────
+
+describe("generateUnifiedPackageJson", () => {
+  test("without storybook — peer deps only, main points to src", () => {
+    const result = generateUnifiedPackageJson("hydrogen-react", "src", false);
+    const parsed = JSON.parse(result);
+    expect(parsed.name).toBe("hydrogen-react");
+    expect(parsed.main).toBe("src/index.ts");
+    expect(parsed.peerDependencies.react).toBe(">=19.0.0");
+    expect(parsed.scripts).toBeUndefined();
+    expect(parsed.devDependencies).toBeUndefined();
+  });
+
+  test("with storybook — includes scripts, deps, and devDeps", () => {
+    const result = generateUnifiedPackageJson("hydrogen-react", "src", true);
+    const parsed = JSON.parse(result);
+    expect(parsed.name).toBe("hydrogen-react");
+    expect(parsed.main).toBe("src/index.ts");
+    expect(parsed.scripts.storybook).toBe("storybook dev -p 6006");
+    expect(parsed.dependencies.react).toBe("^19.0.0");
+    expect(parsed.devDependencies.storybook).toBe("^10.2.0");
+    expect(parsed.peerDependencies.react).toBe(">=19.0.0");
   });
 });
 

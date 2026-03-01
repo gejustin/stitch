@@ -236,6 +236,49 @@ ai:
     }
   });
 
+  test("resolves package field to absolute path", async () => {
+    writeConfig(`
+name: "test"
+version: "1.0.0"
+tokens: t/
+components: c/
+targets:
+  react:
+    output: packages/hydrogen/src
+    package: packages/hydrogen
+`);
+    const config = await loadConfig(tmpDir);
+    const abs = resolve(tmpDir);
+
+    expect(config.targets["react"]!.output).toBe(
+      join(abs, "packages/hydrogen/src"),
+    );
+    expect(config.targets["react"]!.package).toBe(
+      join(abs, "packages/hydrogen"),
+    );
+  });
+
+  test("resolves packageName from config", async () => {
+    writeConfig(`
+name: "test"
+version: "1.0.0"
+tokens: t/
+components: c/
+targets:
+  react:
+    output: out/
+    packageName: my-custom-name
+`);
+    const config = await loadConfig(tmpDir);
+    expect(config.targets["react"]!.packageName).toBe("my-custom-name");
+  });
+
+  test("package field is optional", async () => {
+    writeConfig(MINIMAL_CONFIG);
+    const config = await loadConfig(tmpDir);
+    expect(config.targets["react"]!.package).toBeUndefined();
+  });
+
   test("throws S001 when version format invalid", async () => {
     writeConfig(`
 name: "test"
