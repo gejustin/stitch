@@ -1,5 +1,6 @@
 node_modules/
 dist/
+packages/hydrogen/
 .stitch/
 *.tsbuildinfo
 .DS_Store

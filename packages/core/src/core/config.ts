@@ -64,7 +64,12 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     components?: string;
     targets: Record<
       string,
-      { output: string; options?: Record<string, string> }
+      {
+        output: string;
+        package?: string;
+        packageName?: string;
+        options?: Record<string, string>;
+      }
     >;
     prompt?: string;
     ai?: AIConfig;
@@ -80,6 +85,12 @@ export async function loadConfig(root: string): Promise<StitchConfig> {
     targets: Object.fromEntries(
       Object.entries(data.targets).map(([name, target]) => {
         const tc: TargetConfig = { output: join(absRoot, target.output) };
+        if (target.package) {
+          tc.package = join(absRoot, target.package);
+        }
+        if (target.packageName) {
+          tc.packageName = target.packageName;
+        }
         if (target.options) {
           tc.options =
             target.options as StitchConfig["targets"][string]["options"];

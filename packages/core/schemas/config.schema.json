@@ -75,7 +75,15 @@
       "properties": {
         "output": {
           "type": "string",
-          "description": "Output directory (relative to project root)"
+          "description": "Output directory — library source (components, tokens, barrels)"
+        },
+        "package": {
+          "type": "string",
+          "description": "Package root (package.json, .storybook/). Defaults to dirname(output)."
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Published package name. Defaults to {configName}-{targetName}."
         },
         "options": {
           "type": "object",

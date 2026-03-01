@@ -263,14 +263,19 @@ function printPostCompileHint(config: StitchConfig, target: string): void {
 
   const hasStorybook = tc.options?.storybook;
   if (hasStorybook) {
-    // Derive dist root from output path (e.g., dist/react/ → dist/)
-    const outputParts = tc.output
-      .replace(config.rootDir + "/", "")
-      .replace(/\/+$/, "");
-    const distRoot = outputParts.split("/").slice(0, -1).join("/") || ".";
+    // Use package root if set, otherwise derive from output path
+    let packageDir: string;
+    if (tc.package) {
+      packageDir = tc.package.replace(config.rootDir + "/", "");
+    } else {
+      const outputParts = tc.output
+        .replace(config.rootDir + "/", "")
+        .replace(/\/+$/, "");
+      packageDir = outputParts.split("/").slice(0, -1).join("/") || ".";
+    }
     console.log("");
     console.log(
-      `View in Storybook: cd ${distRoot} && bun install && bun storybook`,
+      `View in Storybook: cd ${packageDir} && bun install && bun storybook`,
     );
   }
 }

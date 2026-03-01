@@ -82,14 +82,63 @@ export function generateMasterBarrel(componentNames: string[]): string {
   return `${sorted.map((name) => `export * from "./${toKebabCase(name)}";`).join("\n")}\n`;
 }
 
-/** Generate dist/react/package.json. */
-export function generatePackageJson(configName: string): string {
+/** Generate unified package.json at package root.
+ *  `srcRelative` is the relative path from package root to library source (e.g., "src").
+ *
+ *  When storybook is enabled, react appears in both peerDependencies (for library consumers)
+ *  and dependencies (so `bun install` in the package root resolves it for storybook). */
+export function generateUnifiedPackageJson(
+  packageName: string,
+  srcRelative: string,
+  hasStorybook: boolean,
+): string {
+  if (hasStorybook) {
+    return JSON.stringify(
+      {
+        name: packageName,
+        version: "0.1.0",
+        type: "module",
+        main: `${srcRelative}/index.ts`,
+        scripts: {
+          storybook: "storybook dev -p 6006",
+          "build-storybook": "storybook build",
+        },
+        peerDependencies: {
+          react: ">=19.0.0",
+          "class-variance-authority": "^0.7.0",
+          clsx: "^2.1.0",
+          "tailwind-merge": "^3.0.0",
+        },
+        dependencies: {
+          react: "^19.0.0",
+          "react-dom": "^19.0.0",
+          "class-variance-authority": "^0.7.0",
+          clsx: "^2.1.0",
+          "tailwind-merge": "^3.0.0",
+        },
+        devDependencies: {
+          "@storybook/react": "^10.2.0",
+          "@storybook/react-vite": "^10.2.0",
+          storybook: "^10.2.0",
+          tailwindcss: "^4.0.0",
+          "@tailwindcss/vite": "^4.0.0",
+          typescript: "^5.7.0",
+          "@types/react": "^19.0.0",
+          "@types/react-dom": "^19.0.0",
+          vite: "^6.0.0",
+        },
+      },
+      null,
+      "\t",
+    );
+  }
+
   return JSON.stringify(
     {
-      name: `${configName}-react`,
+      name: packageName,
       version: "0.1.0",
       type: "module",
-      main: "index.ts",
+      main: `${srcRelative}/index.ts`,
       peerDependencies: {
         react: ">=19.0.0",
         "class-variance-authority": "^0.7.0",

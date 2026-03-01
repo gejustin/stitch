@@ -8,7 +8,7 @@
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPromptTemplate } from "../ai/prompts.js";
 import { AIService, type AIServiceConfig } from "../ai/service.js";
@@ -16,16 +16,15 @@ import { extractPropsInterface } from "../ai/validate.js";
 import {
   generateBarrelExport,
   generateMasterBarrel,
-  generatePackageJson,
   generateReactComponent,
   generateRootBarrel,
+  generateUnifiedPackageJson,
   generateUtilsFile,
   toKebabCase,
 } from "../targets/react.js";
 import {
   generateStorybookCSS,
   generateStorybookMain,
-  generateStorybookPackageJson,
   generateStorybookPreview,
   generateStorybookPreviewHead,
 } from "../targets/storybook-config.js";
@@ -287,7 +286,6 @@ export class StitchEngine {
         targetName,
         tokensCSSContent,
         tailwindCSSContent,
-        components,
         resolvedTokens,
       );
     }
@@ -808,13 +806,18 @@ export class StitchEngine {
   private async writeOutputFiles(
     results: CompileResult[],
     targetConfig: TargetConfig,
-    _targetName: string,
+    targetName: string,
     tokensCSSContent: string,
     tailwindCSSContent: string,
-    _components: ParsedComponent[],
     resolvedTokens: ResolvedTokens,
   ): Promise<void> {
+    const configName = this.config.name;
     const outputDir = targetConfig.output;
+    const packageRoot = targetConfig.package ?? dirname(outputDir);
+    const hasStorybook = !!targetConfig.options?.storybook;
+
+    // Relative path from package root to output dir (e.g., "src" or "react")
+    const srcRelative = relative(packageRoot, outputDir);
 
     // Collect component files for parallel write
     const succeededNames: string[] = [];
@@ -850,7 +853,7 @@ export class StitchEngine {
       ),
     );
 
-    // Barrel + package files (depend on succeededNames already collected)
+    // Barrel files
     writes.push(
       this.writeFileIfChanged(
         join(outputDir, "components", "index.ts"),
@@ -860,38 +863,35 @@ export class StitchEngine {
         join(outputDir, "index.ts"),
         generateRootBarrel(succeededNames),
       ),
+    );
+
+    // Package.json at package root
+    const pkgName = targetConfig.packageName ?? `${configName}-${targetName}`;
+    writes.push(
       this.writeFileIfChanged(
-        join(outputDir, "package.json"),
-        generatePackageJson(this.config.name),
+        join(packageRoot, "package.json"),
+        generateUnifiedPackageJson(pkgName, srcRelative, hasStorybook),
       ),
     );
 
-    // Storybook config at dist root (parent of target output)
-    if (targetConfig.options?.storybook) {
-      const distRoot = dirname(outputDir);
-      const targetDir =
-        outputDir.replace(/\/+$/, "").split("/").pop() || "react";
-
+    // Storybook config at package root
+    if (hasStorybook) {
       writes.push(
         this.writeFileIfChanged(
-          join(distRoot, ".storybook", "main.ts"),
-          generateStorybookMain([targetDir]),
+          join(packageRoot, ".storybook", "main.ts"),
+          generateStorybookMain([srcRelative]),
         ),
         this.writeFileIfChanged(
-          join(distRoot, ".storybook", "preview.ts"),
-          generateStorybookPreview(targetDir),
+          join(packageRoot, ".storybook", "preview.ts"),
+          generateStorybookPreview(srcRelative),
         ),
         this.writeFileIfChanged(
-          join(distRoot, ".storybook", "storybook.css"),
+          join(packageRoot, ".storybook", "storybook.css"),
           generateStorybookCSS(resolvedTokens),
         ),
         this.writeFileIfChanged(
-          join(distRoot, ".storybook", "preview-head.html"),
+          join(packageRoot, ".storybook", "preview-head.html"),
           generateStorybookPreviewHead(resolvedTokens),
-        ),
-        this.writeFileIfChanged(
-          join(distRoot, "package.json"),
-          generateStorybookPackageJson(this.config.name),
         ),
       );
     }

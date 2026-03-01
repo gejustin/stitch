@@ -313,8 +313,8 @@ describe("StitchEngine", () => {
       const rootBarrel = join(outputDir, "index.ts");
       expect(existsSync(rootBarrel)).toBe(true);
 
-      // Package.json
-      const pkg = join(outputDir, "package.json");
+      // Package.json written to package root (parent of output dir)
+      const pkg = join(outputDir, "..", "package.json");
       expect(existsSync(pkg)).toBe(true);
     });
 
