@@ -16,7 +16,6 @@ import { extractPropsInterface } from "../ai/validate.js";
 import {
   generateBarrelExport,
   generateMasterBarrel,
-  generatePackageJson,
   generateReactComponent,
   generateRootBarrel,
   generateUnifiedPackageJson,
@@ -287,9 +286,7 @@ export class StitchEngine {
         targetName,
         tokensCSSContent,
         tailwindCSSContent,
-        components,
         resolvedTokens,
-        this.config.name,
       );
     }
 
@@ -812,13 +809,11 @@ export class StitchEngine {
     targetName: string,
     tokensCSSContent: string,
     tailwindCSSContent: string,
-    _components: ParsedComponent[],
     resolvedTokens: ResolvedTokens,
-    configName: string,
   ): Promise<void> {
+    const configName = this.config.name;
     const outputDir = targetConfig.output;
     const packageRoot = targetConfig.package ?? dirname(outputDir);
-    const hasPackageField = !!targetConfig.package;
     const hasStorybook = !!targetConfig.options?.storybook;
 
     // Relative path from package root to output dir (e.g., "src" or "react")
@@ -870,82 +865,35 @@ export class StitchEngine {
       ),
     );
 
-    // Package.json + storybook config
+    // Package.json at package root
     const pkgName = targetConfig.packageName ?? `${configName}-${targetName}`;
+    writes.push(
+      this.writeFileIfChanged(
+        join(packageRoot, "package.json"),
+        generateUnifiedPackageJson(pkgName, srcRelative, hasStorybook),
+      ),
+    );
 
-    if (hasPackageField) {
-      // Unified mode: single package.json at package root
-      writes.push(
-        this.writeFileIfChanged(
-          join(packageRoot, "package.json"),
-          generateUnifiedPackageJson(pkgName, srcRelative, hasStorybook),
-        ),
-      );
-    } else {
-      // Legacy mode: library package.json in output dir
-      writes.push(
-        this.writeFileIfChanged(
-          join(outputDir, "package.json"),
-          generatePackageJson(configName),
-        ),
-      );
-    }
-
-    // Storybook config
+    // Storybook config at package root
     if (hasStorybook) {
-      if (hasPackageField) {
-        // Unified: .storybook/ at package root, stories point into srcRelative
-        writes.push(
-          this.writeFileIfChanged(
-            join(packageRoot, ".storybook", "main.ts"),
-            generateStorybookMain([srcRelative]),
-          ),
-          this.writeFileIfChanged(
-            join(packageRoot, ".storybook", "preview.ts"),
-            generateStorybookPreview(srcRelative),
-          ),
-          this.writeFileIfChanged(
-            join(packageRoot, ".storybook", "storybook.css"),
-            generateStorybookCSS(resolvedTokens),
-          ),
-          this.writeFileIfChanged(
-            join(packageRoot, ".storybook", "preview-head.html"),
-            generateStorybookPreviewHead(resolvedTokens),
-          ),
-        );
-      } else {
-        // Legacy: .storybook/ + storybook package.json at parent of output dir
-        const distRoot = dirname(outputDir);
-        const targetDir =
-          outputDir.replace(/\/+$/, "").split("/").pop() || "react";
-
-        writes.push(
-          this.writeFileIfChanged(
-            join(distRoot, ".storybook", "main.ts"),
-            generateStorybookMain([targetDir]),
-          ),
-          this.writeFileIfChanged(
-            join(distRoot, ".storybook", "preview.ts"),
-            generateStorybookPreview(targetDir),
-          ),
-          this.writeFileIfChanged(
-            join(distRoot, ".storybook", "storybook.css"),
-            generateStorybookCSS(resolvedTokens),
-          ),
-          this.writeFileIfChanged(
-            join(distRoot, ".storybook", "preview-head.html"),
-            generateStorybookPreviewHead(resolvedTokens),
-          ),
-          this.writeFileIfChanged(
-            join(distRoot, "package.json"),
-            generateUnifiedPackageJson(
-              `${configName}-preview`,
-              targetDir,
-              true,
-            ),
-          ),
-        );
-      }
+      writes.push(
+        this.writeFileIfChanged(
+          join(packageRoot, ".storybook", "main.ts"),
+          generateStorybookMain([srcRelative]),
+        ),
+        this.writeFileIfChanged(
+          join(packageRoot, ".storybook", "preview.ts"),
+          generateStorybookPreview(srcRelative),
+        ),
+        this.writeFileIfChanged(
+          join(packageRoot, ".storybook", "storybook.css"),
+          generateStorybookCSS(resolvedTokens),
+        ),
+        this.writeFileIfChanged(
+          join(packageRoot, ".storybook", "preview-head.html"),
+          generateStorybookPreviewHead(resolvedTokens),
+        ),
+      );
     }
 
     await Promise.all(writes);

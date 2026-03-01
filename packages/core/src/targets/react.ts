@@ -82,28 +82,11 @@ export function generateMasterBarrel(componentNames: string[]): string {
   return `${sorted.map((name) => `export * from "./${toKebabCase(name)}";`).join("\n")}\n`;
 }
 
-/** Generate package.json for library-only output (no storybook). */
-export function generatePackageJson(configName: string): string {
-  return JSON.stringify(
-    {
-      name: `${configName}-react`,
-      version: "0.1.0",
-      type: "module",
-      main: "index.ts",
-      peerDependencies: {
-        react: ">=19.0.0",
-        "class-variance-authority": "^0.7.0",
-        clsx: "^2.1.0",
-        "tailwind-merge": "^3.0.0",
-      },
-    },
-    null,
-    "\t",
-  );
-}
-
-/** Generate unified package.json — library + storybook in one package root.
- *  `srcRelative` is the relative path from package root to library source (e.g., "src"). */
+/** Generate unified package.json at package root.
+ *  `srcRelative` is the relative path from package root to library source (e.g., "src").
+ *
+ *  When storybook is enabled, react appears in both peerDependencies (for library consumers)
+ *  and dependencies (so `bun install` in the package root resolves it for storybook). */
 export function generateUnifiedPackageJson(
   packageName: string,
   srcRelative: string,

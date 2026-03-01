@@ -1,8 +1,8 @@
 /**
- * storybook-config.ts — Generates .storybook/ config files for dist/.
+ * storybook-config.ts — Generates .storybook/ config files.
  *
  * Pure functions: target dirs → config file strings.
- * Written to dist root so `cd dist && bun install && bun run storybook` works.
+ * Written to package root (unified mode) or dist root (legacy mode).
  */
 
 import type { CompositeToken, ResolvedTokens } from "../types.js";

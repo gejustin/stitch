@@ -2,7 +2,6 @@ import { describe, expect, mock, test } from "bun:test";
 import {
   generateBarrelExport,
   generateMasterBarrel,
-  generatePackageJson,
   generateReactComponent,
   generateRootBarrel,
   generateUnifiedPackageJson,
@@ -235,23 +234,6 @@ describe("generateMasterBarrel", () => {
   test("empty array → empty string", () => {
     const result = generateMasterBarrel([]);
     expect(result).toBe("");
-  });
-});
-
-// ─── generatePackageJson ───────────────────────────────────────
-
-describe("generatePackageJson", () => {
-  test("valid JSON with correct peer deps", () => {
-    const result = generatePackageJson("my-ds");
-    const parsed = JSON.parse(result);
-    expect(parsed.name).toBe("my-ds-react");
-    expect(parsed.version).toBe("0.1.0");
-    expect(parsed.type).toBe("module");
-    expect(parsed.main).toBe("index.ts");
-    expect(parsed.peerDependencies.react).toBe(">=19.0.0");
-    expect(parsed.peerDependencies["class-variance-authority"]).toBe("^0.7.0");
-    expect(parsed.peerDependencies.clsx).toBe("^2.1.0");
-    expect(parsed.peerDependencies["tailwind-merge"]).toBe("^3.0.0");
   });
 });
 
